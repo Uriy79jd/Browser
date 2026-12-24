@@ -6,9 +6,9 @@ using namespace metal;
 
 #define OUT(T) thread T &
 #define TEX texture2d<float>
-#define UNI constant LightUniforms &u,
-#define UNX u,
-#define U(n) u.n
+#define UNI constant LightUniforms &lamp,
+#define UNX lamp,
+#define U(n) lamp.n
 constexpr sampler tiles(address::repeat, filter::linear, mip_filter::linear);
 constexpr sampler panes(address::clamp_to_edge, filter::linear, mip_filter::linear);
 #define TEXEL(t, p) (t).sample(tiles, (p))

@@ -193,7 +193,7 @@ float3 wallPass(UNI float2 p, float aspect, TEX light, TEX words) {
     if (a <= 0.002) return c;
     // `n` is how the surface leans here, `z` how thick it is.
     float2 n = g.xy, s = float2(1.0, 1.0 / aspect);
-    float lean = min(length(n), 2.0), z = g.z, rim = soft(0.55, 0.05, z), body = soft(0.0, 1.0, z);
+    float z = g.z, rim = soft(0.55, 0.05, z), body = soft(0.0, 1.0, z);
     // Look through it: each colour from a slightly different place.
     float3 L = float3(TEXEL0(light, at - n * s * 0.040).r, TEXEL0(light, at - n * s * 0.052).g, TEXEL0(light, at - n * s * 0.064).b);
     float3 k = onWall(L, U(ground), U(shade), U(vivid), U(dark), U(glow3));
