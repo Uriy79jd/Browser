@@ -25,7 +25,7 @@ jobs:
           set -o pipefail
           xcodebuild -project Tern.xcodeproj -scheme Tern -configuration Release -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && ok=1 || ok=0
-          grep -E "error:|warning:|nearly matches|BUILD" build.log | sed "s#$PWD/##" | sort -u | head -120 || true
+          grep -E "error:|warning:|nearly matches|BUILD" build.log | grep -vE "swiftmacro|appintents" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]
       - name: Package
         run: |
@@ -60,7 +60,7 @@ jobs:
           xcrun simctl spawn $ID defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
           set -o pipefail
           TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build test > test.log 2>&1 && ok=1 || ok=0
-          grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" test.log | sed "s#$PWD/##" | sort -u | head -120 || true
+          grep -vE "swiftmacro" test.log | grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]
       - name: Shrink pictures
         if: always()

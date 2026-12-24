@@ -4,7 +4,11 @@ import Observation
 @MainActor @Observable final class Downloads: NSObject {
     @MainActor @Observable final class Item: Identifiable {
         let id = UUID()
-        var name = "Download", file: URL?, progress = 0.0, done = false, failed = false
+        var name = "Download"
+        var file: URL?
+        var progress = 0.0
+        var done = false
+        var failed = false
         @ObservationIgnored var watch: NSKeyValueObservation?
         @ObservationIgnored weak var download: WKDownload?
     }
