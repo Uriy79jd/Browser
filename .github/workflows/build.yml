@@ -15,7 +15,7 @@ on:
         type: string
         default: xcode-27
 
-concurrency: { group: "build-${{ inputs.screenshots }}", cancel-in-progress: true }
+concurrency: { group: "build-${{ inputs.screenshots }}-${{ inputs.runner }}", cancel-in-progress: true }
 permissions: { contents: write }
 
 jobs:
@@ -27,6 +27,8 @@ jobs:
       - name: Generate the project
         run: |
           which xcodegen || brew install xcodegen
+          NEW=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); [ -n "$NEW" ] && sudo xcode-select -s "$NEW" || true
+          ls -d /Applications/Xcode* || true
           xcodebuild -version
           bash Support/lists.sh
           xcodegen generate
