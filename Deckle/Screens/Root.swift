@@ -12,13 +12,15 @@ struct RootView: View {
     var body: some View {
         let paper = browser.paper, covered = !browser.isHome && !browser.desk
         ZStack {
-            Color.clear.ignoresSafeArea().onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }
+            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }.ignoresSafeArea()
 
             MarbleView(paper: paper, colors: browser.isPrivate ? [] : Library.shared.today, paused: covered && browser.drag == 0 && browser.fold == nil && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
                 Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
             }
             .ignoresSafeArea()
             .accessibilityHidden(true)
+            // Keeps the clock readable over dark ink.
+            LinearGradient(colors: [paper.sheet.opacity(0.8), paper.sheet.opacity(0)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom).frame(height: safe.top + 14).frame(maxHeight: .infinity, alignment: .top).ignoresSafeArea().allowsHitTesting(false)
 
             Group {
                 if let t = browser.current {

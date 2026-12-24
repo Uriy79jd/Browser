@@ -42,7 +42,7 @@ struct SearchView: View {
         .frame(maxWidth: 600)
         .padding(.bottom, 10)
         .animation(.spring(duration: 0.36, bounce: 0.16), value: rows)
-        .onAppear { text = browser.prefill; focus = true; rows = fresh() }
+        .onAppear { text = browser.prefill; focus = true; rows = fresh(); if Demo.on, let w = UserDefaults.standard.string(forKey: "words") { text = w } }
         .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { n in
             guard let f = n.object as? UITextField, !browser.prefill.isEmpty else { return }
             DispatchQueue.main.async { f.selectAll(nil) }

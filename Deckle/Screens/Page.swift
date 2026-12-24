@@ -11,14 +11,16 @@ struct PageView: View {
         ZStack(alignment: .top) {
             WebHost(tab: tab, insets: UIEdgeInsets(top: safe.top, left: 0, bottom: max(safe.bottom - 8, 14) + 56, right: 0))
             // The page fades out beneath the clock.
-            LinearGradient(colors: [edge, edge.opacity(0)], startPoint: UnitPoint(x: 0.5, y: 0.7), endPoint: .bottom).frame(height: safe.top + 6).allowsHitTesting(false)
+            LinearGradient(colors: [edge, edge.opacity(0)], startPoint: UnitPoint(x: 0.5, y: matches ? 0.7 : 0.94), endPoint: .bottom).frame(height: safe.top + (matches ? 6 : 2)).allowsHitTesting(false)
             PullDrop(pull: tab.pull, paper: paper).padding(.top, safe.top - 6)
             if let f = tab.failure { FailureView(tab: tab, failure: f, paper: paper).transition(.opacity) }
         }
         .frame(width: full.width, height: full.height)
         .animation(.easeInOut(duration: 0.3), value: tab.failure)
     }
-    private var edge: Color { tab.tint.map { Color(hex: $0) } ?? Color(hex: tab.ground) }
+    /// Whether the clock, light or dark with the paper, can be read on the page's own colour.
+    private var matches: Bool { tab.lightPage != paper.dark }
+    private var edge: Color { matches ? Color(hex: tab.tint ?? tab.ground) : paper.sheet }
 }
 
 struct WebHost: UIViewRepresentable {

@@ -69,7 +69,7 @@ final class Browser {
         veil = v
         Sounds.shared.depart(); Touch.shared.soft()
         let id = v.id
-        Task { try? await Task.sleep(for: .seconds(9)); if veil?.id == id { lift() } }
+        Task { try? await Task.sleep(for: .seconds(6)); if veil?.id == id { lift() } }
     }
     func progressed(_ t: Tab, _ p: Double, arrived: Bool) {
         guard let v = veil, v.tab == t.id, !v.open else { return }

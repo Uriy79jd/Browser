@@ -90,10 +90,10 @@ enum Address {
 
     /// What was searched for, when the page is a page of results.
     static func query(_ u: URL?) -> String? {
-        guard let u, let items = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems else { return nil }
+        guard let u, let items = URLComponents(url: u, resolvingAgainstBaseURL: false)?.percentEncodedQueryItems else { return nil }
         let h = display(u), key = h.contains("ecosia") || h.contains("duckduckgo") || h.contains("brave") || h.contains("google.") || h.contains("bing.") || h.contains("kagi") || h.contains("qwant") ? "q" : h.contains("startpage") ? "query" : nil
         guard let key else { return nil }
-        return items.first { $0.name == key }?.value?.replacingOccurrences(of: "+", with: " ")
+        return items.first { $0.name == key }?.value?.replacingOccurrences(of: "+", with: " ").removingPercentEncoding
     }
 
     // MARK: Taking the trackers out of links

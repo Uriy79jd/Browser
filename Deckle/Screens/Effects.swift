@@ -161,7 +161,7 @@ struct FoldView: View {
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }
-            .scrollBounceBehavior(.basedOnSize).frame(maxHeight: lines.isEmpty ? 0 : 340).fixedSize(horizontal: false, vertical: true)
+            .scrollBounceBehavior(.basedOnSize).frame(maxHeight: lines.isEmpty ? 0 : max(300, full.height - 420)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button("Read it all") { if let a = fold.article { Browser.shared.fold = nil; Sounds.shared.page(); Browser.shared.panel = .reader(a) } }.buttonStyle(InkButton(paper: paper)).disabled(fold.article?.readable != true)
                 Spacer()

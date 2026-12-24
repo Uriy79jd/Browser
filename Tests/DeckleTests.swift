@@ -56,7 +56,8 @@ final class DeckleTests: XCTestCase {
         let c = WKWebViewConfiguration(); c.userContentController.add(list[0])
         let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 300), configuration: c)
         w.loadHTMLString("<p class=promo id=a>x</p><p id=b>y</p>", baseURL: URL(string: "https://example.com"))
-        try await Task.sleep(for: .seconds(3))
+        for _ in 0..<40 { try await Task.sleep(for: .seconds(0.5)); if (try? await w.evaluateJavaScript("document.getElementById('b') !== null")) as? Bool == true { break } }
+        try await Task.sleep(for: .seconds(1))
         let hidden = try await w.evaluateJavaScript("[getComputedStyle(document.getElementById('a')).display, getComputedStyle(document.getElementById('b')).display].join()") as? String
         XCTAssertEqual(hidden, "none,block")
     }

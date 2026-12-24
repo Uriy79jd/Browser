@@ -52,11 +52,11 @@ enum Demo {
         let page = URL(string: d.string(forKey: "page") ?? "https://en.m.wikipedia.org/wiki/Paper_marbling")!
         func wait(_ s: Double, _ f: @escaping @MainActor () -> Void) { Task { try? await Task.sleep(for: .seconds(s)); f() } }
         switch scene {
-        case "search": wait(1) { b.openSearch(d.string(forKey: "words") ?? "paper mar") }
+        case "search": wait(1) { b.openSearch("") }
         case "page": b.go(page)
         case "private": b.newTab(private: true)
         case "veil": b.veil = .init(tab: b.currentID!, seed: 22); b.current?.url = nil; b.current?.progress = d.double(forKey: "progress")
-        case "menu": b.go(page); wait(7) { withAnimation { b.menu = true } }
+        case "menu": b.go(page); wait(5) { withAnimation { b.menu = true } }
         case "site": b.go(page); wait(6) { b.current?.kept = ["Google": 7, "Meta": 2, "Criteo": 3, "Amazon": 1, "Taboola": 4]; b.panel = .site }
         case "fold": b.go(page); wait(8) { b.foldUp() }
         case "desk", "crumple", "shred":
@@ -66,7 +66,7 @@ enum Demo {
             b.stage(t, 0)
             for (i, x) in t.enumerated() { wait(Double(i) * 4) { b.show(x.id) } }
             wait(27) { b.show(t[0].id) }
-            wait(28) { if scene == "shred" { b.shredAll() } else { b.openDesk() } }
+            wait(28) { if scene == "shred" { b.shredAll() } else { b.openDesk(); if scene == "crumple" { wait(6) { NotificationCenter.default.post(name: .init("deckle.crumple"), object: nil) } } } }
         case "papers": b.panel = .papers
         case "settings": b.panel = .settings
         case "library": b.panel = .library(d.integer(forKey: "shelf"))

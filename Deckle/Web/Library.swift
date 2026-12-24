@@ -105,7 +105,12 @@ final class Library {
         for v in visits where Calendar.current.isDate(v.date, inSameDayAs: day) { let h = Address.display(v.url); if seen.insert(h).inserted, let c = colors[h], c.saturation > 0.2 { out.append(c) }; if out.count > 13 { break } }
         return out.reversed()
     }
-    var today: [UInt32] { Look.shared.visits ? colors(on: .now) : [] }
+    /// Today's, thinned with the paper's own inks so they belong on it.
+    var today: [UInt32] {
+        guard Look.shared.visits else { return [] }
+        let k = Look.shared.paper.inks
+        return colors(on: .now).enumerated().map { i, c in c.mixed(with: k[1 + i % 4], Look.shared.paper.pattern == MARBLE_RINGS ? 0.8 : 0.45) }
+    }
 
     /// Past places that match what is being typed, best first.
     func matches(_ q: String, limit: Int = 5) -> [Mark] {
@@ -175,19 +180,43 @@ final class Icons {
     private func file(_ h: String) -> URL { folder.appending(path: h + ".png") }
     private func find(_ h: String, _ links: [URL]) async {
         if links.isEmpty, let d = try? Data(contentsOf: file(h)), let i = UIImage(data: d) { have[h] = i; return }
-        let guesses = links + ["https://\(h)/apple-touch-icon.png", "https://www.\(h)/apple-touch-icon.png", "https://\(h)/favicon.ico"].compactMap(URL.init(string:))
-        for u in guesses {
-            guard let (d, r) = try? await Suggest.session.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, let i = UIImage(data: d), i.size.width >= 16 else { continue }
-            have[h] = i
-            if let p = i.pngData() { try? p.write(to: file(h)) }
-            if Library.shared.colors[h] == nil, let c = i.mainColor { Library.shared.color(h, c) }
-            return
+        var best: UIImage?
+        func look(_ list: [URL]) async {
+            for u in list where (best?.pixels ?? 0) < 90 {
+                guard let (d, r) = try? await Suggest.session.data(from: u), (r as? HTTPURLResponse)?.statusCode == 200, let i = UIImage(data: d), i.pixels >= 16, i.pixels > (best?.pixels ?? 0), !i.blank else { continue }
+                best = i
+            }
         }
+        await look(links + ["https://\(h)/apple-touch-icon.png", "https://www.\(h)/apple-touch-icon.png"].compactMap(URL.init(string:)))
+        if (best?.pixels ?? 0) < 60, links.isEmpty, let home = URL(string: "https://\(h)/"), let (d, r) = try? await Suggest.session.data(from: home), let page = String(data: d.prefix(400_000), encoding: .utf8) ?? String(data: d.prefix(400_000), encoding: .isoLatin1) {
+            // Ask the home page itself where its icon is.
+            let tags = await Task.detached { HTML.find("<link\\s[^>]*rel=[\"']?[^\"'>]*icon[^>]*>", page, limit: 12).map { $0[0] } }.value
+            let sized = tags.compactMap { t -> (URL, Int)? in
+                guard let m = HTML.find("href=[\"']?([^\"' >]+)", t, limit: 1).first, let u = URL(string: HTML.decode(m[1]), relativeTo: r.url ?? home)?.absoluteURL, !u.path().hasSuffix(".svg") else { return nil }
+                return (u, t.contains("apple-touch") ? 180 : HTML.find("sizes=[\"']?(\\d+)", t, limit: 1).first.flatMap { Int($0[1]) } ?? 16)
+            }
+            await look(sized.sorted { $0.1 > $1.1 }.map(\.0))
+        }
+        if best == nil { await look(["https://\(h)/favicon.ico"].compactMap(URL.init(string:))) }
+        guard let i = best else { return }
+        have[h] = i
+        if let p = i.pngData() { try? p.write(to: file(h)) }
+        if Library.shared.colors[h] == nil, let c = i.mainColor { Library.shared.color(h, c) }
     }
     func clear() { have = [:]; tried = []; try? FileManager.default.removeItem(at: folder); try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
 }
 
 extension UIImage {
+    var pixels: CGFloat { size.width * scale }
+    /// Some sites offer an icon that is only a white square.
+    var blank: Bool {
+        guard let cg = cgImage else { return false }
+        var px = [UInt8](repeating: 255, count: 16 * 16 * 4)
+        guard let c = CGContext(data: &px, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 64, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        c.setFillColor(red: 1, green: 1, blue: 1, alpha: 1); c.fill(CGRect(x: 0, y: 0, width: 16, height: 16))
+        c.draw(cg, in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        return px.enumerated().allSatisfy { $0.offset % 4 == 3 || $0.element > 236 }
+    }
     /// The strongest colour in a small picture.
     var mainColor: UInt32? {
         guard let cg = cgImage else { return nil }

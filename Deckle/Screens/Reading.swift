@@ -71,7 +71,8 @@ struct ReaderView: View {
             }
             .foregroundStyle(.primary)
         }
-        .padding(.bottom, 10)
+        .padding(.bottom, 10).padding(.top, 46).frame(maxWidth: .infinity)
+        .background { LinearGradient(stops: [.init(color: paper.sheet.opacity(0), location: 0), .init(color: paper.sheet.opacity(0.94), location: 0.42), .init(color: paper.sheet, location: 1)], startPoint: .top, endPoint: .bottom).ignoresSafeArea().allowsHitTesting(false) }
     }
 }
 

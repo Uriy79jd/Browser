@@ -28,7 +28,7 @@ struct DeskView: View {
                 ScrollView {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: columns), spacing: 22) {
                         ForEach(list) { t in
-                            CardView(tab: t, paper: paper, current: t.id == browser.currentID, going: going.contains(t.id), open: { open(t) }, close: { crumple(t) })
+                            CardView(tab: t, paper: paper, width: (full.width - 40 - 18 * CGFloat(columns - 1)) / CGFloat(columns) - 14, screen: full.width, current: t.id == browser.currentID, going: going.contains(t.id), open: { open(t) }, close: { crumple(t) })
                                 .opacity(hidden == t.id ? 0 : 1)
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { cards[t.id] = $0 }
                                 .draggable(t.id.uuidString) { StampView(mark: Mark(url: t.url ?? URL(string: "https://home")!, title: t.name), paper: paper, seed: 1).frame(width: 90) }
@@ -49,6 +49,7 @@ struct DeskView: View {
         .foregroundStyle(paper.words)
         .animation(.spring(duration: 0.45, bounce: 0.2), value: list.map(\.id))
         .onDisappear { cards = [:] }
+        .onReceive(NotificationCenter.default.publisher(for: .init("deckle.crumple"))) { _ in for (i, t) in tabs.prefix(3).enumerated() { Task { try? await Task.sleep(for: .seconds(Double(i) * 0.9)); crumple(t) } } }
     }
 
     private var header: some View {
@@ -122,6 +123,8 @@ struct DeskView: View {
 struct CardView: View {
     var tab: Tab
     var paper: Paper
+    var width: CGFloat
+    var screen: CGFloat
     var current: Bool
     var going: Bool
     var open: () -> Void
@@ -142,7 +145,7 @@ struct CardView: View {
             .padding(.leading, 11).padding(.trailing, 32).frame(height: 38)
             Group {
                 if tab.isHome { if let i = Marble.picture(paper, size: CGSize(width: 170, height: 190), zoom: 0.62) { Image(uiImage: i).resizable().scaledToFill() } }
-                else { Color(hex: tab.ground).overlay(alignment: .top) { if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFit() } else { SiteIcon(url: tab.url, size: 44).padding(.top, 60) } } }
+                else { Color(hex: tab.ground).overlay(alignment: .top) { if let i = tab.snapshot { Image(uiImage: i).resizable().frame(width: width, height: width * i.size.height / max(i.size.width, 1)).offset(y: -tab.topInset * width / max(screen, 1)) } else { SiteIcon(url: tab.url, size: 44).padding(.top, 60) } } }
             }
             .frame(height: 190).frame(maxWidth: .infinity).clipped()
             .padding(.horizontal, 7).padding(.bottom, 8)
@@ -153,7 +156,7 @@ struct CardView: View {
         .overlay(alignment: .topTrailing) {
             Button(action: close) { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(paper.quiet).frame(width: 38, height: 38).contentShape(.rect) }.accessibilityLabel("Close \(tab.name)")
         }
-        .overlay(alignment: .topLeading) { if tab.pinned { Image(systemName: "paperclip").font(.system(size: 26, weight: .medium)).foregroundStyle(paper.quiet).rotationEffect(.degrees(-24)).offset(x: 12, y: -15).shadow(radius: 1, y: 1) } }
+        .overlay(alignment: .top) { if tab.pinned { Image(systemName: "paperclip").font(.system(size: 30, weight: .medium)).foregroundStyle(paper.words.opacity(0.75)).rotationEffect(.degrees(-24)).offset(x: 34, y: -17).shadow(radius: 1, y: 1) } }
         .modifier(Crumple(t: squash, seed: Double(seed) / 300))
         .shadow(color: .black.opacity(0.24), radius: 1.5, y: 1).shadow(color: .black.opacity(0.20), radius: 11, y: 8)
         .rotationEffect(.degrees(turn + Double(slide) / 14 + (fall ? 240 : 0)))

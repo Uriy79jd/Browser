@@ -269,7 +269,7 @@ struct DayStrip: View {
     var body: some View {
         let c = Calendar.current, name = c.isDateInToday(day) ? "Today" : c.isDateInYesterday(day) ? "Yesterday" : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
         ZStack(alignment: .bottomLeading) {
-            if let i = Marble.picture(paper, size: CGSize(width: 402, height: 74), colors: colors, seed: UInt32(truncatingIfNeeded: Int(day.timeIntervalSince1970 / 86400)), zoom: 2.4) { Image(uiImage: i).resizable().scaledToFill().frame(height: 74).clipped() }
+            if let i = Marble.picture(paper, size: CGSize(width: 402, height: 74), colors: colors, seed: UInt32(truncatingIfNeeded: Int(day.timeIntervalSince1970 / 86400))) { Image(uiImage: i).resizable().scaledToFill().frame(height: 74).clipped() }
             Text(name).font(.title(17)).foregroundStyle(paper.words).padding(.horizontal, 14).padding(.vertical, 6).onSheet(paper, seed: Int(day.timeIntervalSince1970 / 86400) % 90, rough: 1.4, lift: 4).padding(.leading, 20).padding(.bottom, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading).frame(height: 74).clipped()

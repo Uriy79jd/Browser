@@ -100,6 +100,7 @@ final class Tab: NSObject, Identifiable {
         watches = []; w.removeFromSuperview(); web = nil
     }
     func close() { watches = []; web?.stopLoading(); web?.pauseAllMediaPlayback(); web?.removeFromSuperview(); web = nil }
+    var topInset: CGFloat { insets.top }
     func setInsets(_ i: UIEdgeInsets) { insets = i; if let web, web.obscuredContentInsets != i { web.obscuredContentInsets = i } }
 
     private func observe(_ w: WKWebView) {

@@ -36,7 +36,11 @@ final class Blocker {
             counts = d.dictionary(forKey: "listCounts") as? [String: Int] ?? [:]
             hosts.formUnion(d.stringArray(forKey: "listHosts") ?? [])
         }
-        if lists.count == Kind.allCases.count { ready = true; Browser.shared.applyRules() } else { await build(fresh: false) }
+        if lists.count == Kind.allCases.count { ready = true; Browser.shared.applyRules() }
+        else {
+            await build(fresh: false)
+            if ready, updated == nil, let u = Bundle.main.url(forResource: "ads", withExtension: "txt"), let made = try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate { updated = made; d.set(made, forKey: "listsDate") }
+        }
         if !Demo.on, updated.map({ -$0.timeIntervalSinceNow > 7 * 86400 }) ?? true { await build(fresh: true) }
     }
 

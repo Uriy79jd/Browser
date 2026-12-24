@@ -16,30 +16,32 @@ launch() { xcrun simctl terminate "$ID" com.camren.deckle 2>/dev/null || true; x
 snap() { xcrun simctl io "$ID" screenshot "shots/$1.png" >/dev/null 2>&1; }
 shot() { local n=$1 w=$2; shift 2; launch "$@"; sleep "$w"; snap "$n"; }
 ONLY="${ONLY:-all}"
+film() { # name, wait before, seconds, args...
+  local n=$1 w=$2 l=$3; shift 3
+  launch "$@"; sleep "$w"
+  xcrun simctl io "$ID" recordVideo --codec h264 --force "shots/$n.mp4" >/dev/null 2>&1 & local P=$!
+  sleep "$l"; kill -INT $P; wait $P 2>/dev/null || true
+}
 shot 0-warm 20 -demo home
-for p in endpaper washi riso kraft herbarium sugar cyanotype carbon; do shot "1-home-$p" 6 -demo home -paper $p; done
-shot 2-page 13 -demo page
-shot 2-page-dark 13 -demo page -paper cyanotype -page https://news.ycombinator.com
-shot 3-search 6 -demo search
-shot 3-search-empty 6 -demo search -words ""
-shot 3-search-sum 6 -demo search -words "18% * 240" -paper riso
-shot 4-menu 13 -demo menu
-shot 4-site 13 -demo site
-launch -demo fold; sleep 9; for i in 1 2 3 4; do snap "5-fold-$i"; done; sleep 4; snap 5-fold-5
-launch -demo desk; sleep 34; snap 6-desk
-launch -demo shred; sleep 28.4; for i in 1 2 3 4 5 6 7 8; do snap "7-shred-$i"; done
-shot 8-papers 8 -demo papers
-shot 8-settings 6 -demo settings -paper herbarium
-shot 8-history 6 -demo library
-shot 8-bookmarks 6 -demo library -shelf 1 -paper washi
-shot 8-reader 6 -demo reader
-shot 8-reader-carbon 6 -demo reader -paper carbon
-shot 8-onepager 7 -demo onepager
-shot 9-private 6 -demo private
+for p in ${PAPERS:-endpaper washi cyanotype}; do shot "1-home-$p" 7 -demo home -paper $p; done
+shot 2-page 16 -demo page
+shot 2-page-dark 14 -demo page -paper cyanotype -page https://news.ycombinator.com
+shot 3-search 9 -demo search -words "paper mar"
+shot 3-search-empty 7 -demo search
+shot 3-search-sum 8 -demo search -words "18% * 240" -paper riso
+shot 4-menu 17 -demo menu
+film 5-fold 9 11 -demo fold
+film 7-shred 34 12 -demo shred
+film 6-crumple 36 12 -demo crumple
+film 2-open 1 11 -demo page
+shot 8-history 8 -demo library
+shot 8-reader 8 -demo reader
+shot 8-papers 10 -demo papers -paper sugar
 xcrun simctl terminate "$ID" com.camren.deckle || true
 xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Deckle" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Press:|fatal|crash|exception|shader" | head -20 > shots/log.txt || true
 rm -rf /tmp/deckle-shots; mkdir -p /tmp/deckle-shots
 xcodebuild -project Deckle.xcodeproj -scheme Deckle -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 test-without-building 2>&1 \
   | grep -E "error:|passed|failed|Executed|LIST|PAGER|Crash" | tee shots/tests.txt || true
 cp /tmp/deckle-shots/*.png shots/ || true
+ls -la shots | tail -40
 cd shots; for f in *.png; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done

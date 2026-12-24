@@ -7,14 +7,16 @@ struct HomeView: View {
     var isPrivate: Bool
     @State private var library = Library.shared
     @State private var on = false
+    @Environment(\.verticalSizeClass) private var tall
 
     var body: some View {
-        VStack(spacing: 34) {
+        let flat = tall == .compact, lay = flat ? AnyLayout(HStackLayout(alignment: .center, spacing: 26)) : AnyLayout(VStackLayout(spacing: 34))
+        lay {
             label.arrive(0, on)
             if !isPrivate, !library.stamps.isEmpty { stamps }
-            Spacer(minLength: 0)
+            if !flat { Spacer(minLength: 0) }
         }
-        .padding(.top, 36).frame(maxWidth: 440)
+        .padding(.top, flat ? 0 : 36).padding(.bottom, flat ? 60 : 0).frame(maxWidth: flat ? 760 : 440)
         .onAppear { on = true }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

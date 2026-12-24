@@ -73,6 +73,10 @@ extension Color {
 extension UInt32 {
     var brightness: Double { (0.30 * Double(self >> 16 & 255) + 0.59 * Double(self >> 8 & 255) + 0.11 * Double(self & 255)) / 255 }
     var saturation: Double { let c = [Double(self >> 16 & 255), Double(self >> 8 & 255), Double(self & 255)]; let m = c.max()!; return m == 0 ? 0 : (m - c.min()!) / m }
+    func mixed(with o: UInt32, _ t: Double) -> UInt32 {
+        func c(_ s: UInt32) -> UInt32 { UInt32(Double(self >> s & 255) * (1 - t) + Double(o >> s & 255) * t) << s }
+        return c(16) | c(8) | c(0)
+    }
     var simd: SIMD3<Float> { SIMD3(Float(self >> 16 & 255), Float(self >> 8 & 255), Float(self & 255)) / 255 }
 }
 extension UIColor {

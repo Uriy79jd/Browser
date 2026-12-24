@@ -71,7 +71,7 @@ enum Scripts {
     (() => {
       const bad = /(^|\\b|_|-)(nav|menu|footer|sidebar|comment|share|social|promo|advert|ads?|related|recommend|newsletter|subscribe|cookie|consent|banner|popup|modal|breadcrumb|toolbar|hatnote|navbox|infobox|reflist|reference|mw-editsection|noprint|sitenotice|centralnotice|fundraising|frb)(\\b|_|-|s$|$)/i;
       const skip = new Set(['SCRIPT','STYLE','NOSCRIPT','NAV','FOOTER','ASIDE','FORM','BUTTON','SELECT','IFRAME','SVG','TEMPLATE','DIALOG','MATH']);
-      const gone = (e) => { const s = getComputedStyle(e); return s.display === 'none' || s.visibility === 'hidden'; };
+      const gone = (e) => { if (e.hidden === 'until-found' || e.classList?.contains('collapsible-block')) return false; const s = getComputedStyle(e); return s.display === 'none' || s.visibility === 'hidden'; };
       const words = (e) => { const c = e.cloneNode(true); c.querySelectorAll('script,style,sup.reference,.mw-editsection,button,svg').forEach(x => x.remove()); return (c.textContent || '').replace(/\\[\\d+\\]/g, '').replace(/\\s+/g, ' ').trim(); };
       const score = new Map();
       document.querySelectorAll('p,li,pre,blockquote').forEach(p => {
