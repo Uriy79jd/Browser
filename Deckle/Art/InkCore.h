@@ -213,7 +213,7 @@ float4 veilFold(float2 p, float aspect, float fill, float clear, float seed, INK
     float2 at = float2(pts.x, (k + f) / n * aspect * pts.x / max(p.x, 0.001));
     float3 paper = INK(inks, 0);
     float w = TEXEL(noise, float2(p.x * 0.5, u * 0.12) + seed).r;
-    float across = fill * 1.25 - 0.12, line = abs(f - 0.5 - (w - 0.5) * 0.10);
+    float line = abs(f - 0.5 - (w - 0.5) * 0.10);
     float lane = clamp(fill * n * 1.08 - k, 0.0, 1.0);
     float ink = (1.0 - soft(0.10, 0.13, line + (TEXEL(noise, float2(p.x * 1.1, u)).b - 0.5) * 0.05)) * soft(0.0, 0.03, lane * 1.1 - (up > 0.0 ? p.x : 1.0 - p.x) - 0.04);
     int c = 1 + int(k) - (int(k) / 4) * 4;

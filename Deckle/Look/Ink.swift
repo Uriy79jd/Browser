@@ -188,7 +188,7 @@ final class MarbleCanvas: InkCanvas {
 
     private var base: [MarbleOp] = []
     private var live: [Live] = []
-    private var time = 20.0, blend: Float = 1, shape = 0.0, next = 0
+    private var time = 20.0, blend: Float = 1, shape = 0.0, pen = 0
     private var shown: [SIMD3<Float>] = Paper.all[0].inks.map(\.simd)
     private var from: [SIMD3<Float>] = Paper.all[0].inks.map(\.simd)
     private var held: [ObjectIdentifier: CGPoint] = [:]
@@ -235,8 +235,8 @@ final class MarbleCanvas: InkCanvas {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { touchesEnded(touches, with: event) }
 
     func drop(at p: CGPoint, color: UInt32? = nil, size: Double = 0.075) {
-        next = next % 5 + 1
-        add(MarbleOp(x: Float(p.x), y: Float(p.y), r: Float(size * .random(in: 0.8...1.25)), kind: 0, a: Float(next), b: Float(color ?? 0), c: color == nil ? 0 : 1, d: 0), hold: 16)
+        pen = pen % 5 + 1
+        add(MarbleOp(x: Float(p.x), y: Float(p.y), r: Float(size * .random(in: 0.8...1.25)), kind: 0, a: Float(pen), b: Float(color ?? 0), c: color == nil ? 0 : 1, d: 0), hold: 16)
     }
     private func stir(from a: CGPoint, to b: CGPoint) {
         add(MarbleOp(x: Float(b.x), y: Float(b.y), r: 0.085, kind: 1, a: Float(b.x - a.x) * 0.95, b: Float(b.y - a.y) * 0.95, c: 0, d: 0), hold: 12)
