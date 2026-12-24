@@ -10,12 +10,16 @@ permissions: { contents: read }
 
 jobs:
   app:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Pick the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          NEW=$(ls -d /Applications/Xcode_*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$NEW"; xcodebuild -version
       - run: which xcodegen || brew install xcodegen
-      - run: xcodebuild -version && xcodegen --version && xcodegen generate
+      - run: xcodegen --version && xcodegen generate
       - name: Build
         run: |
           set -o pipefail
@@ -31,10 +35,14 @@ jobs:
         with: { name: Tern-ipa, path: Tern.ipa }
 
   test:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Pick the newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          NEW=$(ls -d /Applications/Xcode_*.app | grep -viE "beta|rc" | sort -V | tail -1); sudo xcode-select -s "$NEW"; xcodebuild -version
       - run: which xcodegen || brew install xcodegen
       - run: xcodegen generate
       - name: Test
