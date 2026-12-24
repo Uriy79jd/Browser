@@ -15,7 +15,7 @@ on:
         type: string
         default: xcode-27
 
-concurrency: { group: "glint-${{ inputs.screenshots }}", cancel-in-progress: true }
+concurrency: { group: "glint-${{ inputs.screenshots }}-${{ inputs.runner }}", cancel-in-progress: true }
 permissions: { contents: write }
 
 jobs:
@@ -27,6 +27,10 @@ jobs:
       - name: Generate the project
         run: |
           which xcodegen || brew install xcodegen
+          if ! xcodebuild -version | grep -q "Xcode 27"; then
+            NEW=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi beta | sort -V | tail -1); [ -n "$NEW" ] && sudo xcode-select -s "$NEW" || true
+          fi
+          xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain || true
           xcodebuild -version
           bash Support/lists.sh
           xcodegen generate
