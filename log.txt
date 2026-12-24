@@ -1,0 +1,64 @@
+Test Case '-[TernTests.AddressTests testAddresses]' started.
+Test Case '-[TernTests.AddressTests testAddresses]' passed (0.006 seconds).
+Test Case '-[TernTests.AddressTests testEngines]' started.
+Test Case '-[TernTests.AddressTests testEngines]' passed (0.004 seconds).
+Test Case '-[TernTests.AddressTests testHints]' started.
+Test Case '-[TernTests.AddressTests testHints]' passed (0.001 seconds).
+Test Case '-[TernTests.AddressTests testSums]' started.
+Test Case '-[TernTests.AddressTests testSums]' passed (0.006 seconds).
+Test Case '-[TernTests.AddressTests testWordsAreSearched]' started.
+Test Case '-[TernTests.AddressTests testWordsAreSearched]' passed (0.002 seconds).
+Test Case '-[TernTests.LibraryTests testLibrary]' started.
+Test Case '-[TernTests.LibraryTests testLibrary]' passed (0.057 seconds).
+Test Case '-[TernTests.LookTests testAccentsAreReadable]' started.
+Test Case '-[TernTests.LookTests testAccentsAreReadable]' passed (0.002 seconds).
+Test Case '-[TernTests.ReadingTests testAmountsAreAnsweredWithNumbers]' started.
+Test Case '-[TernTests.ReadingTests testAmountsAreAnsweredWithNumbers]' passed (0.026 seconds).
+Test Case '-[TernTests.ReadingTests testBrokenMarkupIsSafe]' started.
+Test Case '-[TernTests.ReadingTests testBrokenMarkupIsSafe]' passed (0.002 seconds).
+Test Case '-[TernTests.ReadingTests testDigest]' started.
+Test Case '-[TernTests.ReadingTests testDigest]' passed (0.006 seconds).
+Test Case '-[TernTests.ReadingTests testMarkup]' started.
+Test Case '-[TernTests.ReadingTests testMarkup]' passed (0.010 seconds).
+Test Case '-[TernTests.ReadingTests testMarkupIsQuick]' started.
+/Users/runner/work/Browser/Browser/Tests/TernTests.swift:49: Test Case '-[TernTests.ReadingTests testMarkupIsQuick]' measured [Time, seconds] average: 0.013, relative standard deviation: 19.017%, values: [0.016524, 0.015109, 0.010620, 0.011899, 0.010580, 0.012498, 0.011176, 0.010325, 0.016473, 0.010433], performanceMetricID:com.apple.XCTPerformanceMetric_WallClockTime, baselineName: "", baselineAverage: , polarity: prefers smaller, maxPercentRegression: 10.000%, maxPercentRelativeStandardDeviation: 10.000%, maxRegression: 0.100, maxStandardDeviation: 0.100
+Test Case '-[TernTests.ReadingTests testMarkupIsQuick]' passed (1.344 seconds).
+Test Case '-[TernTests.ReadingTests testOffTopicResultsAreDropped]' started.
+Test Case '-[TernTests.ReadingTests testOffTopicResultsAreDropped]' passed (0.001 seconds).
+Test Case '-[TernTests.ReadingTests testResults]' started.
+Test Case '-[TernTests.ReadingTests testResults]' passed (0.009 seconds).
+Test Case '-[TernTests.ReadingTests testTheAnswerSurvivesCutting]' started.
+Test Case '-[TernTests.ReadingTests testTheAnswerSurvivesCutting]' passed (0.030 seconds).
+Test Case '-[TernTests.ShieldTests testEveryListCompiles]' started.
+TERN core compiled in 3.1s, 1134 KB
+TERN cookies compiled in 1.8s, 861 KB
+TERN hide compiled in 1.3s, 974 KB
+TERN servers compiled in 4.3s, 7981 KB
+Test Case '-[TernTests.ShieldTests testEveryListCompiles]' passed (10.723 seconds).
+Test Case '-[TernUITests.TernUITests test1Welcome]' started.
+Test Case '-[TernUITests.TernUITests test1Welcome]' passed (30.433 seconds).
+Test Case '-[TernUITests.TernUITests test2Browsing]' started.
+Test Case '-[TernUITests.TernUITests test2Browsing]' passed (404.695 seconds).
+Test Case '-[TernUITests.TernUITests test3Brief]' started.
+Test Case '-[TernUITests.TernUITests test3Brief]' passed (43.914 seconds).
+Test Case '-[TernUITests.TernUITests test3Sideways]' started.
+Test Case '-[TernUITests.TernUITests test3Sideways]' passed (38.970 seconds).
+Test Case '-[TernUITests.TernUITests test4Offline]' started.
+Test Case '-[TernUITests.TernUITests test4Offline]' passed (27.713 seconds).
+Test Case '-[TernUITests.TernUITests test5Themes]' started.
+Test Case '-[TernUITests.TernUITests test5Themes]' passed (260.475 seconds).
+Test Case '-[TernUITests.TernUITests test6Launch]' started.
+Test Case '-[TernUITests.TernUITests test6Launch]' passed (64.351 seconds).
+Test Case '-[TernUITests.TernMotion testTour]' started.
+Test Case '-[TernUITests.TernMotion testTour]' passed (68.276 seconds).
+TERN REST home cpu 0.0% memory 354MB
+TERN REST home cpu 0.0% memory 354MB
+TERN REST home cpu 0.0% memory 354MB
+TERN REST home cpu 0.0% memory 354MB
+TERN REST page cpu 0.0% memory 386MB
+TERN REST page cpu 0.4% memory 377MB
+TERN REST page cpu 0.0% memory 377MB
+TERN REST page cpu 0.0% memory 376MB
+TERN PLAIN 0.633529s https://en.wikipedia.org/wiki/Arctic_tern
+TERN PLAIN 0.690822s https://webkit.org
+TERN PLAIN 0.115324s https://example.com
