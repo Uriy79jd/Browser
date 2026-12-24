@@ -59,6 +59,13 @@ final class ReadingTests: XCTestCase {
         let text = "Arctic terns usually migrate far offshore and are rarely seen from land. Each year they migrate about 70,900 km, the longest known journey. They nest once."
         XCTAssertTrue(Digest.answer(text, to: "how far do arctic terns migrate").hasPrefix("Each year"))
     }
+    func testTheAnswerSurvivesCutting() {
+        let lead = String(repeating: "The Arctic tern is a seabird of the north that breeds on open ground near water. ", count: 10)
+        let long = lead + "Recent studies found it migrates about 70,900 km a year. " + lead
+        XCTAssertTrue(Digest.answer(long, to: "how far do arctic terns migrate").contains("70,900"))
+        let part = Digest.window(long, for: "how far do arctic terns migrate", limit: 400)
+        XCTAssertTrue(part.contains("70,900") && part.count <= 400)
+    }
     func testResults() {
         let duck = Finder.duck(#"<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FTern&amp;rut=1">The <b>Tern</b></a><a class="result__snippet" href="x">A <b>sea</b> bird</a>"#)
         XCTAssertEqual(duck, [.init(url: URL(string: "https://en.wikipedia.org/wiki/Tern")!, title: "The Tern", snippet: "A sea bird")])

@@ -64,7 +64,7 @@ import WebKit
         if Writer.available {
             do {
                 // The on-device model reads about 3,000 words at most, so the notes stay short.
-                let notes = best.prefix(7).map { "(\(sources[$0.source].host)) " + $0.text.prefix(620) }
+                let notes = best.prefix(7).map { "(\(sources[$0.source].host)) " + Digest.window($0.text, for: question, limit: 620) }
                 for try await w in Writer.write("Question: \(question)", notes: notes) {
                     written = Written(lead: w.lead, points: w.points.map { p in
                         var p = p

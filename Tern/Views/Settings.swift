@@ -12,11 +12,14 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    BirdPicker().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    BirdPicker().listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+                } header: { Text("Theme") }
+
+                Section {
                     Picker("Day and night", selection: $prefs.mode) { ForEach(Prefs.Mode.allCases) { Text($0.name).tag($0) } }.listRowBackground(look.card)
                     Picker("Glass", selection: $prefs.glass) { ForEach(GlassKind.allCases) { Text($0.name).tag($0) } }.listRowBackground(look.card)
                     Button("Use \(prefs.bird.name) as the app icon") { AppIcon.wear(prefs.bird) }.listRowBackground(look.card)
-                } header: { Text("Theme") }
+                }
 
                 Section {
                     Picker("Search with", selection: $prefs.engine) { ForEach(SearchEngine.allCases) { Text($0.name).tag($0) } }

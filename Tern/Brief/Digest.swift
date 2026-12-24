@@ -29,7 +29,7 @@ enum Digest {
     /// Best passages for a question, no more than `each` from any one source.
     static func passages(for question: String, in sources: [[String]], each: Int, total: Int) -> [Passage] {
         let wanted = Array(Set(terms(question))), amount = asksAmount(question), wantedUnits = units(question)
-        let split = sources.enumerated().flatMap { n, ps in ps.prefix(80).enumerated().map { (source: n, place: $0.offset, text: String($0.element.prefix(700)), words: terms($0.element)) } }
+        let split = sources.enumerated().flatMap { n, ps in ps.prefix(80).enumerated().map { (source: n, place: $0.offset, text: String($0.element.prefix(1800)), words: terms($0.element)) } }
         guard !split.isEmpty else { return [] }
         let count = Double(split.count), average = Double(split.reduce(0) { $0 + $1.words.count }) / count
         var rarity: [String: Double] = [:]
@@ -70,19 +70,35 @@ enum Digest {
         return []
     }
 
+    /// How closely a sentence comes to answering: does it cover the question, and does it carry the right kind of number?
+    private static func rate(_ sentence: String, for question: String) -> Double {
+        let covered = coverage(of: question, in: sentence)
+        guard asksAmount(question), sentence.contains(where: \.isNumber) else { return covered }
+        let measures = units(question), low = sentence.lowercased()
+        return covered + (measures.isEmpty ? 0.85 : measures.contains(where: low.contains) ? 1.1 : 0.2)
+    }
+
     /// The one or two sentences in a passage that come closest to answering.
     static func answer(_ passage: String, to question: String) -> String {
         // Passages are cut to length, so the last sentence may be missing its end.
-        let all = sentences(passage).filter { $0.count >= 30 && ".!?。！？\"”)".contains($0.last ?? " ") }, amount = asksAmount(question)
-        let measures = units(question)
-        func rate(_ s: String) -> Double {
-            guard amount, s.contains(where: \.isNumber) else { return coverage(of: question, in: s) }
-            let low = s.lowercased()
-            return coverage(of: question, in: s) + (measures.isEmpty ? 0.85 : measures.contains(where: low.contains) ? 1.1 : 0.2)
-        }
-        guard let best = all.indices.max(by: { rate(all[$0]) < rate(all[$1]) }) else { return "" }
+        let all = sentences(passage).filter { $0.count >= 30 && ".!?。！？\"”)".contains($0.last ?? " ") }
+        guard let best = all.indices.max(by: { rate(all[$0], for: question) < rate(all[$1], for: question) }) else { return "" }
         let next = best + 1
         return all[best].count < 160 && next < all.count && all[next].count < 200 ? all[best] + " " + all[next] : all[best]
+    }
+
+    /// The part of a long passage around its best sentence, so nothing useful is lost by cutting.
+    static func window(_ passage: String, for question: String, limit: Int) -> String {
+        guard passage.count > limit else { return passage }
+        let all = sentences(passage)
+        guard let best = all.indices.max(by: { rate(all[$0], for: question) < rate(all[$1], for: question) }) else { return String(passage.prefix(limit)) }
+        var from = best, to = best, size = all[best].count
+        while true {
+            if to + 1 < all.count, size + all[to + 1].count < limit { to += 1; size += all[to].count + 1 }
+            else if from > 0, size + all[from - 1].count < limit { from -= 1; size += all[from].count + 1 }
+            else { break }
+        }
+        return String(all[from...to].joined(separator: " ").prefix(limit))
     }
 
     /// The most central sentences of one text, in the order they were written.
