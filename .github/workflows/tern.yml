@@ -66,9 +66,15 @@ jobs:
           TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -skip-testing:TernUITests/TernMotion test > test.log 2>&1 && ok=1 || ok=0
           # Background jobs ignore Ctrl-C by default, so hand the recorder a working one.
           perl -e '$SIG{INT}="DEFAULT"; exec @ARGV' xcrun simctl io $ID recordVideo --codec h264 -f /tmp/tern-shots/motion.mp4 & REC=$!
-          sleep 2
+          sleep 1
           xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -only-testing:TernUITests/TernMotion test-without-building >> test.log 2>&1 || true
           kill -INT $REC; sleep 8; kill -9 $REC 2>/dev/null || true
+          # What Tern uses while nothing is happening: at home, then on a page.
+          rest() { for i in 1 2 3 4; do sleep 2; ps -A -o %cpu=,rss=,comm= | grep "Tern.app/Tern$" | awk -v w="$1" '{print "TERN REST",w,"cpu",$1"%","memory",int($2/1024)"MB"}'; done >> test.log; }
+          xcrun simctl terminate $ID com.camren.tern || true
+          SIMCTL_CHILD_TERN_TEST=1 xcrun simctl launch $ID com.camren.tern >/dev/null && sleep 25 && rest home
+          xcrun simctl openurl $ID "tern://open?url=https://en.wikipedia.org/wiki/Tern" && sleep 5; xcrun simctl io $ID screenshot /tmp/tern-shots/60-openurl.png; sleep 20 && rest page
+          for u in https://en.wikipedia.org/wiki/Arctic_tern https://webkit.org https://example.com; do curl -sL -o /dev/null -w "TERN PLAIN %{time_total}s $u\n" $u >> test.log; done
           grep -vE "swiftmacro" test.log | grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]
       - name: Shrink pictures

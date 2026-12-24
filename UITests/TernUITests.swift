@@ -50,7 +50,7 @@ final class TernUITests: XCTestCase {
         XCTAssertTrue(id("close-reader").waitForExistence(timeout: 8)); shot("14-reader", after: 2)
         app.swipeUp(); shot("15-reader-further", after: 1.5)
         id("close-reader").tap(); Thread.sleep(forTimeInterval: 1)
-        id("menu").tap(); id("Summary").tap(); shot("16-summary", after: 6)
+        id("menu").tap(); id("Summary").tap(); shot("16a-summary-waiting", after: 1); shot("16-summary", after: 8)
         id("close-summary").tap(); Thread.sleep(forTimeInterval: 0.8)
         app.webViews.firstMatch.swipeUp(); shot("17-tucked", after: 1.2)
         app.webViews.firstMatch.swipeDown(); Thread.sleep(forTimeInterval: 0.8)
@@ -72,8 +72,8 @@ final class TernUITests: XCTestCase {
         id("private").tap(); shot("24-private", after: 1.2); id("private").tap(); shot("24b-back")
         more(); app.buttons["Library"].tap(); shot("25-library", after: 1.4)
         app.buttons["History"].tap(); shot("26-history", after: 1)
-        app.buttons["Close"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
-        more(); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
+        app.buttons["Close"].firstMatch.tap(); shot("26a-closed", after: 1.6)
+        more(); shot("26b-more", after: 0.8); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
         app.swipeUp(); shot("28-settings-further")
 
         // Everything should be where it was after a restart.

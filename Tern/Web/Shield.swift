@@ -26,6 +26,9 @@ import Observation
                 catch { print("TERN shield \(part.rawValue): \(error)") }
             }
             if let list { ready[part] = list; changed() }
+            #if DEBUG
+            Demo.note("shield \(part.rawValue)")
+            #endif
         }
     }
 

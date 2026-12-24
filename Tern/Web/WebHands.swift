@@ -94,9 +94,15 @@ extension WebHands: WKNavigationDelegate {
     func webView(_ web: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         tab?.failure = nil
         browser?.tuck(false)
+        #if DEBUG
+        Demo.note("start \(web.url?.host() ?? "")")
+        #endif
     }
 
     func webView(_ web: WKWebView, didCommit navigation: WKNavigation!) {
+        #if DEBUG
+        Demo.note("commit \(web.url?.host() ?? "")")
+        #endif
         guard let tab, let browser, let url = web.url else { return }
         web.pageZoom = browser.prefs.zoom[tab.host] ?? 1
         if !tab.isPrivate, ["http", "https"].contains(url.scheme ?? "") { browser.library.visit(url, title: "") }
@@ -104,6 +110,9 @@ extension WebHands: WKNavigationDelegate {
     }
 
     func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) {
+        #if DEBUG
+        Demo.note("finish \(web.url?.host() ?? "")")
+        #endif
         guard let tab, let browser else { return }
         browser.finished(tab)
     }
