@@ -30,7 +30,8 @@ final class Browser {
     var fold: Fold?
     var shred: Shred?
     var drag: CGFloat = 0
-    var locked = true                   // private tabs, until Face ID
+    var locked = false                  // private tabs, after leaving the app, until Face ID
+    var covered = false                 // hides private tabs in the app switcher
     @ObservationIgnored private var steps = 0
     @ObservationIgnored private let folder: URL = { let u = URL.applicationSupportDirectory.appending(path: "Tabs", directoryHint: .isDirectory); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u }()
 
@@ -181,10 +182,12 @@ final class Browser {
 
     enum Bin { case everything, site(String) }
     func shredAll() {
-        let picture = Ask.window.map { w in UIGraphicsImageRenderer(bounds: w.bounds).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) } }
         panel = nil; menu = false
-        if let picture { shred = Shred(image: picture) }
         Task {
+            // Let the question get out of the way before taking the picture.
+            try? await Task.sleep(for: .seconds(0.45))
+            if let w = Ask.window { shred = Shred(image: UIGraphicsImageRenderer(bounds: w.bounds).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) }) }
+            try? await Task.sleep(for: .seconds(0.08))
             for t in tabs { t.close() }
             tabs = [Tab()]; currentID = tabs[0].id; closed = []; desk = false; privateDesk = false; veil = nil; fold = nil
             await wipe()

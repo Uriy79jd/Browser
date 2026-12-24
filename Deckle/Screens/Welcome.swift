@@ -111,7 +111,7 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 13) {
                     point("shield.lefthalf.filled", "Ads, trackers and cookie notices are kept off pages", paper)
                     point("scissors", "One button shreds everything you've done", paper)
-                    point("iphone", "There's no account, and nothing leaves this phone", paper)
+                    point("iphone", "There's no account, and nothing about you is collected", paper)
                 }
                 Rectangle().fill(paper.line).frame(height: 1)
                 Text("Search with").font(.title(19))

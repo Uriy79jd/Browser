@@ -30,11 +30,12 @@ struct DeckleApp: App {
         }
         .onChange(of: phase) { _, p in
             switch p {
-            case .active: Watch.start()
+            case .active: Watch.start(); browser.covered = false
+            case .inactive: browser.covered = true
             case .background:
                 browser.saveEverything(); Library.shared.flush(); Sounds.shared.remember()
                 if Reciter.shared.at == nil { Sounds.shared.rest() }
-                browser.locked = true
+                browser.locked = browser.tabs.contains(where: \.isPrivate)
                 if look.shredOnLeave { leaveNothing() }
             default: break
             }

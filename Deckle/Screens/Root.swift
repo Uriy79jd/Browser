@@ -51,6 +51,7 @@ struct RootView: View {
             if let s = browser.shred { ShredView(shred: s, paper: look.paper, full: full).id(s.id).ignoresSafeArea() }
             toast(paper)
             if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView(safe: safe).transition(.opacity) }
+            if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Sheet(color: Paper.find("carbon").sheet, dark: true).ignoresSafeArea() }
             if !look.welcomed { WelcomeView(safe: safe, full: full).ignoresSafeArea().transition(.opacity) }
         }
         .modifier(PageTranslator())
