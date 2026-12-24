@@ -26,7 +26,7 @@ struct Wall: View {
     var pane: Pane
     var body: some View {
         pane.ground.overlay(alignment: .topTrailing) {
-            Spectrum.down.frame(width: 620, height: 92).blur(radius: 26).rotationEffect(.degrees(-31)).offset(x: 210, y: 8)
+            Spectrum.down.frame(width: 560, height: 84).blur(radius: 24).rotationEffect(.degrees(-31)).offset(x: 220, y: -26)
                 .opacity(pane.dark ? 0.50 : 0.42).mask { LinearGradient(colors: [.black.opacity(0), .black], startPoint: UnitPoint(x: 0.25, y: 1), endPoint: .topTrailing).frame(width: 1000, height: 700) }
         }
         .clipped().accessibilityHidden(true)
@@ -75,6 +75,18 @@ struct Squeeze: ButtonStyle {
     }
 }
 
+/// The part of a pane that shows from behind another: its top edge, a corner and its side.
+private struct BehindEdge: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + r.width * 0.26, y: r.minY))
+        p.addLine(to: CGPoint(x: r.maxX - 5.6, y: r.minY))
+        p.addArc(tangent1End: CGPoint(x: r.maxX, y: r.minY), tangent2End: CGPoint(x: r.maxX, y: r.minY + 5.6), radius: 5.6)
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - r.height * 0.24))
+        return p
+    }
+}
+
 /// A round button to sit on glass.
 struct Knob: View {
     var icon: String
@@ -88,10 +100,9 @@ struct Knob: View {
                 if let count {
                     // Two panes, one behind the other, with how many.
                     ZStack {
-                        RoundedRectangle(cornerRadius: 6.5, style: .continuous).strokeBorder(lineWidth: 1.7).frame(width: 21, height: 24).offset(x: 2.8, y: -2.4)
-                            .mask { Rectangle().overlay { RoundedRectangle(cornerRadius: 7.5, style: .continuous).frame(width: 24, height: 27).offset(x: -1.8, y: 1.8).blendMode(.destinationOut) }.compositingGroup() }
-                        RoundedRectangle(cornerRadius: 6.5, style: .continuous).strokeBorder(lineWidth: 1.7).frame(width: 21, height: 24).offset(x: -1.8, y: 1.8)
-                        Text(count > 99 ? "∞" : "\(count)").font(.system(size: count > 9 ? 10.5 : 12.5, weight: .bold, design: .rounded)).monospacedDigit().contentTransition(.numericText(value: Double(count))).offset(x: -1.8, y: 1.8)
+                        BehindEdge().stroke(style: StrokeStyle(lineWidth: 1.7, lineCap: .round)).frame(width: 19.3, height: 22.3).offset(x: 2.2, y: -2.2)
+                        RoundedRectangle(cornerRadius: 6.5, style: .continuous).strokeBorder(lineWidth: 1.7).frame(width: 21, height: 24).offset(x: -2.2, y: 2.2)
+                        Text(count > 99 ? "∞" : "\(count)").font(.system(size: count > 9 ? 10.5 : 12.5, weight: .bold, design: .rounded)).monospacedDigit().contentTransition(.numericText(value: Double(count))).offset(x: -2.2, y: 2.2)
                     }
                     .animation(.spring(duration: 0.4, bounce: 0.4), value: count)
                 } else { Image(systemName: icon).font(.system(size: size * 0.36, weight: .medium)).contentTransition(.symbolEffect(.replace)) }

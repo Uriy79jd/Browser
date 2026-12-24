@@ -43,7 +43,12 @@ final class GlintTests: XCTestCase {
             guard let u = Bundle.main.url(forResource: k.rawValue, withExtension: "txt") else { print("LIST \(k.rawValue) isn't in the app"); continue }
             let text = try String(contentsOf: u, encoding: .utf8), t0 = Date()
             let book = FilterList.read(text), t1 = Date()
-            let made = await Blocker.shared.careful("test-\(k.rawValue)", book.rules)
+            // How long the main thread is ever held up.
+            var worst = 0.0, running = true
+            let beat = Task { @MainActor in var last = CACurrentMediaTime(); while running { try? await Task.sleep(for: .milliseconds(8)); let n = CACurrentMediaTime(); worst = max(worst, n - last); last = n } }
+            let made = await Blocker.shared.pieces("test-\(k.rawValue)", book.rules)
+            running = false; await beat.value
+            print("LIST \(k.rawValue): \(book.rules.filter(\.allow).count) permissions, longest pause \(Int(worst * 1000)) ms")
             print("LIST \(k.rawValue): \(book.count) filters, \(book.rules.count) rules in \(made.count) parts, read \(String(format: "%.1f", t1.timeIntervalSince(t0)))s, compiled \(String(format: "%.1f", Date().timeIntervalSince(t1)))s")
             XCTAssertFalse(made.isEmpty); XCTAssertLessThan(made.count, 30)
             XCTAssertGreaterThan(book.rules.count, 500)

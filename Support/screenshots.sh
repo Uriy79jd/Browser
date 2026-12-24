@@ -31,10 +31,12 @@ shot 3-search-sum 8 -demo search -words "18% * 240" -glass honey
 shot 4-menu 17 -demo menu
 shot 4-site 12 -demo site
 shot 6-tabs 38 -demo desk
-film 2-open 1 11 -demo page
+film 2-open 1 13 -demo page -page https://example.com
+film 2-molten 1 12 -demo page -page https://example.com -opening molten -glass honey
+film 2-breath 1 12 -demo page -page https://example.com -opening breath -glass opal
 film 5-focus 9 11 -demo fold
-film 6-shatter 34 9 -demo crumple
-film 7-clear 8 9 -demo clear
+film 6-shatter 31 12 -demo crumple
+film 7-clear 7 12 -demo clear
 shot 8-history 8 -demo library
 shot 8-reader 8 -demo reader -glass cathedral
 shot 8-onepager 8 -demo onepager
@@ -42,7 +44,7 @@ shot 8-settings 8 -demo settings -glass seaglass
 shot 8-glass 10 -demo glass
 shot 9-private 8 -demo private
 xcrun simctl terminate "$ID" com.camren.glint || true
-xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Glint" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Press:|fatal|crash|exception|shader" | head -20 > shots/log.txt || true
+xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Glint" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Lamp:|STALL|fatal|crash|exception|shader" | head -60 > shots/log.txt || true
 rm -rf /tmp/glint-shots; mkdir -p /tmp/glint-shots
 xcodebuild -project Glint.xcodeproj -scheme Glint -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 test-without-building 2>&1 \
   | grep -E "error:|passed|failed|Executed|LIST|PAGER|Crash" | tee shots/tests.txt || true

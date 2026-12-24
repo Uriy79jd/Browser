@@ -1,3 +1,4 @@
+import OSLog
 import SwiftUI
 
 /// Staged screens for testing. Started with launch arguments such as `-demo home -glass opal`; never seen otherwise.
@@ -50,6 +51,11 @@ enum Demo {
         l.mode = .one; l.light = d.string(forKey: "glass") ?? "prism"
         l.opening = Opening(rawValue: d.string(forKey: "opening") ?? "") ?? .fan
         let page = URL(string: d.string(forKey: "page") ?? "https://en.m.wikipedia.org/wiki/Sea_glass")!
+        // Notes any moment the app stops answering.
+        Task { @MainActor in
+            var last = CACurrentMediaTime(); let start = last
+            while true { try? await Task.sleep(for: .milliseconds(20)); let n = CACurrentMediaTime(); if n - last > 0.25 { Logger().error("STALL \(scene, privacy: .public) \(Int((n - last) * 1000), privacy: .public) ms at \(n - start, format: .fixed(precision: 1), privacy: .public) s") }; last = n }
+        }
         func wait(_ s: Double, _ f: @escaping @MainActor () -> Void) { Task { try? await Task.sleep(for: .seconds(s)); f() } }
         switch scene {
         case "search": wait(1) { b.openSearch("") }

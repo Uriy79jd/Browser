@@ -12,44 +12,49 @@ struct RootView: View {
     var body: some View {
         let pane = browser.pane, covered = !browser.isHome && !browser.desk
         ZStack {
-            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }.ignoresSafeArea()
+            // Everything but the search field fills the whole screen and keeps clear of its edges itself.
+            ZStack {
+                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }
 
-            LightView(pane: pane, colors: browser.isPrivate ? [] : Library.shared.today, cast: cast, paused: covered && browser.drag == 0 && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
-                Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
+                LightView(pane: pane, colors: browser.isPrivate ? [] : Library.shared.today, cast: cast, paused: covered && browser.drag == 0 && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
+                    Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
+                }
+                .accessibilityHidden(true)
+
+                Group {
+                    if look.welcomed, let t = browser.current {
+                        if t.isHome { HomeView(pane: pane, safe: safe, full: full, isPrivate: t.isPrivate).opacity(browser.searching ? 0 : 1).offset(x: browser.drag).transition(.opacity) }
+                        else { PageView(tab: t, pane: pane, safe: safe, full: full).id(t.id).offset(x: browser.drag) }
+                    }
+                    neighbours
+                }
+                .opacity(browser.desk && hero == nil ? 0 : 1)
+
+                if let v = browser.veil, v.tab == browser.currentID, !browser.desk {
+                    VeilView(pane: pane, opening: look.opening == .none ? .fan : look.opening, first: v.first, seed: v.seed, progress: browser.current?.progress ?? 0, open: v.open) { browser.lifted(v.id) }
+                        .id(v.id).allowsHitTesting(false).accessibilityHidden(true)
+                        .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.12)), removal: .identity))
+                }
+
+                if browser.desk { DeskView(pane: pane, safe: safe, full: full, hidden: hero?.id, cards: $cards, open: leaveDesk).transition(.opacity.animation(.easeOut(duration: 0.18))) }
+                if let hero { HeroView(hero: hero).allowsHitTesting(false) }
+
+                if browser.searching || browser.menu {
+                    Color.black.opacity(browser.isHome ? 0.06 : browser.menu ? 0.10 : 0.24).contentShape(.rect)
+                        .onTapGesture { dismissTop() }.transition(.opacity).accessibilityAddTraits(.isButton).accessibilityLabel("Close")
+                }
+                if look.welcomed, !browser.desk, !browser.searching { Bar(pane: pane, safe: safe, full: full).transition(.move(edge: .bottom).combined(with: .opacity)) }
+
+                if let f = browser.fold { FocusView(fold: f, pane: pane, full: full, safe: safe).id(f.id) }
+                if let s = browser.shred { ShatterView(shred: s, full: full).id(s.id) }
+                toast(pane)
+                if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView().transition(.opacity) }
+                if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Wall(pane: Pane.find("obsidian")) }
+                if !look.welcomed { WelcomeView(safe: safe, full: full).transition(.opacity) }
             }
             .ignoresSafeArea()
-            .accessibilityHidden(true)
 
-            Group {
-                if look.welcomed, let t = browser.current {
-                    if t.isHome { HomeView(pane: pane, safe: safe, full: full, isPrivate: t.isPrivate).offset(x: browser.drag).transition(.opacity) }
-                    else { PageView(tab: t, pane: pane, safe: safe, full: full).id(t.id).offset(x: browser.drag).ignoresSafeArea() }
-                }
-                neighbours
-            }
-            .opacity(browser.desk && hero == nil ? 0 : 1)
-
-            if let v = browser.veil, v.tab == browser.currentID, !browser.desk {
-                VeilView(pane: pane, opening: look.opening == .none ? .fan : look.opening, first: v.first, seed: v.seed, progress: browser.current?.progress ?? 0, open: v.open) { browser.lifted(v.id) }
-                    .id(v.id).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-                    .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.12)), removal: .identity))
-            }
-
-            if browser.desk { DeskView(pane: pane, safe: safe, full: full, hidden: hero?.id, cards: $cards, open: leaveDesk).transition(.opacity.animation(.easeOut(duration: 0.18))) }
-            if let hero { HeroView(hero: hero).ignoresSafeArea().allowsHitTesting(false) }
-
-            if browser.searching || browser.menu {
-                Color.black.opacity(browser.menu ? 0.10 : 0.26).ignoresSafeArea().contentShape(.rect)
-                    .onTapGesture { dismissTop() }.transition(.opacity).accessibilityAddTraits(.isButton).accessibilityLabel("Close")
-            }
-            if look.welcomed, !browser.desk, !browser.searching { Bar(pane: pane, safe: safe, full: full).ignoresSafeArea().transition(.move(edge: .bottom).combined(with: .opacity)) }
             if browser.searching { SearchView(pane: pane).transition(.move(edge: .bottom).combined(with: .opacity)) }
-
-            if let f = browser.fold { FocusView(fold: f, pane: pane, full: full, safe: safe).id(f.id).ignoresSafeArea() }
-            if let s = browser.shred { ShatterView(shred: s, full: full).id(s.id).ignoresSafeArea() }
-            toast(pane)
-            if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView(safe: safe).transition(.opacity) }
-            if !look.welcomed { WelcomeView(safe: safe, full: full).ignoresSafeArea().transition(.opacity) }
         }
         .modifier(PageTranslator())
         .sheet(item: $browser.panel) { p in PanelView(panel: p).presentationBackground { Wall(pane: look.pane) } }
@@ -76,7 +81,7 @@ struct RootView: View {
     @ViewBuilder private var neighbours: some View {
         if browser.drag != 0, let t = browser.neighbour(browser.drag < 0 ? 1 : -1), !t.isHome {
             let w = full.width + 16
-            StillPage(tab: t, full: full).offset(x: browser.drag + (browser.drag < 0 ? w : -w)).ignoresSafeArea().allowsHitTesting(false)
+            StillPage(tab: t, full: full).offset(x: browser.drag + (browser.drag < 0 ? w : -w)).allowsHitTesting(false)
         }
     }
 
@@ -89,7 +94,7 @@ struct RootView: View {
                     if let undo = t.undo { Button("Undo") { undo(); withAnimation { browser.toast = nil } }.fontWeight(.semibold).foregroundStyle(pane.spot) }
                 }
                 .font(.plain(15, .medium)).padding(.horizontal, 18).frame(height: 44).pageGlass(.capsule, solid: 0.5)
-                .padding(.top, 6).padding(.horizontal, 20)
+                .padding(.top, safe.top + 6).padding(.horizontal, 20)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             Spacer()
@@ -152,11 +157,10 @@ struct StillPage: View {
 }
 
 struct LockView: View {
-    var safe: UIEdgeInsets
     var body: some View {
         let pane = Pane.find("obsidian")
         ZStack {
-            Wall(pane: pane).ignoresSafeArea()
+            Wall(pane: pane)
             VStack(spacing: 18) {
                 Image(systemName: "eye.slash").font(.system(size: 40, weight: .light))
                 Text("Private tabs are locked").font(.plain(24, .bold))

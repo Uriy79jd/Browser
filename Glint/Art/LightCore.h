@@ -170,7 +170,7 @@ float stretch(float4 slope, float power, float spread, float further) {
     float4 k = slope * power * (1.0 + spread * further);
     return (1.0 + k.x) * (1.0 + k.w) - k.y * k.z;
 }
-float brightness(float stretched) { return 1.0 / (abs(stretched) + 0.055); }
+float brightness(float stretched) { return 1.0 / (abs(stretched) + 0.075); }
 
 /// 2b. A soft shape of light. `v` is measured from its middle.
 float beamShape(float2 v, float2 size, float corner, float edge, float kind) {
@@ -181,10 +181,16 @@ float beamShape(float2 v, float2 size, float corner, float edge, float kind) {
     return (1.0 - soft(-edge, edge, d)) * fade;
 }
 
+/// The light at one place on the wall, softened a little so the net's threads don't show.
+float3 landed(TEX light, float2 at, float aspect) {
+    float2 e = float2(0.0018, 0.0018 / aspect);
+    return TEXEL0(light, at).rgb * 0.28 + (TEXEL0(light, at + e).rgb + TEXEL0(light, at - e).rgb + TEXEL0(light, at + float2(e.x, -e.y)).rgb + TEXEL0(light, at + float2(-e.x, e.y)).rgb) * 0.18;
+}
+
 /// 3. The wall, and the glass letters lying on it.
 float3 wallPass(UNI float2 p, float aspect, TEX light, TEX words) {
     float2 at = float2(p.x, p.y / aspect);
-    float3 c = onWall(TEXEL0(light, at).rgb, U(ground), U(shade), U(vivid), U(dark), U(glow3)) * U(day);
+    float3 c = onWall(landed(light, at, aspect), U(ground), U(shade), U(vivid), U(dark), U(glow3)) * U(day);
     if (U(letters) <= 0.0) return c;
     float2 v = (p - U(words).xy) / U(words).zw;
     if (v.x <= 0.0 || v.x >= 1.0 || v.y <= 0.0 || v.y >= 1.0) return c;
@@ -202,14 +208,14 @@ float3 wallPass(UNI float2 p, float aspect, TEX light, TEX words) {
     float line = soft(0.62, 0.30, abs(z - 0.42)) ;                              // a fine bright line just inside the edge
     float lit = pow(clamp(face * 0.62, 0.0, 1.0), 1.6) * line, back = pow(clamp(-face * 0.62, 0.0, 1.0), 1.6);
     if (U(dark) > 0.5) {
-        k = k * 1.1 + U(tint) * (0.13 + 0.20 * body);
+        k = k * 1.1 + U(tint) * (0.17 + 0.24 * body);
         k *= 1.0 - 0.35 * rim * (1.0 - clamp(face, 0.0, 1.0));
         k = mix(k, float3(1.0), min(lit * 0.80 + back * line * 0.34, 0.92));
     } else {
-        k *= mix(float3(1.0), U(ink), 0.40 + 0.34 * rim);                       // deepest where the edge turns away
+        k *= mix(float3(1.0), U(ink), 0.56 + 0.30 * rim);                       // deepest where the edge turns away
         k *= 1.0 - 0.16 * clamp(-face, 0.0, 1.0);
         k = mix(k, float3(1.0), min(lit * 0.88 + pow(back, 2.0) * line * 0.60, 0.95));
-        k += 0.05 * body;
+        k += 0.03 * body;
     }
     return mix(c, min(k, float3(1.0)) * U(day), a);
 }

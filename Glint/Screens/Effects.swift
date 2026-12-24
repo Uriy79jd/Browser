@@ -19,7 +19,7 @@ struct Shattering: ViewModifier, Animatable {
 struct Defocus: ViewModifier, Animatable {
     var t: Double
     var animatableData: Double { get { t } set { t = newValue } }
-    func body(content: Content) -> some View { content.layerEffect(ShaderLibrary.focusPane(.boundingRect, .float(t)), maxSampleOffset: CGSize(width: 90, height: 130), isEnabled: t > 0.001) }
+    func body(content: Content) -> some View { content.blur(radius: 9 * t, opaque: true).layerEffect(ShaderLibrary.focusPane(.boundingRect, .float(t)), maxSampleOffset: CGSize(width: 90, height: 130), isEnabled: t > 0.001) }
 }
 
 /// Everything you had open comes down at once. What's left is the wall, and the light on it.
@@ -39,10 +39,13 @@ struct ShatterView: View {
                 withAnimation(.linear(duration: 2.0)) { t = 1 }
                 try? await Task.sleep(for: .seconds(1.9))
                 Browser.shared.shred = nil
-                Sounds.shared.clear(); Touch.shared.arrive()
-                UIAccessibility.post(notification: .announcement, argument: "All clear")
-                try? await Task.sleep(for: .seconds(3.2))
-                Browser.shared.cleared = false
+                // This view is gone by now, so what follows can't belong to it.
+                Task.detached { @MainActor in
+                    Sounds.shared.clear(); Touch.shared.arrive()
+                    UIAccessibility.post(notification: .announcement, argument: "All clear")
+                    try? await Task.sleep(for: .seconds(3.4))
+                    Browser.shared.cleared = false
+                }
             }
     }
 }

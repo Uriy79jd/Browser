@@ -173,6 +173,8 @@ final class Icons {
         let h = Address.display(u)
         guard !h.isEmpty else { return nil }
         if let i = have[h] { return i }
+        // Icons fetched for private tabs would leave a trace on the phone.
+        guard !Browser.shared.isPrivate, !Browser.shared.privateDesk else { return nil }
         if tried.insert(h).inserted { Task { await find(h, []) } }
         return nil
     }

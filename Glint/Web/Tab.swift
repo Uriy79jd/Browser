@@ -31,6 +31,7 @@ final class Tab: NSObject, Identifiable {
     @ObservationIgnored private var lastY = 0.0
     @ObservationIgnored private var travel = 0.0
     @ObservationIgnored private var arrived = false
+    @ObservationIgnored private var cleaned: (URL, Date)?
     @ObservationIgnored private var insets = UIEdgeInsets.zero
 
     /// Private pages share one store that lives in memory and is thrown away.
@@ -183,7 +184,7 @@ final class Tab: NSObject, Identifiable {
     fileprivate func heard(_ m: [String: Any]) {
         switch m["kind"] as? String {
         case "ready":
-            if let u = web?.url { Icons.shared.hint(u, m["icons"] as? [String] ?? []) }
+            if !isPrivate, let u = web?.url { Icons.shared.hint(u, m["icons"] as? [String] ?? []) }
             Browser.shared.ready(self)
         case "stopped":
             guard !Blocker.shared.rules(for: url).isEmpty else { return }
@@ -219,7 +220,8 @@ extension Tab: WKNavigationDelegate {
         guard action.targetFrame?.isMainFrame == true else { return (.allow, preferences) }
         if l.cleanLinks, action.request.httpMethod == "GET", action.navigationType == .linkActivated || action.navigationType == .other {
             let c = Address.clean(u)
-            if c != u { webView.load(URLRequest(url: c)); return (.cancel, preferences) }
+            // Some sites insist on adding their codes back, so each address is only cleaned once in a while.
+            if c != u, cleaned.map({ $0.0 != c || -$0.1.timeIntervalSinceNow > 10 }) ?? true { cleaned = (c, .now); webView.load(URLRequest(url: c)); return (.cancel, preferences) }
         }
         applyRules(for: u)
         let site = Address.display(u), wide = Library.shared.desktop.contains(site)

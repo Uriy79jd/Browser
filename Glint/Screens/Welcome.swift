@@ -58,7 +58,7 @@ struct WelcomeView: View {
                     for i in 0..<3 {
                         let k = (t / 3 + Double(i) / 3).truncatingRemainder(dividingBy: 1), r = 10 + k * 54
                         g.stroke(Path(ellipseIn: CGRect(x: s.width / 2 - r, y: s.height / 2 - r, width: r * 2, height: r * 2)),
-                                 with: .conicGradient(Gradient(colors: Spectrum.colors + [Spectrum.colors[0]]), center: CGPoint(x: s.width / 2, y: s.height / 2), angle: .radians(t * 0.6)), lineWidth: (1 - k) * 5)
+                                 with: .conicGradient(Gradient(colors: Spectrum.colors + [Spectrum.colors[0]]), center: CGPoint(x: s.width / 2, y: s.height / 2), angle: .radians((t * 0.6).truncatingRemainder(dividingBy: 2 * .pi))), lineWidth: (1 - k) * 5)
                     }
                 }
             }
@@ -117,7 +117,7 @@ struct WelcomeView: View {
                 VStack(alignment: .leading, spacing: 13) {
                     point("shield.lefthalf.filled", "Ads, trackers and cookie notices are kept off pages", pane)
                     point("burst", "One button shatters everything you've done", pane)
-                    point("iphone", "There's no account, and nothing leaves this phone", pane)
+                    point("iphone", "There's no account, and nothing about you is collected", pane)
                 }
                 Rectangle().fill(pane.line).frame(height: 1)
                 Text("Search with").font(.plain(18, .bold))

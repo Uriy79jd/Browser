@@ -418,7 +418,7 @@ final class WallCanvas: LampView {
 
         guard let pass = currentRenderPassDescriptor, let drawable = currentDrawable, let buffer = Lamp.shared.queue?.makeCommandBuffer() else { return }
         shown.size = SIMD2(Float(drawable.texture.width), Float(drawable.texture.height))
-        bench.draw(shown, beams, casting?.texture, columns: bounds.width > 600 ? 170 : 128, light: Int(min(bounds.width * 1.2, 1000)), into: pass, buffer)
+        bench.draw(shown, beams, casting?.texture, columns: bounds.width > 600 ? 180 : 144, light: Int(min(bounds.width * 1.2, 1000)), into: pass, buffer)
         buffer.present(drawable); buffer.commit()
     }
     private var depth: Float = 1

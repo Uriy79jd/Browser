@@ -26,7 +26,7 @@ struct HomeView: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    label.padding(.top, 84 + 52)
+                    label.padding(.top, safe.top + 84 + 52)
                     if !isPrivate, !library.stamps.isEmpty { beads.padding(.top, 48) }
                     Spacer(minLength: 0)
                 }
