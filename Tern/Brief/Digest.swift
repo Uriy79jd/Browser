@@ -73,13 +73,13 @@ enum Digest {
     /// The one or two sentences in a passage that come closest to answering.
     static func answer(_ passage: String, to question: String) -> String {
         let all = sentences(passage).filter { $0.count >= 30 }, amount = asksAmount(question)
-        guard let best = all.indices.max(by: { rate(all[$0]) < rate(all[$1]) }) else { return "" }
         let measures = units(question)
         func rate(_ s: String) -> Double {
             guard amount, s.contains(where: \.isNumber) else { return coverage(of: question, in: s) }
             let low = s.lowercased()
             return coverage(of: question, in: s) + (measures.isEmpty ? 0.85 : measures.contains(where: low.contains) ? 1.1 : 0.2)
         }
+        guard let best = all.indices.max(by: { rate(all[$0]) < rate(all[$1]) }) else { return "" }
         let next = best + 1
         return all[best].count < 160 && next < all.count && all[next].count < 200 ? all[best] + " " + all[next] : all[best]
     }
