@@ -29,7 +29,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) { if let url = contexts.first?.url { Browser.shared.handle(url) } }
-    func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem) async -> Bool { run(item); return true }
+    func windowScene(_ scene: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { run(item); completionHandler(true) }
     func sceneDidEnterBackground(_ scene: UIScene) { left = .now; Browser.shared.wentAway() }
     func sceneWillEnterForeground(_ scene: UIScene) { if let left { Browser.shared.cameBack(after: Date.now.timeIntervalSince(left)) }; left = nil }
 
@@ -57,7 +57,7 @@ final class Host: UIHostingController<AnyView> {
     override var preferredStatusBarStyle: UIStatusBarStyle { clock }
 
     private func track() {
-        withObservationTracking { apply() } onChange: { Task { @MainActor [weak self] in self?.track() } }
+        withObservationTracking { apply() } onChange: { [weak self] in Task { @MainActor in self?.track() } }
     }
 
     private func apply() {

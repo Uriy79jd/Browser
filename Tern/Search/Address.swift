@@ -40,10 +40,11 @@ enum SearchEngine: String, CaseIterable, Identifiable, Sendable {
             return home.host() == host && home.path() == (url.path().isEmpty ? "/" : url.path())
         }) else { return nil }
         let key = engine == .startpage ? "query" : "q"
-        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
         // A bare plus means a space here; a real one is written %2B.
-        parts?.percentEncodedQuery = parts?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%20")
-        guard let words = parts?.queryItems?.first(where: { $0.name == key })?.value, !words.isEmpty else { return nil }
+        let raw = parts.percentEncodedQuery ?? ""
+        parts.percentEncodedQuery = raw.replacingOccurrences(of: "+", with: "%20")
+        guard let words = parts.queryItems?.first(where: { $0.name == key })?.value, !words.isEmpty else { return nil }
         return words
     }
 }
@@ -53,7 +54,8 @@ enum Address {
     static func url(_ base: String, _ query: [String: String]) -> URL {
         var parts = URLComponents(string: base)!
         parts.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
-        parts.percentEncodedQuery = parts.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        let plain = parts.percentEncodedQuery ?? ""
+        parts.percentEncodedQuery = plain.replacingOccurrences(of: "+", with: "%2B")
         return parts.url!
     }
 

@@ -41,7 +41,7 @@ import Observation
     }
 
     func build(_ configuration: WKWebViewConfiguration) -> WKWebView {
-        let web = WKWebView(frame: UIScreen.main.bounds, configuration: configuration)
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 402, height: 874), configuration: configuration)
         web.allowsBackForwardNavigationGestures = true
         web.allowsLinkPreview = true
         web.isFindInteractionEnabled = true
