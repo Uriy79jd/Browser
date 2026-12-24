@@ -1,4 +1,4 @@
-name: Deckle
+name: Glint
 options:
   bundleIdPrefix: com.camren
   deploymentTarget: { iOS: "26.0" }
@@ -11,22 +11,22 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     GCC_OPTIMIZATION_LEVEL: "3"
 targets:
-  Deckle:
+  Glint:
     type: application
     platform: iOS
     sources:
-      - path: Deckle
+      - path: Glint
       - path: Core
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle
-        SWIFT_OBJC_BRIDGING_HEADER: Core/Deckle-Bridging.h
+        PRODUCT_BUNDLE_IDENTIFIER: com.camren.glint
+        SWIFT_OBJC_BRIDGING_HEADER: Core/Glint-Bridging.h
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
     info:
-      path: Support/Deckle-Info.plist
+      path: Support/Glint-Info.plist
       properties:
-        CFBundleDisplayName: Deckle
+        CFBundleDisplayName: Glint
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: { UIColorName: Launch }
@@ -42,22 +42,22 @@ targets:
         NSLocationWhenInUseUsageDescription: Websites you allow can see where you are, for maps or local results.
         NSPhotoLibraryAddUsageDescription: Saves pictures from websites to your photo library when you ask.
         NSFaceIDUsageDescription: Unlocks your private tabs.
-        CFBundleURLTypes: [{ CFBundleURLName: com.camren.deckle, CFBundleURLSchemes: [deckle] }]
+        CFBundleURLTypes: [{ CFBundleURLName: com.camren.glint, CFBundleURLSchemes: [glint] }]
         ITSAppUsesNonExemptEncryption: false
-  DeckleTests:
+  GlintTests:
     type: bundle.unit-test
     platform: iOS
     sources: [Tests]
-    dependencies: [{ target: Deckle }]
-    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle.tests } }
-  DeckleUITests:
+    dependencies: [{ target: Glint }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.glint.tests } }
+  GlintUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [UITests]
-    dependencies: [{ target: Deckle }]
-    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle.uitests } }
+    dependencies: [{ target: Glint }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.glint.uitests } }
 schemes:
-  Deckle:
-    build: { targets: { Deckle: all } }
+  Glint:
+    build: { targets: { Glint: all } }
     run: { config: Debug }
-    test: { config: Debug, targets: [DeckleTests, DeckleUITests] }
+    test: { config: Debug, targets: [GlintTests, GlintUITests] }

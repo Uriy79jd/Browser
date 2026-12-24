@@ -26,26 +26,30 @@ static void ring(float *out, int n, double sr, double f, double amp, double deca
     }
 }
 
-/// One fibre letting go: a tiny, very short knock.
-static void crack(float *out, int n, int at, double sr, double hz, double amp, double decay, double phase) {
-    int len = (int)(decay * 7 * sr);
-    double k = exp(-1 / (decay * sr)), e = amp;
-    for (int i = 0; i < len && at + i < n; i++) { if (at + i >= 0) out[at + i] += (float)(sin(phase + TAU * hz * i / sr) * e); e *= k; }
+/// One small piece of glass landing: a few notes that don't belong together, gone almost at once.
+static void tinkle(float *out, int n, double sr, Dice *d, double at, double hz, double amp, double size) {
+    static const double part[] = { 1, 1.593, 2.316, 3.41 };
+    int from = (int)(at * sr);
+    if (from >= n || from < 0) return;
+    double wobble = roll(d) * 0.3;
+    for (int k = 0; k < 4; k++) ring(out + from, n - from, sr, hz * (part[k] + (k ? wobble : 0)), amp * pow(0.52, k), size * (0.13 / (1 + 0.8 * k)), 0.0005, roll(d) * TAU);
 }
-/// Many of them. `rate` and `amp` follow the shape; big cracks are rare, small ones common.
-static void crackle(float *out, int n, double sr, Dice *d, double rate, double lowHz, double highHz, double (*shape)(double, double), double seed, double amp) {
-    for (double t = 0; t < n;) {
-        double x = t / n, r = shape(x, seed) * rate;
-        t += -log(1 - roll(d) * 0.999) / fmax(r, 6) * sr;
-        if (roll(d) > shape(x, seed) + 0.05) continue;
-        double u = roll(d), size = pow(u, 5) * 0.95 + 0.05;
-        crack(out, n, (int)t, sr, lowHz * pow(highHz / lowHz, roll(d) * (1.15 - 0.5 * size)), size * amp * (0.3 + 0.7 * shape(x, seed)), 0.0006 + 0.0022 * size, roll(d) * TAU);
+/// The first snap: a very short burst with a knock under it.
+static void snap(float *out, int n, double sr, Dice *d, double at, double amp) {
+    Filter f = { 0 }, g = { 0 };
+    int from = (int)(at * sr), len = (int)(0.09 * sr);
+    for (int i = 0; i < len && from + i < n; i++) {
+        double t = i / sr, x = hiss(d);
+        out[from + i] += (float)(amp * (band(&f, x, 3400, 0.8, sr) * 0.75 * exp(-t / 0.007) + band(&g, x, 900, 0.9, sr) * 0.55 * exp(-t / 0.013) + sin(TAU * 170 * t) * 0.40 * exp(-t / 0.020)));
     }
 }
-static double flat(double x, double s) { return ease(x * 14) * ease((1 - x) * 5); }
-static double handling(double x, double s) { double w = 0.5 + 0.5 * sin(x * (17 + s * 5) + s * 9) * sin(x * 7.3 + s * 3); return pow(w, 1.5) * ease(x * 10) * ease((1 - x) * 3.2); }
-static double gather(double x, double s) { return pow(ease(x * 1.25), 1.3) * ease((1 - x) * 9); }
-static double squeeze(double x, double s) { double p = exp(-pow((x - 0.16) / 0.10, 2)) + 0.85 * exp(-pow((x - 0.42) / 0.11, 2)) + 0.55 * exp(-pow((x - 0.70) / 0.10, 2)); return fmin(1, p) * ease(x * 30); }
+/// Pieces falling after a break: thick at first, then one by one.
+static void falling(float *out, int n, double sr, Dice *d, double from, double span, int count, double amp) {
+    for (int i = 0; i < count; i++) {
+        double u = roll(d), t = from + span * pow(u, 1.7), size = pow(roll(d), 2);
+        tinkle(out, n, sr, d, t, 1500 * pow(2, (1 - size) * 1.9 + roll(d) * 0.35), amp * (0.16 + 0.84 * size) * (1 - 0.62 * u) * (0.5 + 0.5 * roll(d)), 0.35 + 1.1 * size);
+    }
+}
 
 void sound_render(float *out, int n, double sr, double f, int voice, int take) {
     memset(out, 0, sizeof(float) * n);
@@ -54,91 +58,73 @@ void sound_render(float *out, int n, double sr, double f, int voice, int take) {
     double len = n / sr, s = take * 0.37 + 0.2, low = pow(440 / fmax(f, 60), 0.5), level = 0.8;
     Filter a = { 0 }, b = { 0 };
     switch (voice) {
-    case SOUND_TINE:
-        ring(out, n, sr, f, 0.80, low * 0.95, 0.0012, 0);
-        ring(out, n, sr, f * 1.0011, 0.30, low * 1.25, 0.004, 1.3);
-        ring(out, n, sr, f * 2.003, 0.10, low * 0.5, 0.001, 0);
-        ring(out, n, sr, f * 5.42, 0.13, low * 0.10, 0.0006, 0.4);
-        ring(out, n, sr, f * 9.1, 0.05, low * 0.035, 0.0005, 0);
-        ring(out, n, sr, 410, 0.10, 0.018, 0.001, 0);                       // the wooden box
-        crack(out, n, 0, sr, 3100, 0.06, 0.0012, 0);
-        break;
-    case SOUND_FELT:
-        for (int k = 1; k <= 6; k++) {
-            double fk = f * k * sqrt(1 + 0.0004 * k * k);
-            ring(out, n, sr, fk, pow(0.36, k - 1), low * 1.0 / (0.6 + 0.4 * k), 0.007, 0.2 * k);
-            ring(out, n, sr, fk * 1.0008, 0.5 * pow(0.34, k - 1), low * 1.3 / (0.6 + 0.4 * k), 0.012, 1 + k);
+    case SOUND_BELL: {                                                      // the ways a wine glass rings, each a pair that beats slowly
+        static const double part[] = { 1, 2.32, 4.25, 6.63, 9.38 }, amp[] = { 0.80, 0.20, 0.11, 0.05, 0.025 }, hold[] = { 1.0, 0.42, 0.17, 0.08, 0.05 };
+        for (int k = 0; k < 5; k++) { ring(out, n, sr, f * part[k], amp[k], low * hold[k] * 0.62, 0.0016, 0); ring(out, n, sr, f * part[k] * 1.0014, amp[k] * 0.45, low * hold[k] * 0.80, 0.003, 1.1); }
+        for (int i = 0; i < n && i < sr * 0.02; i++) out[i] += (float)(band(&a, hiss(&d), 4200, 0.7, sr) * 0.07 * exp(-i / (sr * 0.0022)));
+        break; }
+    case SOUND_RIM: {
+        double p1 = 0, p2 = 0;
+        for (int i = 0; i < n; i++) {
+            double t = i / sr, e = ease(t / 0.16) * pow(ease((len - t) / (len * 0.72)), 1.3), v = 1 + 0.0022 * sin(TAU * 4.6 * t) * ease(t / 0.5);
+            p1 += TAU * f * v / sr; p2 += TAU * f * 2.003 * v / sr;
+            out[i] = (float)(e * (sin(p1) * 0.86 * (1 + 0.08 * sin(TAU * 5.3 * t)) + sin(p2) * 0.09 + sin(p1 * 3) * 0.03 + band(&a, hiss(&d), f * 2, 0.35, sr) * 0.035));
         }
-        for (int i = 0; i < n && i < sr * 0.05; i++) out[i] += (float)(band(&a, hiss(&d), 260, 1.2, sr) * 0.22 * exp(-i / (sr * 0.010)));
-        break;
-    case SOUND_DROP: {
-        double phase = 0;
-        for (int i = 0; i < n; i++) {                                       // a bubble closing: the pitch runs up as it shrinks
-            double t = i / sr, hz = f * (0.62 + 0.38 * ease(t / 0.055) + 0.10 * fmin(1, t / 0.2));
-            phase += TAU * hz / sr;
-            out[i] += (float)(sin(phase) * ease(t / 0.004) * (0.9 * exp(-t / 0.060) + 0.10 * exp(-t / 0.30)));
-            if (t < 0.02) out[i] += (float)(band(&a, hiss(&d), 2400, 0.9, sr) * 0.10 * exp(-t / 0.004));
-        }
-        ring(out, n, sr, f * 2.0, 0.05, 0.22, 0.02, 0);
+        break; }
+    case SOUND_BEAD: {
+        ring(out, n, sr, f, 0.85, 0.15 * low + 0.03, 0.0008, 0);
+        ring(out, n, sr, f * 2.71, 0.26, 0.050, 0.0005, 0.5);
+        ring(out, n, sr, f * 5.15, 0.10, 0.018, 0.0004, 0);
+        int again = (int)(0.085 * sr);                                      // and a smaller bounce
+        ring(out + again, n - again, sr, f * 1.003, 0.26, 0.09, 0.0008, 0);
+        ring(out + again, n - again, sr, f * 2.71, 0.09, 0.03, 0.0005, 0);
         break; }
     case SOUND_PAD: {
-        static const double chord[] = { 0.5, 1, 1.5, 2, 3, 4 }, amp[] = { 0.55, 0.9, 0.42, 0.36, 0.12, 0.06 };
-        for (int j = 0; j < 6; j++) for (int k = -1; k <= 1; k++) ring(out, n, sr, f * chord[j] * (1 + k * 0.0019), amp[j] * 0.4, len * 0.30, 0.5 + 0.1 * j, j * 1.9 + k * 2.3);
-        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] += (float)(band(&a, hiss(&d), 700, 1.4, sr) * 0.03 * ease(x * 5) * exp(-x * 4)); }
+        static const double chord[] = { 0.5, 1, 1.5, 2, 3, 4 }, amp[] = { 0.40, 0.9, 0.46, 0.34, 0.14, 0.05 };
+        for (int j = 0; j < 6; j++) for (int k = -1; k <= 1; k++) ring(out, n, sr, f * chord[j] * (1 + k * 0.0016), amp[j] * 0.4, len * 0.30, 0.45 + 0.12 * j, j * 1.9 + k * 2.3);
+        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] += (float)(band(&a, hiss(&d), 2200, 1.0, sr) * 0.018 * ease(x * 5) * exp(-x * 4)); }
         break; }
-    case SOUND_TURN:
+    case SOUND_SLIDE:
         for (int i = 0; i < n; i++) {
-            double x = i / (double)n, sweep = 750 + 2600 * pow(sin(TAU / 2 * fmin(1, x * 1.15)), 2), e = pow(ease(x / 0.48), 1.6) * pow(ease((1 - x) / 0.42), 1.4);
-            out[i] = (float)(band(&a, hiss(&d), sweep, 1.0, sr) * e * (0.8 + 0.2 * sin(x * 60 + s * 9)) * 0.55);
+            double x = i / (double)n, e = pow(ease(x / 0.42), 1.5) * pow(ease((1 - x) / 0.52), 1.5);
+            out[i] = (float)((band(&a, hiss(&d), 1900 + 3000 * x, 0.55, sr) * 0.42 + band(&b, hiss(&d), 620 + 500 * x, 0.8, sr) * 0.26) * e);
         }
-        crackle(out, n, sr, &d, 420, 1500, 6200, handling, s, 0.40);
-        for (int i = (int)(0.70 * n); i < n; i++) { double t = (i - 0.70 * n) / sr; out[i] += (float)(sin(TAU * (150 - 260 * fmin(t, 0.1)) * t) * 0.42 * exp(-t / 0.022) + band(&b, hiss(&d), 900, 1.2, sr) * 0.34 * exp(-t / 0.012)); }
-        level = 0.75; break;
-    case SOUND_RUSTLE:
-        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] = (float)(band(&a, hiss(&d), 2600 + 900 * sin(x * 9 + s * 7), 1.1, sr) * handling(x, s) * 0.16); }
-        crackle(out, n, sr, &d, 800, 1700, 7000, handling, s, 0.55);
-        level = 0.7; break;
-    case SOUND_SCRATCH:
-        for (int i = 0; i < n; i++) {
-            double x = i / (double)n, t = i / sr, grain = 0.55 + 0.45 * sin(TAU * (74 + 30 * s) * t + 2 * sin(TAU * 13 * t));
-            out[i] = (float)(band(&a, hiss(&d), 2500 + 1500 * sin(x * 3 + s * 5), 0.65, sr) * grain * ease(x * 7) * pow(1 - x, 1.1));
-        }
+        tinkle(out, n, sr, &d, 0.62 * len, 2300 + 420 * take, 0.12, 0.6);
         level = 0.6; break;
-    case SOUND_STAMP: {
+    case SOUND_CHIME:
+        for (int i = 0; i < 7; i++) tinkle(out, n, sr, &d, 0.015 + (len * 0.62) * pow(i / 7.0, 1.15) + roll(&d) * 0.02, 1650 * pow(2, floor(roll(&d) * 8) / 5.0), 0.30 + 0.30 * roll(&d), 1.0);
+        level = 0.55; break;
+    case SOUND_TICK:
+        ring(out, n, sr, 2350 + 260 * s * 3, 0.55, 0.0065, 0.0004, 0);
+        ring(out, n, sr, 3900 + 310 * s * 3, 0.30, 0.0040, 0.0003, 0.7);
+        ring(out, n, sr, 720, 0.24, 0.0070, 0.0010, 0);
+        level = 0.55; break;
+    case SOUND_SET: {
         double phase = 0;
-        for (int i = 0; i < n; i++) {
-            double t = i / sr; phase += TAU * (58 + 74 * exp(-t / 0.018)) / sr;
-            out[i] = (float)(sin(phase) * 0.95 * exp(-t / 0.060) * ease(t / 0.0015) + band(&a, hiss(&d), 1250, 1.1, sr) * 0.42 * exp(-t / 0.011) + band(&b, hiss(&d), 300, 0.9, sr) * 0.22 * exp(-t / 0.045));
-        }
-        ring(out, n, sr, 236, 0.18, 0.045, 0.001, 0);
-        crack(out, n, (int)(0.118 * sr), sr, 1900, 0.10, 0.004, 0);         // lifting off, slightly sticky
+        for (int i = 0; i < n; i++) { double t = i / sr; phase += TAU * (96 + 60 * exp(-t / 0.014)) / sr; out[i] = (float)(sin(phase) * 0.80 * exp(-t / 0.050) * ease(t / 0.0015) + band(&a, hiss(&d), 700, 1.0, sr) * 0.30 * exp(-t / 0.012)); }
+        ring(out, n, sr, 1480, 0.30, 0.085, 0.0008, 0); ring(out, n, sr, 1480 * 2.32, 0.13, 0.040, 0.0006, 0.4); ring(out, n, sr, 1480 * 4.25, 0.05, 0.015, 0.0005, 0);
         break; }
-    case SOUND_TEAR:
-        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] = (float)(band(&a, hiss(&d), 1700 + 2300 * x, 0.95, sr) * gather(x, s) * 0.30); }
-        crackle(out, n, sr, &d, 1900, 1100, 6500, gather, s, 0.55);
+    case SOUND_CHIP:
+        snap(out, n, sr, &d, 0.004, 0.55); falling(out, n, sr, &d, 0.03, len * 0.55, 7, 0.42);
+        level = 0.62; break;
+    case SOUND_BREAK:
+        snap(out, n, sr, &d, 0.004, 0.40); snap(out, n, sr, &d, 0.115, 0.95);   // it cracks, then it goes
+        falling(out, n, sr, &d, 0.12, len * 0.70, 46, 0.40);
         level = 0.72; break;
-    case SOUND_CRUMPLE:
-        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] = (float)(band(&a, hiss(&d), 1500 + 700 * sin(x * 13), 1.0, sr) * squeeze(x, s) * 0.20); }
-        crackle(out, n, sr, &d, 1500, 800, 5200, squeeze, s, 0.75);
+    case SOUND_SHOWER:
+        snap(out, n, sr, &d, 0.004, 0.55); snap(out, n, sr, &d, 0.05, 0.35); snap(out, n, sr, &d, 0.30, 1.0); snap(out, n, sr, &d, 0.36, 0.6);
+        for (int i = (int)(0.30 * sr); i < n; i++) { double t = i / sr - 0.30; out[i] += (float)(sin(TAU * (62 * t + 0.9 * (1 - exp(-t / 0.05)))) * 0.42 * exp(-t / 0.14) + band(&a, hiss(&d), 2600, 0.8, sr) * 0.10 * exp(-t / 0.35)); }
+        falling(out, n, sr, &d, 0.31, len * 0.66, 130, 0.34);
         level = 0.78; break;
-    case SOUND_SHRED: {
-        double phase = 0;
-        for (int i = 0; i < n; i++) {
-            double x = i / (double)n, t = i / sr, run = ease(x * 9) * ease((1 - x) * 4), hz = 52 + 44 * run; phase += hz / sr;
-            double saw = 2 * (phase - floor(phase)) - 1, teeth = 0.62 + 0.38 * sin(TAU * phase * 0.5);
-            out[i] = (float)(band(&b, saw, 340, 1.3, sr) * 0.20 * run + band(&a, hiss(&d), 2100 + 500 * sin(t * 5), 1.0, sr) * teeth * 0.24 * run * ease((0.80 - x) * 9));
-        }
-        crackle(out, n, sr, &d, 900, 1200, 6000, flat, s, 0.30);
-        level = 0.7; break; }
     default:
-        for (int i = 0; i < n; i++) { double x = i / (double)n; out[i] = (float)(band(&a, hiss(&d), 520 + 900 * sin(TAU / 2 * x), 0.9, sr) * pow(sin(TAU / 2 * pow(x, 0.7)), 2) * (0.8 + 0.2 * sin(x * 41 + s))); }
-        level = 0.6; break;
+        for (int i = 0; i < n; i++) { double x = i / (double)n, t = i / sr, e = pow(sin(TAU / 2 * pow(x, 0.7)), 2); out[i] = (float)(e * (band(&a, hiss(&d), 1300 + 700 * sin(TAU / 2 * x), 0.5, sr) * 0.5 + sin(TAU * (1174.66 + 130 * take) * t + 0.6 * sin(TAU * 5 * t)) * 0.05)); }
+        level = 0.5; break;
     }
-    // Paper is soft: take the hiss off the top.
-    static const double warm[] = { 0, 0, 0, 0, 2600, 4200, 3400, 0, 4000, 3400, 3000, 1300 };
+    // Real glass is kinder than arithmetic: take the edge off the top.
+    static const double warm[] = { 0, 0, 0, 0, 5200, 7600, 6800, 6400, 6800, 6600, 6400, 4200 };
     if (warm[voice] > 0) {
-        double k = 1 - exp(-TAU * warm[voice] / sr), y1 = 0, y2 = 0, y3 = 0;
-        for (int i = 0; i < n; i++) { y1 += k * (out[i] - y1); y2 += k * (y1 - y2); y3 += k * (y2 - y3); out[i] = (float)y3; }
+        double k = 1 - exp(-TAU * warm[voice] / sr), y1 = 0, y2 = 0;
+        for (int i = 0; i < n; i++) { y1 += k * (out[i] - y1); y2 += k * (y1 - y2); out[i] = (float)y2; }
     }
     int tail = (int)(fmin(0.2, len * 0.3) * sr);
     float peak = 1e-6f; double dc = 0;

@@ -1,8 +1,8 @@
-name: Build IPA
+name: Build Glint
 
 on:
   push:
-    branches: [main]
+    branches: [light-through-glass]
     paths-ignore: ["**.md"]
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ on:
         type: string
         default: xcode-27
 
-concurrency: { group: "build-${{ inputs.screenshots }}", cancel-in-progress: true }
+concurrency: { group: "glint-${{ inputs.screenshots }}", cancel-in-progress: true }
 permissions: { contents: write }
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
         if: ${{ !inputs.screenshots }}
         run: |
           set -o pipefail
-          xcodebuild -project Deckle.xcodeproj -scheme Deckle -configuration Release -sdk iphoneos \
+          xcodebuild -project Glint.xcodeproj -scheme Glint -configuration Release -sdk iphoneos \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && ok=1 || ok=0
           grep -E "error:|nearly matches|BUILD" build.log | sort -u | head -90 || true
           grep -E "warning:" build.log | grep -vE "deprecated|appintents" | sort -u | head -30 || true
@@ -42,22 +42,22 @@ jobs:
       - name: Package
         if: ${{ !inputs.screenshots }}
         run: |
-          APP=build/Build/Products/Release-iphoneos/Deckle.app
+          APP=build/Build/Products/Release-iphoneos/Glint.app
           codesign -f -s - "$APP"
           mkdir Payload && cp -R "$APP" Payload/
-          zip -qry Deckle.ipa Payload && ls -la Deckle.ipa
-          mkdir -p Deckle-Xcode && cp -R Deckle Core Tests UITests Support Deckle.xcodeproj project.yml README.md Deckle-Xcode/ && zip -qry Deckle-Xcode.zip Deckle-Xcode
+          zip -qry Glint.ipa Payload && ls -la Glint.ipa
+          mkdir -p Glint-Xcode && cp -R Glint Core Tests UITests Support Glint.xcodeproj project.yml README.md Glint-Xcode/ && zip -qry Glint-Xcode.zip Glint-Xcode
       - name: Release
         if: ${{ !inputs.screenshots }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Deckle, latest build" --notes "Deckle.ipa is the app, unsigned, for sideloading. Deckle-Xcode.zip is the project."
-          gh release upload latest Deckle.ipa Deckle-Xcode.zip --clobber
+          gh release view glint >/dev/null 2>&1 || gh release create glint --latest=false --target light-through-glass --title "Glint, latest build" --notes "Glint.ipa is the app, unsigned, for sideloading. Glint-Xcode.zip is the project. Built from the light-through-glass branch."
+          gh release upload glint Glint.ipa Glint-Xcode.zip --clobber
       - name: Screenshots
         if: ${{ inputs.screenshots }}
         run: |
           bash Support/screenshots.sh
           cd shots
-          git init -q -b screenshots && git add .
+          git init -q -b glint-screenshots && git add .
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" glint-screenshots

@@ -1,6 +1,6 @@
 *.xcodeproj
-Support/Deckle-Info.plist
-Deckle/Lists/
+Support/Glint-Info.plist
+Glint/Lists/
 build*/
 shots/
 .DS_Store

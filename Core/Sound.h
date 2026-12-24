@@ -5,18 +5,18 @@
 extern "C" {
 #endif
 enum {
-    SOUND_TINE = 0,     // a music box tooth
-    SOUND_FELT = 1,     // the same note through felt, lower and rounder
-    SOUND_DROP = 2,     // ink falling into water, tuned
-    SOUND_PAD = 3,      // a slow breath of harmonium
-    SOUND_TURN = 4,     // a page turning over
-    SOUND_RUSTLE = 5,   // paper handled
-    SOUND_SCRATCH = 6,  // one short pen stroke
-    SOUND_STAMP = 7,    // a rubber stamp
-    SOUND_TEAR = 8,
-    SOUND_CRUMPLE = 9,
-    SOUND_SHRED = 10,
-    SOUND_BRUSH = 11    // a wide wet brush
+    SOUND_BELL = 0,     // the rim of a thin glass, struck once
+    SOUND_RIM = 1,      // the same glass, sung with a wet finger
+    SOUND_BEAD = 2,     // a bead let fall on glass, tuned
+    SOUND_PAD = 3,      // a slow chord on glass bowls
+    SOUND_SLIDE = 4,    // one pane sliding over another
+    SOUND_CHIME = 5,    // small pieces hung in the wind
+    SOUND_TICK = 6,     // a fingernail on glass
+    SOUND_SET = 7,      // a heavy glass set down on wood
+    SOUND_CHIP = 8,     // a corner snapped off
+    SOUND_BREAK = 9,    // a pane breaking
+    SOUND_SHOWER = 10,  // a big window coming down
+    SOUND_RUB = 11      // a finger drawn slowly across
 };
 /// Fills `out` with one mono sound. Only the first four use `frequency`; `take` varies the others.
 void sound_render(float *out, int count, double sampleRate, double frequency, int voice, int take);
