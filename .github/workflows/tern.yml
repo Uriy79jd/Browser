@@ -6,7 +6,7 @@ on:
     paths-ignore: ["**.md"]
 
 concurrency: { group: "tern-${{ github.ref }}", cancel-in-progress: true }
-permissions: { contents: read }
+permissions: { contents: write }
 
 jobs:
   app:
@@ -31,8 +31,11 @@ jobs:
         run: |
           APP=build/Build/Products/Release-iphoneos/Tern.app
           codesign -f -s - "$APP" && mkdir Payload && cp -R "$APP" Payload/ && zip -qry Tern.ipa Payload && ls -la Tern.ipa "$APP"
-      - uses: actions/upload-artifact@v4
-        with: { name: Tern-ipa, path: Tern.ipa }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view tern-app >/dev/null 2>&1 || gh release create tern-app --target "$GITHUB_SHA" --prerelease --title "Tern, latest build" --notes "Tern.ipa is the app, unsigned, for sideloading. Built from the tern branch."
+          gh release upload tern-app Tern.ipa --clobber
 
   test:
     runs-on: xcode-27
@@ -59,12 +62,19 @@ jobs:
           xcrun simctl spawn $ID defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl spawn $ID defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
           set -o pipefail
-          TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build test > test.log 2>&1 && ok=1 || ok=0
+          TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -skip-testing:TernUITests/TernMotion test > test.log 2>&1 && ok=1 || ok=0
+          xcrun simctl io $ID recordVideo --codec h264 -f /tmp/tern-shots/motion.mp4 & REC=$!
+          sleep 2
+          xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -only-testing:TernUITests/TernMotion test-without-building >> test.log 2>&1 || true
+          kill -INT $REC; wait $REC || true
           grep -vE "swiftmacro" test.log | grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]
       - name: Shrink pictures
         if: always()
         run: cd /tmp/tern-shots && for f in *.png; do sips -Z 1300 -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null; done; rm -f *.png; ls
-      - uses: actions/upload-artifact@v4
+      - name: Share pictures
         if: always()
-        with: { name: shots, path: /tmp/tern-shots }
+        run: |
+          cd /tmp/tern-shots && grep -vE "swiftmacro" $GITHUB_WORKSPACE/test.log | grep -E "error:|TERN|measured|Test Case" > log.txt || true
+          git init -q -b tern-shots && git add . && git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Simulator pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tern-shots

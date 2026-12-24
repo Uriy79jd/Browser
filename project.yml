@@ -17,13 +17,6 @@ targets:
       - path: Tern
         excludes: ["Resources/Icons"]
       - { path: Tern/Resources/Icons/Tern.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Kingfisher.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Flamingo.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Mallard.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Puffin.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Goldfinch.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Roller.icon, type: file, buildPhase: resources }
-      - { path: Tern/Resources/Icons/Raven.icon, type: file, buildPhase: resources }
     dependencies: [{ sdk: libsqlite3.tbd }]
     settings:
       base:

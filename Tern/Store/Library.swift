@@ -70,7 +70,7 @@ final class Library: @unchecked Sendable {
                 SELECT url, title, date, visits FROM (SELECT * FROM history UNION ALL SELECT url, host, title, date, 12 FROM favorites)
                 WHERE host LIKE ? ESCAPE '\\' OR host LIKE ? ESCAPE '\\' OR title LIKE ? ESCAPE '\\' OR title LIKE ? ESCAPE '\\' OR url LIKE ? ESCAPE '\\'
                 GROUP BY url
-                ORDER BY max((host LIKE ? ESCAPE '\\') * 40, (host LIKE ? ESCAPE '\\') * 36) + min(max(visits), 30) - (? - max(date)) / 172800.0 - length(url) / 60.0 DESC LIMIT ?
+                ORDER BY max((host LIKE ? ESCAPE '\\') * 40, (host LIKE ? ESCAPE '\\') * 38) + min(max(visits), 30) - (? - max(date)) / 172800.0 - length(url) / 60.0 DESC LIMIT ?
                 """, [word + "%", "%." + word + "%", word + "%", "% " + word + "%", "%/" + word + "%", word + "%", "%." + word + "%", Date().timeIntervalSince1970, limit])
         }
     }

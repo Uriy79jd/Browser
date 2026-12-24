@@ -16,6 +16,11 @@ final class TernUITests: XCTestCase {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
     }
     private func id(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: s).firstMatch }
+    private func more() {
+        let b = app.buttons.matching(NSPredicate(format: "label CONTAINS 'tab' AND identifier != 'tabs' AND label MATCHES '^[0-9]+ tab.*'")).firstMatch
+        if !b.waitForExistence(timeout: 4) { try? app.debugDescription.write(toFile: "\(folder)/tree.txt", atomically: true, encoding: .utf8) }
+        b.tap()
+    }
     private func type(_ s: String, go: Bool = true) {
         let field = app.textFields["search"]
         XCTAssertTrue(field.waitForExistence(timeout: 8)); field.typeText(s + (go ? "\n" : ""))
@@ -64,11 +69,11 @@ final class TernUITests: XCTestCase {
         id("tabs").tap(); shot("22-tabs", after: 1.6)
         app.buttons["Close Arctic tern - Wikipedia"].tap(); shot("23-closed", after: 0.7)
         app.buttons["Undo"].tap(); Thread.sleep(forTimeInterval: 0.8)
-        id("private").tap(); shot("24-private", after: 1.2); id("private").tap(); Thread.sleep(forTimeInterval: 0.8)
-        id("tabs-more").tap(); app.buttons["Library"].tap(); shot("25-library", after: 1.4)
+        id("private").tap(); shot("24-private", after: 1.2); id("private").tap(); shot("24b-back")
+        more(); app.buttons["Library"].tap(); shot("25-library", after: 1.4)
         app.buttons["History"].tap(); shot("26-history", after: 1)
         app.buttons["Close"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
-        id("tabs-more").tap(); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
+        more(); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
         app.swipeUp(); shot("28-settings-further")
 
         // Everything should be where it was after a restart.
@@ -101,5 +106,22 @@ final class TernUITests: XCTestCase {
     func test6Launch() {
         let o = XCTMeasureOptions(); o.iterationCount = 3
         measure(metrics: [XCTApplicationLaunchMetric()], options: o) { launch() }
+    }
+}
+
+/// A short tour, recorded, so the movement can be looked at frame by frame.
+final class TernMotion: XCTestCase {
+    func testTour() {
+        let app = XCUIApplication()
+        app.launchEnvironment = ["TERN_TEST": "1", "TERN_ENGINE": "duckduckgo", "TERN_BIRD": "kingfisher", "TERN_MODE": "day", "TERN_FRESH": "1"]
+        app.launch()
+        func id(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: s).firstMatch }
+        func wait(_ t: Double) { Thread.sleep(forTimeInterval: t) }
+        wait(1.5); app.textFields["search"].typeText("en.wikipedia.org/wiki/Kingfisher\n"); wait(6)
+        id("menu").tap(); wait(1.2); app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.1)).tap(); wait(1)
+        app.webViews.firstMatch.swipeUp(); wait(1); app.webViews.firstMatch.swipeDown(); wait(1)
+        id("new").tap(); wait(1.5); app.textFields["search"].typeText("webkit.org\n"); wait(4)
+        id("tabs").tap(); wait(1.5); app.descendants(matching: .any).matching(identifier: "card").element(boundBy: 0).tap(); wait(1.5)
+        id("menu").tap(); wait(0.8); id("Summary").tap(); wait(3); id("close-summary").tap(); wait(1.2)
     }
 }
