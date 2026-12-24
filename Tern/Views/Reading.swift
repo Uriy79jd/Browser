@@ -21,7 +21,7 @@ struct SummaryCard: View {
                         VStack(alignment: .leading, spacing: 14) {
                             switch s.stage {
                             case .reading: Text("Reading the page…").foregroundStyle(.secondary)
-                            case .nothing: Text("There isn't enough writing on this page to summarise.")
+                            case .nothing: Text("There isn't enough writing on this page to summarize.")
                             case .writing where s.written.isEmpty: HStack(spacing: 10) { ProgressView(); Text("Writing it up").foregroundStyle(.secondary) }.frame(minHeight: 44)
                             default:
                                 Text(s.written.lead).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)

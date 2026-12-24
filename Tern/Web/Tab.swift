@@ -30,6 +30,7 @@ import Observation
     var pictureTaken = 0
 
     var web: WKWebView?
+    @ObservationIgnored var namedColor: UIColor?
     @ObservationIgnored var saved: Data?
     @ObservationIgnored var hands: WebHands?
     @ObservationIgnored private var watches: [NSKeyValueObservation] = []
@@ -68,7 +69,10 @@ import Observation
             tab.title = t
             tab.hands?.titled(t)
         }
-        watch(\.themeColor) { $0.topColor = $1.themeColor ?? $1.underPageBackgroundColor }
+        watch(\.themeColor) { tab, web in
+            tab.namedColor = web.themeColor
+            tab.topColor = web.themeColor ?? tab.topColor ?? web.underPageBackgroundColor
+        }
         watch(\.hasOnlySecureContent) { tab, web in tab.secure = web.url?.scheme == "https" && web.hasOnlySecureContent }
     }
 

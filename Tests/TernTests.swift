@@ -55,6 +55,10 @@ final class ReadingTests: XCTestCase {
         XCTAssertEqual(best.first?.source, 0); XCTAssertTrue(best.first!.text.contains("70,000"))
         XCTAssertEqual(Digest.key(a + b, count: 2).count, 2)
     }
+    func testAmountsAreAnsweredWithNumbers() {
+        let text = "Arctic terns usually migrate far offshore and are rarely seen from land. Each year they migrate about 70,900 km, the longest known journey. They nest once."
+        XCTAssertTrue(Digest.answer(text, to: "how far do arctic terns migrate").hasPrefix("Each year"))
+    }
     func testResults() {
         let duck = Finder.duck(#"<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FTern&amp;rut=1">The <b>Tern</b></a><a class="result__snippet" href="x">A <b>sea</b> bird</a>"#)
         XCTAssertEqual(duck, [.init(url: URL(string: "https://en.wikipedia.org/wiki/Tern")!, title: "The Tern", snippet: "A sea bird")])

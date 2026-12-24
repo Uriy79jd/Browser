@@ -101,6 +101,22 @@ extension Tab {
     }
 }
 
+extension Tab {
+    /// For sites that don't name a colour, looks at the top edge of the page itself.
+    func matchTop() async {
+        guard let web, namedColor == nil, web.window != nil, web.scrollView.contentOffset.y < 20 else { return }
+        let c = WKSnapshotConfiguration()
+        c.rect = CGRect(x: 0, y: 0, width: web.bounds.width, height: 3)
+        c.snapshotWidth = 40
+        guard let image = try? await web.takeSnapshot(configuration: c).cgImage, namedColor == nil else { return }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        guard let g = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return }
+        g.interpolationQuality = .medium
+        g.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        if pixel[3] > 200 { topColor = UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255, alpha: 1) }
+    }
+}
+
 /// A site's icon, or its first letter until there is one.
 struct SiteIcon: View {
     @Environment(\.look) private var look

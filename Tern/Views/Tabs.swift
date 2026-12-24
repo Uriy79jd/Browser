@@ -89,7 +89,7 @@ struct TabPicture: View {
     @State private var image: UIImage?
 
     var body: some View {
-        look.paper.overlay(alignment: .top) {
+        look.paper.overlay(alignment: image == nil && tab.brief == nil ? .center : .top) {
             if let brief = tab.brief {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(brief.question).font(.wide(.footnote)).foregroundStyle(look.ink).lineLimit(3)
@@ -103,7 +103,7 @@ struct TabPicture: View {
                     SiteIcon(host: tab.host, side: 44)
                     Text(tab.host).font(.caption.weight(.semibold)).foregroundStyle(look.faint).lineLimit(1)
                 }
-                .padding(.top, 48).padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity).padding(.horizontal, 10)
             }
         }
         .clipped()

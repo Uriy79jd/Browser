@@ -19,7 +19,7 @@ struct Bird: Identifiable, Equatable, Sendable {
     static func named(_ id: String) -> Bird { all.first { $0.id == id } ?? all[0] }
 
     static let all: [Bird] = [
-        Bird(id: "tern", name: "Tern", note: "Soft grey, a black cap",
+        Bird(id: "tern", name: "Tern", note: "Soft gray, a black cap",
              day: (0xEEF1F4, 0xD3D9E0), night: (0x1A1D23, 0x0E1013), dayAccent: 0xC4261C, nightAccent: 0xFF7A6B,
              shade: 0x1E2634, rim: 0.3, depth: 1, mirrored: true, darkTop: false, rows: [
                 Row(length: 2.55, near: 0.42, width: 0.128, inks: [[Ink(at: 0, hex: 0xC9D0D9), Ink(at: 0.7, hex: 0xA9B3C0), Ink(at: 0.83, hex: 0x23272F), Ink(at: 1, hex: 0x121419)]]),

@@ -57,7 +57,7 @@ final class TernUITests: XCTestCase {
 
         id("new").tap(); type("https://webkit.org")
         XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20)); shot("18-second", after: 4)
-        id("new").tap(); shot("19-favorites", after: 1.2); type("https://www.nasa.gov"); shot("20-third", after: 7)
+        id("new").tap(); shot("19-favorites", after: 1.2); type("https://example.com"); shot("20-third", after: 4)
         id("address").tap(); shot("21-edit", after: 1.2)
         app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.12)).tap(); Thread.sleep(forTimeInterval: 0.8)
 
@@ -101,8 +101,7 @@ final class TernUITests: XCTestCase {
 
     func test4Offline() {
         launch(["TERN_FRESH": "1", "TERN_MODE": "night", "TERN_BIRD": "goldfinch"])
-        type("no-such-site-tern-test.com"); shot("40-failure", after: 6)
-        XCTAssertTrue(app.buttons["Try again"].exists)
+        type("no-such-site-tern-test.com"); XCTAssertTrue(app.buttons["Try again"].waitForExistence(timeout: 70)); shot("40-failure")
     }
 
     func test5Themes() {

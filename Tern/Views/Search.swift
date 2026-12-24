@@ -7,6 +7,7 @@ struct SearchPanel: View {
     @Environment(Prefs.self) private var prefs
     @Environment(\.look) private var look
     @State private var favorites: [Page] = []
+    @State private var hasLink = false
 
     var body: some View {
         @Bindable var browser = browser
@@ -36,7 +37,12 @@ struct SearchPanel: View {
         .padding(.vertical, 4)
         .animation(.glide, value: browser.suggest.list)
         .animation(.glide, value: typed.isEmpty)
-        .task { favorites = await browser.library.pages(on: .favorites, limit: 12) }
+        .task {
+            favorites = await browser.library.pages(on: .favorites, limit: 12)
+            // Asking the clipboard can be slow, so it waits until the keyboard is up.
+            try? await Task.sleep(for: .milliseconds(450))
+            hasLink = await Task.detached { UIPasteboard.general.hasURLs }.value
+        }
         .onChange(of: browser.draft) { browser.suggest.look(for: browser.draft, browser: browser) }
     }
 
@@ -60,7 +66,7 @@ struct SearchPanel: View {
             }
             .scrollIndicators(.hidden).padding(.top, 12).padding(.bottom, 4)
         }
-        if UIPasteboard.general.hasURLs {
+        if hasLink {
             Button { if let u = UIPasteboard.general.url { browser.go(to: u) } } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "doc.on.clipboard").frame(width: 24)
@@ -135,7 +141,7 @@ struct SearchField: UIViewRepresentable {
     func updateUIView(_ f: Field, context: Context) {
         let keeper = context.coordinator
         keeper.view = self
-        f.placeholder = prompt
+        f.attributedPlaceholder = NSAttributedString(string: prompt, attributes: [.foregroundColor: UIColor.secondaryLabel])
         if #available(iOS 17, *) { f.inlinePredictionType = .no }
         if keeper.typed != text { f.text = text; keeper.typed = text; keeper.growing = false }
         else if keeper.growing, let c = completion, c.typed == text, c.whole.count > text.count, c.whole.hasPrefix(text.lowercased()), f.markedTextRange == nil {

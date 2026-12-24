@@ -15,7 +15,7 @@ struct Markup: Sendable {
         func flush(_ me: inout Markup) {
             defer { text.removeAll(keepingCapacity: true); linked = 0 }
             guard text.count >= 60, !heading, linked * 2 < text.count else { return }
-            let p = Self.tidy(String(decoding: text, as: UTF8.self))
+            let p = Self.tidy(String(decoding: text, as: UTF8.self)).replacingOccurrences(of: #" ?\[(\d{1,3}|[a-z]|citation needed|edit)\]"#, with: "", options: .regularExpression)
             if p.count >= 60, p.contains(where: { ".!?。！？".contains($0) }) { me.paragraphs.append(p) }
         }
 

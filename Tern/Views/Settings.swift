@@ -150,7 +150,7 @@ struct Welcome: View {
                 Plumage(bird: bird, night: night, spread: open || still ? 1 : 0.5).animation(.unfold, value: open)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(bird.id == "tern" ? "Tern" : bird.name).font(.wide(.largeTitle, .heavy)).accessibilityAddTraits(.isHeader)
-                    Text(bird.id == "tern" ? "A small, quick browser. Swipe to pick your colours." : bird.note).font(.title3)
+                    Text(bird.id == "tern" ? "A small, quick browser. Swipe to pick your colors." : bird.note).font(.title3)
                 }
                 .foregroundStyle(look.ink).padding(.horizontal, 28).padding(.bottom, 170)
             }

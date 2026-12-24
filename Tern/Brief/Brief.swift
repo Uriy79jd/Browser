@@ -82,7 +82,7 @@ import WebKit
     }
 
     static func quote(_ best: [Digest.Passage], question: String, sources: [Source]) -> Written {
-        let picked = best.map { p in (p, Digest.key([p.text], count: 2, about: question).joined(separator: " ")) }.filter { !$0.1.isEmpty }
+        let picked = best.map { p in (p, Digest.answer(p.text, to: question)) }.filter { !$0.1.isEmpty }
         guard let first = picked.first else { return Written(lead: best.first.map { String($0.text.prefix(300)) } ?? "") }
         var seen: Set<Int> = [first.0.source]
         let rest = picked.dropFirst().filter { seen.insert($0.0.source).inserted }.prefix(4)

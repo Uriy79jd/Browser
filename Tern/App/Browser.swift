@@ -189,8 +189,8 @@ import LocalAuthentication
         save()
         guard waiting else { return }
         Task {
-            // A slow site shouldn't hold the wing up forever.
-            try? await Task.sleep(for: .seconds(2.5))
+            // The wing is a better thing to look at than a blank page, but not forever.
+            try? await Task.sleep(for: .seconds(9))
             if arriving, currentID == tab.id { withAnimation(.unfold) { arriving = false } }
         }
     }
@@ -309,6 +309,7 @@ import LocalAuthentication
         Task {
             // Commit means bytes have arrived; a beat later there is something to see.
             try? await Task.sleep(for: .milliseconds(140))
+            await tab.matchTop()
             tab.painted = true
             if tab.id == currentID, arriving { withAnimation(.unfold) { arriving = false } }
         }
@@ -327,6 +328,7 @@ import LocalAuthentication
                 _ = await Pictures.shared.fetchIcon(host, from: urls)
             }
             try? await Task.sleep(for: .milliseconds(400))
+            await tab.matchTop()
             await tab.takePicture()
             save()
         }
@@ -513,7 +515,7 @@ import LocalAuthentication
             if Writer.available {
                 do {
                     let text = Self.trim(article.paragraphs)
-                    for try await w in Writer.write("Summarise this page, titled \"\(article.title)\".", notes: [text]) { written = w }
+                    for try await w in Writer.write("Summarize this page, titled \"\(article.title)\".", notes: [text]) { written = w }
                     if !written.isEmpty { composed = true; stage = .done; return }
                 } catch is CancellationError { return } catch {}
             }

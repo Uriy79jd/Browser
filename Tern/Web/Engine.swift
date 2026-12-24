@@ -58,7 +58,7 @@ import Observation
     /// Gets the next web view ready once the phone has a quiet moment.
     func refill() {
         Task(priority: .utility) {
-            try? await Task.sleep(for: .milliseconds(700))
+            try? await Task.sleep(for: .milliseconds(1100))
             guard spare == nil else { return }
             spare = build(configuration(isPrivate: false))
         }

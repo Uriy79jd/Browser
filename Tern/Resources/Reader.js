@@ -26,6 +26,12 @@
   }
   if (!best) return null;
   while (best.parentElement && best.parentElement !== document.body && (score.get(best.parentElement) || 0) > (score.get(best) || 0) * 0.9) best = best.parentElement;
+  // Long articles are often split into sections; keep climbing while the parent adds real paragraphs.
+  const prose = e => { let n = 0, k = 0; for (const p of e.querySelectorAll('p')) { const t = p.textContent.trim().length; if (t >= 90 && !p.closest('nav, footer, aside, form') && !hidden(p)) { n += t; k++; } } return [n, k]; };
+  for (let up = best.parentElement; up && up !== document.body && up !== document.documentElement; up = up.parentElement) {
+    const [a, i] = prose(best), [b, j] = prose(up);
+    if (b > a * 1.08 && (b - a) / Math.max(1, j - i) > 120) best = up; else if (b > a * 1.08) break;
+  }
 
   const blocks = [];
   let size = 0;

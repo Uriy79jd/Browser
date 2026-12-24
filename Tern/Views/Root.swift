@@ -6,6 +6,8 @@ struct Root: View {
     @Environment(Prefs.self) private var prefs
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var zoom = 0.0
+    /// The cards stay up until the page has finished growing over them.
+    @State private var cards = false
     @State private var frames: [UUID: CGRect] = [:]
     @State private var pull = 0.0
 
@@ -16,15 +18,15 @@ struct Root: View {
                               height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)
             ZStack {
                 Sky()
-                if browser.face == .tabs || zoom > 0 || browser.squeeze < 1 {
+                if cards || browser.squeeze < 1 || browser.summary != nil {
                     Wing(bird: prefs.bird, dimmed: night).ignoresSafeArea()
                 }
-                if browser.face == .tabs || zoom > 0 {
-                    TabsGrid(frames: $frames).opacity(browser.face == .tabs ? 1 : 0).allowsHitTesting(browser.face == .tabs)
+                if cards {
+                    TabsGrid(frames: $frames).allowsHitTesting(browser.face == .tabs).transition(.opacity)
                 }
                 if let tab = browser.current {
                     PageLayer(tab: tab, top: geo.safeAreaInsets.top, size: full, pull: pull)
-                        .modifier(Shrink(zoom: zoom, card: frames[tab.id] ?? CGRect(x: full.width * 0.25, y: full.height * 0.3, width: full.width * 0.5, height: full.height * 0.34), size: full))
+                        .modifier(Shrink(zoom: zoom, card: frames[tab.id] ?? CGRect(x: full.width * 0.25, y: full.height * 0.3, width: full.width * 0.5, height: full.height * 0.34), size: full, top: geo.safeAreaInsets.top))
                         .ignoresSafeArea()
                         .ignoresSafeArea(.keyboard)
                 }
@@ -36,7 +38,10 @@ struct Root: View {
             }
             .onChange(of: browser.face) { old, new in
                 if new == .tabs { openCards() }
-                else if old == .tabs { withAnimation(still ? .easeOut(duration: 0.15) : .glide) { zoom = 0 } }
+                else if old == .tabs {
+                    guard browser.current != nil else { cards = false; zoom = 0; return }
+                    withAnimation(still ? .easeOut(duration: 0.15) : .glide) { zoom = 0 } completion: { if browser.face != .tabs { cards = false } }
+                }
             }
         }
         .modifier(Dressed(bird: prefs.bird))
@@ -57,6 +62,7 @@ struct Root: View {
     private var night: Bool { scheme == .dark }
 
     private func openCards() {
+        cards = true
         guard browser.current != nil, !still else { zoom = 1; return }
         Task {
             // One frame for the cards to say where they are.
@@ -71,22 +77,23 @@ struct Shrink: ViewModifier, Animatable {
     var zoom: Double
     let card: CGRect
     let size: CGSize
+    let top: CGFloat
     var animatableData: Double { get { zoom } set { zoom = newValue } }
 
     func body(content: Content) -> some View {
         let scale = 1 - zoom * (1 - card.width / max(1, size.width))
         let height = size.height - zoom * (size.height - card.height * size.width / max(1, card.width))
         content
-            .clipShape(TopCut(height: height, radius: 20 * zoom / max(0.1, scale)))
+            .clipShape(TopCut(from: top * zoom, height: height, radius: 20 * zoom / max(0.1, scale)))
             .scaleEffect(scale, anchor: .topLeading)
-            .offset(x: card.minX * zoom, y: card.minY * zoom)
+            .offset(x: card.minX * zoom, y: (card.minY - top * scale) * zoom)
             .opacity(zoom > 0.985 ? 0 : 1)
             .allowsHitTesting(zoom < 0.01)
     }
 
     struct TopCut: Shape {
-        var height: Double, radius: Double
-        func path(in rect: CGRect) -> Path { Path(roundedRect: CGRect(x: 0, y: 0, width: rect.width, height: max(1, height)), cornerRadius: max(0, radius), style: .continuous) }
+        var from: Double, height: Double, radius: Double
+        func path(in rect: CGRect) -> Path { Path(roundedRect: CGRect(x: 0, y: from, width: rect.width, height: max(1, height)), cornerRadius: max(0, radius), style: .continuous) }
     }
 }
 
@@ -98,6 +105,7 @@ struct PageLayer: View {
     let top: CGFloat
     let size: CGSize
     let pull: Double
+    @State private var fresh = false
 
     var body: some View {
         ZStack {
@@ -109,7 +117,7 @@ struct PageLayer: View {
             if pull != 0 {
                 ForEach([-1, 1], id: \.self) { step in
                     if let next = browser.neighbor(step) {
-                        TabPicture(tab: next).frame(width: size.width, height: size.height).clipShape(.rect(cornerRadius: 34, style: .continuous))
+                        VStack(spacing: 0) { strip(next); TabPicture(tab: next) }.frame(width: size.width, height: size.height).clipShape(.rect(cornerRadius: 34, style: .continuous))
                             .offset(x: pull + Double(step) * (size.width + 14))
                     }
                 }
@@ -123,14 +131,28 @@ struct PageLayer: View {
             if let brief = tab.brief {
                 BriefView(brief: brief, top: top)
             } else {
-                PageHost(web: tab.web)
-                if !tab.painted, !browser.arriving { TabPicture(tab: tab).transition(.opacity) }
-                Color(uiColor: tab.topColor ?? .clear).background(look.paper).frame(height: top)
+                VStack(spacing: 0) {
+                    strip(tab)
+                    ZStack {
+                        PageHost(web: tab.web)
+                        if !tab.painted && !browser.arriving || fresh { TabPicture(tab: tab).transition(.opacity) }
+                    }
+                }
                 if let failure = tab.failure { FailureView(failure: failure).padding(.top, top) }
             }
         }
         .animation(.easeOut(duration: 0.18), value: tab.painted)
-        .animation(.easeOut(duration: 0.2), value: tab.topColor)
+        // A page needs a frame or two to draw after a switch; its picture covers the gap.
+        .task(id: tab.id) {
+            fresh = tab.painted
+            try? await Task.sleep(for: .milliseconds(160))
+            withAnimation(.easeOut(duration: 0.12)) { fresh = false }
+        }
+    }
+
+    /// The band behind the clock, in the page's own colour.
+    private func strip(_ tab: Tab) -> some View {
+        Color(uiColor: tab.topColor ?? .clear).background(look.paper).frame(height: top)
     }
 }
 
@@ -152,7 +174,8 @@ struct WingLayer: View {
         }
         .ignoresSafeArea(.keyboard)
         .allowsHitTesting(up)
-        .onAppear { if up { mounted = true; withAnimation(.unfold) { spread = 1 } } }
+        // Already open on the first frame, so launching never waits for an animation.
+        .onAppear { if up { mounted = true; spread = 1 } }
         .onChange(of: up) {
             if up { mounted = true }
             withAnimation(up ? .unfold : .easeIn(duration: 0.26)) { spread = up ? 1 : 0 } completion: { if !up { mounted = false } }

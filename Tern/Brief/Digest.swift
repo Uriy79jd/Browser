@@ -28,7 +28,7 @@ enum Digest {
 
     /// Best passages for a question, no more than `each` from any one source.
     static func passages(for question: String, in sources: [[String]], each: Int, total: Int) -> [Passage] {
-        let wanted = Array(Set(terms(question)))
+        let wanted = Array(Set(terms(question))), amount = asksAmount(question)
         let split = sources.enumerated().flatMap { n, ps in ps.prefix(80).enumerated().map { (source: n, place: $0.offset, text: String($0.element.prefix(700)), words: terms($0.element)) } }
         guard !split.isEmpty else { return [] }
         let count = Double(split.count), average = Double(split.reduce(0) { $0 + $1.words.count }) / count
@@ -43,6 +43,7 @@ enum Digest {
                 let f = Double(p.words.count { $0 == w })
                 if f > 0 { s += rarity[w]! * f * 2.2 / (f + 1.2 * (0.25 + 0.75 * Double(p.words.count) / max(1, average))) }
             }
+            if amount, p.text.contains(where: \.isNumber) { s *= 1.35 }
             // Openings usually hold the answer.
             s += p.place < 3 ? 0.6 - Double(p.place) * 0.15 : 0
             return Passage(text: p.text, source: p.source, score: s)
@@ -53,6 +54,20 @@ enum Digest {
             used[p.source, default: 0] += 1; out.append(p)
         }
         return out
+    }
+
+    /// "How far", "how many", "when": the answer has a number in it.
+    static func asksAmount(_ question: String) -> Bool {
+        question.lowercased().contains(#/\bhow (far|many|much|long|old|tall|big|fast|deep|high|often|heavy|hot|cold)\b|\bwhen\b|\bwhat (year|time|date)\b/#)
+    }
+
+    /// The one or two sentences in a passage that come closest to answering.
+    static func answer(_ passage: String, to question: String) -> String {
+        let all = sentences(passage).filter { $0.count >= 30 }, amount = asksAmount(question)
+        guard let best = all.indices.max(by: { rate(all[$0]) < rate(all[$1]) }) else { return "" }
+        func rate(_ s: String) -> Double { coverage(of: question, in: s) + (amount && s.contains(where: \.isNumber) ? 0.45 : 0) }
+        let next = best + 1
+        return all[best].count < 160 && next < all.count && all[next].count < 200 ? all[best] + " " + all[next] : all[best]
     }
 
     /// The most central sentences of one text, in the order they were written.
