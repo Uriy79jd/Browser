@@ -1,0 +1,63 @@
+name: Deckle
+options:
+  bundleIdPrefix: com.camren
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GCC_OPTIMIZATION_LEVEL: "3"
+targets:
+  Deckle:
+    type: application
+    platform: iOS
+    sources:
+      - path: Deckle
+      - path: Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle
+        SWIFT_OBJC_BRIDGING_HEADER: Core/Deckle-Bridging.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
+    info:
+      path: Support/Deckle-Info.plist
+      properties:
+        CFBundleDisplayName: Deckle
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: Launch }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CADisableMinimumFrameDurationOnPhone: true
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSAppTransportSecurity: { NSAllowsArbitraryLoadsInWebContent: true }
+        NSCameraUsageDescription: Websites you allow can use the camera, for calls or photos.
+        NSMicrophoneUsageDescription: Websites you allow can use the microphone, for calls or recordings.
+        NSLocationWhenInUseUsageDescription: Websites you allow can see where you are, for maps or local results.
+        NSPhotoLibraryAddUsageDescription: Saves pictures from websites to your photo library when you ask.
+        NSFaceIDUsageDescription: Unlocks your private tabs.
+        CFBundleURLTypes: [{ CFBundleURLName: com.camren.deckle, CFBundleURLSchemes: [deckle] }]
+        ITSAppUsesNonExemptEncryption: false
+  DeckleTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Deckle }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle.tests } }
+  DeckleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Deckle }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.deckle.uitests } }
+schemes:
+  Deckle:
+    build: { targets: { Deckle: all } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [DeckleTests, DeckleUITests] }

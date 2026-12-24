@@ -1,0 +1,6 @@
+*.xcodeproj
+Support/Deckle-Info.plist
+Deckle/Lists/
+build*/
+shots/
+.DS_Store

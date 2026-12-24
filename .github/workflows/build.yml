@@ -1,0 +1,63 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Also test it and take simulator screenshots
+        type: boolean
+        default: false
+      runner:
+        description: Build machine
+        type: string
+        default: xcode-27
+
+concurrency: { group: "build-${{ inputs.screenshots }}", cancel-in-progress: true }
+permissions: { contents: write }
+
+jobs:
+  ipa:
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodebuild -version
+          bash Support/lists.sh
+          xcodegen generate
+      - name: Build
+        if: ${{ !inputs.screenshots }}
+        run: |
+          set -o pipefail
+          xcodebuild -project Deckle.xcodeproj -scheme Deckle -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|nearly matches|BUILD" build.log | sort -u | head -90 || true
+          grep -E "warning:" build.log | grep -vE "deprecated|appintents" | sort -u | head -30 || true
+          [ $ok = 1 ]
+      - name: Package
+        if: ${{ !inputs.screenshots }}
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Deckle.app
+          codesign -f -s - "$APP"
+          mkdir Payload && cp -R "$APP" Payload/
+          zip -qry Deckle.ipa Payload && ls -la Deckle.ipa
+          mkdir -p Deckle-Xcode && cp -R Deckle Core Tests UITests Support Deckle.xcodeproj project.yml README.md Deckle-Xcode/ && zip -qry Deckle-Xcode.zip Deckle-Xcode
+      - name: Release
+        if: ${{ !inputs.screenshots }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Deckle, latest build" --notes "Deckle.ipa is the app, unsigned, for sideloading. Deckle-Xcode.zip is the project."
+          gh release upload latest Deckle.ipa Deckle-Xcode.zip --clobber
+      - name: Screenshots
+        if: ${{ inputs.screenshots }}
+        run: |
+          bash Support/screenshots.sh
+          cd shots
+          git init -q -b screenshots && git add .
+          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
