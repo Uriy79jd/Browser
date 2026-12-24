@@ -108,6 +108,7 @@ struct DeskView: View {
     private func crumple(_ t: Tab) {
         guard going.insert(t.id).inserted else { return }
         Sounds.shared.crumple(); Touch.shared.crumple()
+        guard Demo.hold == 0 else { return }
         Task { try? await Task.sleep(for: .seconds(0.86)); browser.close(t); going.remove(t.id) }
     }
     private func closeAll() {
@@ -171,7 +172,7 @@ struct CardView: View {
             }
             Button("Close", systemImage: "xmark", role: .destructive, action: close)
         }
-        .onChange(of: going) { _, g in if g { withAnimation(.linear(duration: 0.95)) { t = 1 } } }
+        .onChange(of: going) { _, g in if g { if Demo.hold > 0 { t = Demo.hold } else { withAnimation(.linear(duration: 0.95)) { t = 1 } } } }
         .accessibilityElement(children: .contain).accessibilityLabel(tab.name).accessibilityIdentifier("card")
         .accessibilityAction { open() }
     }

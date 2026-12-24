@@ -14,7 +14,7 @@ struct RootView: View {
         ZStack {
             // Everything but the search field fills the whole screen and keeps clear of its edges itself.
             ZStack {
-                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }
+                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { measure($0) }
 
                 LightView(pane: pane, colors: browser.isPrivate ? [] : Library.shared.today, cast: cast, paused: covered && browser.drag == 0 && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
                     Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
@@ -52,15 +52,24 @@ struct RootView: View {
                 if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Wall(pane: Pane.find("obsidian")) }
                 if !look.welcomed { WelcomeView(safe: safe, full: full).transition(.opacity) }
             }
+            .frame(width: full.width, height: full.height)
             .ignoresSafeArea()
 
             if browser.searching { SearchView(pane: pane).transition(.move(edge: .bottom).combined(with: .opacity)) }
         }
+        .task { try? await Task.sleep(for: .seconds(0.2)); measure(full) }
         .modifier(PageTranslator())
         .sheet(item: $browser.panel) { p in PanelView(panel: p).presentationBackground { Wall(pane: look.pane) } }
         .onChange(of: browser.desk) { _, on in if on { arriveAtDesk() } }
         .statusBarHidden(browser.shred != nil)
         .persistentSystemOverlays(browser.collapsed ? .hidden : .automatic)
+    }
+
+    /// Taken from the window: measured in here, a page a little too tall would stretch the very thing it's measured by.
+    private func measure(_ seen: CGSize) {
+        guard let w = Ask.window else { full = seen; return }
+        if full != w.bounds.size { full = w.bounds.size }
+        if safe != w.safeAreaInsets { safe = w.safeAreaInsets }
     }
 
     /// What's cast in glass on the home page.

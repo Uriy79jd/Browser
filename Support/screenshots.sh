@@ -35,7 +35,8 @@ film 2-open 1 13 -demo page -page https://example.com
 film 2-molten 1 12 -demo page -page https://example.com -opening molten -glass honey
 film 2-breath 1 12 -demo page -page https://example.com -opening breath -glass opal
 film 5-focus 9 11 -demo fold
-film 6-shatter 31 12 -demo crumple
+shot 6-shatter-a 38 -demo crumple -hold 0.30
+shot 6-shatter-b 38 -demo crumple -hold 0.55
 film 7-clear 7 12 -demo clear
 shot 8-history 8 -demo library
 shot 8-reader 8 -demo reader -glass cathedral

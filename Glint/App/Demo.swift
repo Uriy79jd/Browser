@@ -6,6 +6,8 @@ import SwiftUI
 enum Demo {
     nonisolated static let scene = UserDefaults.standard.string(forKey: "demo")
     nonisolated static var on: Bool { scene != nil }
+    /// How far through breaking to stop, for a photograph.
+    nonisolated static var hold: Double { on ? UserDefaults.standard.double(forKey: "hold") : 0 }
 
     static func fill(_ l: Library) {
         l.stamps = [("https://en.wikipedia.org", "Wikipedia"), ("https://www.youtube.com", "YouTube"), ("https://news.ycombinator.com", "Hacker News"), ("https://www.reddit.com", "Reddit"), ("https://github.com", "GitHub"), ("https://www.theverge.com", "The Verge"), ("https://www.nasa.gov", "NASA")].map { Mark(url: URL(string: $0.0)!, title: $0.1) }
