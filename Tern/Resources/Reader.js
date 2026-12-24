@@ -5,7 +5,9 @@
   const drop = new Set(['SCRIPT','STYLE','NOSCRIPT','NAV','FOOTER','ASIDE','FORM','BUTTON','INPUT','SELECT','TEXTAREA','SVG','CANVAS','IFRAME','VIDEO','AUDIO','TEMPLATE','DIALOG','LABEL','MATH']);
   const tidy = s => s.replace(/[\s\u00a0]+/g, ' ');
   const named = e => (typeof e.className === 'string' ? e.className : '') + ' ' + (e.id || '');
-  const hidden = e => e.hidden || e.getAttribute('aria-hidden') === 'true' || (e.checkVisibility && !e.checkVisibility());
+  // Collapsed sections that the browser itself can open count as part of the page.
+  const folded = e => !!e.closest('[hidden="until-found"]');
+  const hidden = e => !folded(e) && (e.hidden || e.getAttribute('aria-hidden') === 'true' || (e.checkVisibility && !e.checkVisibility()));
   const skip = e => drop.has(e.tagName.toUpperCase()) || junk.test(named(e)) || hidden(e);
 
   const score = new Map(), add = (e, n) => e && e !== document.documentElement && score.set(e, (score.get(e) || 0) + n);

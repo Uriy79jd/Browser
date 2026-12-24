@@ -27,6 +27,8 @@ struct Wing: View, Animatable {
         guard size.width > 1, size.height > 1, spread > 0.001 else { return }
         let width = Double(size.width), unit = min(width, Double(size.height) * 0.62)
         let across = max(width, unit)
+        // On a wide screen the feathers broaden too, so the rows stay closed.
+        let broad = unit + (across - unit) * 0.85
         let side: Double = bird.mirrored ? -1 : 1
         let shade = Color(hex: bird.shade)
 
@@ -42,7 +44,7 @@ struct Wing: View, Animatable {
                 var angle: Double = 90 + (52 * t - 20) * (0.35 + 0.65 * open)
                 if bird.mirrored { angle = 180 - angle }
                 let length: Double = unit * row.length * (row.near + (1 - row.near) * pow(t, 1.2))
-                let feather = Feather(base: base, angle: angle * .pi / 180, length: length, width: unit * row.width, bend: side * 0.13)
+                let feather = Feather(base: base, angle: angle * .pi / 180, length: length, width: broad * row.width, bend: side * 0.13)
 
                 for (drop, alpha) in [(0.030, 0.08), (0.010, 0.14)] {
                     context.fill(feather.outline.offsetBy(dx: 0, dy: unit * drop), with: .color(shade.opacity(min(0.6, alpha * bird.depth))))

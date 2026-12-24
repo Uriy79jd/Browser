@@ -91,6 +91,14 @@ final class TernUITests: XCTestCase {
         app.swipeUp(); shot("33-brief-further", after: 1.5)
     }
 
+    func test3Sideways() {
+        launch(["TERN_MODE": "day", "TERN_BIRD": "roller", "TERN_FRESH": "1"])
+        type("webkit.org"); Thread.sleep(forTimeInterval: 4)
+        XCUIDevice.shared.orientation = .landscapeLeft; shot("35-wide-page", after: 2)
+        id("new").tap(); shot("36-wide-home", after: 1.5)
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func test4Offline() {
         launch(["TERN_FRESH": "1", "TERN_MODE": "night", "TERN_BIRD": "goldfinch"])
         type("no-such-site-tern-test.com"); shot("40-failure", after: 6)

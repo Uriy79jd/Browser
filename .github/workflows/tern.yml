@@ -56,8 +56,8 @@ jobs:
           ID=$(xcrun simctl list devices available -j | python3 -c "
           import json,sys
           d=[(r,x) for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')]
-          d.sort(key=lambda p:(p[0],p[1]['name'] in ('iPhone 16','iPhone 17','iPhone 18')))
-          print(d[-1][1]['udid'])")
+          d.sort(key=lambda p:(p[1]['name'] in ('iPhone 16','iPhone 17','iPhone 18'),p[1]['name'].endswith('Pro'),p[0]))
+          print(d[-1][1]['udid']); print(d[-1][0],d[-1][1]['name'],file=sys.stderr)")
           xcrun simctl boot $ID || true
           xcrun simctl bootstatus $ID -b | tail -1
           xcrun simctl spawn $ID defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true

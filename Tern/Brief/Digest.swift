@@ -14,8 +14,16 @@ enum Digest {
             // A light trim so "terns" meets "tern" and "migrating" meets "migrate".
             var w = String(w)
             for end in ["ing", "es", "s", "ed"] where w.count > end.count + 3 && w.hasSuffix(end) { w.removeLast(end.count); break }
-            return w
+            // Long words meet on their first letters: "migrate" and "migration".
+            return String(w.prefix(6))
         }.filter { !common.contains($0) && !$0.isEmpty }
+    }
+
+    /// How much of what was asked a text actually talks about, 0 to 1.
+    static func coverage(of question: String, in text: String) -> Double {
+        let wanted = Set(terms(question))
+        guard !wanted.isEmpty else { return 1 }
+        return Double(wanted.intersection(terms(text)).count) / Double(wanted.count)
     }
 
     /// Best passages for a question, no more than `each` from any one source.
@@ -40,7 +48,7 @@ enum Digest {
             return Passage(text: p.text, source: p.source, score: s)
         }.sorted { $0.score > $1.score }
         var used: [Int: Int] = [:], out: [Passage] = []
-        for p in scored where out.count < total && used[p.source, default: 0] < each {
+        for p in scored where coverage(of: question, in: p.text) >= 0.3 && out.count < total && used[p.source, default: 0] < each {
             if out.contains(where: { overlap($0.text, p.text) > 0.7 }) { continue }
             used[p.source, default: 0] += 1; out.append(p)
         }

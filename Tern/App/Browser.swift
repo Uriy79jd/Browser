@@ -54,7 +54,8 @@ import LocalAuthentication
         engine = Engine(prefs: prefs)
         downloads.told = { [weak self] in self?.say($0) }
         restore()
-        face = prefs.startWithSearch || tabs.isEmpty ? .search : .bar
+        // The welcome screen comes first, without a keyboard over it.
+        face = prefs.welcomed && (prefs.startWithSearch || tabs.isEmpty) ? .search : .bar
     }
 
     var current: Tab? { currentID.flatMap { id in tabs.first { $0.id == id } } }
@@ -150,7 +151,7 @@ import LocalAuthentication
         guard !text.isEmpty else { return }
         engine.dropPreloaded()
         let tab = Tab(title: text, isPrivate: isPrivate)
-        tab.brief = Brief(question: text)
+        tab.brief = Brief(question: text, engine: prefs.engine)
         insert(tab, after: current)
         tab.brief?.start()
         settle(on: tab, waiting: false)
@@ -446,7 +447,7 @@ import LocalAuthentication
         tabs = shape.tabs.map { k in
             let t = Tab(id: k.id, url: k.url, title: k.title, lastUsed: k.used)
             t.opener = k.opener; t.saved = places[k.id.uuidString]
-            if let q = k.question { t.brief = Brief(question: q) }
+            if let q = k.question { t.brief = Brief(question: q, engine: prefs.engine) }
             return t
         }
         currentID = tabs.contains { $0.id == shape.current } ? shape.current : nil

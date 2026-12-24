@@ -22,6 +22,7 @@ struct SummaryCard: View {
                             switch s.stage {
                             case .reading: Text("Reading the page…").foregroundStyle(.secondary)
                             case .nothing: Text("There isn't enough writing on this page to summarise.")
+                            case .writing where s.written.isEmpty: HStack(spacing: 10) { ProgressView(); Text("Writing it up").foregroundStyle(.secondary) }.frame(minHeight: 44)
                             default:
                                 Text(s.written.lead).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                                 ForEach(Array(s.written.points.enumerated()), id: \.offset) { _, p in
@@ -68,12 +69,13 @@ struct BriefView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ZStack(alignment: .bottomLeading) {
-                    Plumage(bird: prefs.bird, night: look.night).frame(height: 250)
+                    Color.clear.frame(height: 250)
+                        .overlay(alignment: .top) { Plumage(bird: prefs.bird, night: look.night).frame(height: 680) }.clipped()
                         .overlay { LinearGradient(colors: [.clear, look.paper], startPoint: .init(x: 0.5, y: 0.55), endPoint: .bottom) }
                 }
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 22) {
-                    Text(brief.question).font(.wide(.largeTitle)).foregroundStyle(look.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    Text(brief.question.prefix(1).uppercased() + brief.question.dropFirst()).font(.wide(.largeTitle)).foregroundStyle(look.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     if !brief.sources.isEmpty { SourceStrip(brief: brief) }
                     switch brief.stage {
                     case .finding: progress("Finding pages")

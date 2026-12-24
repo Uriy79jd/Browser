@@ -58,8 +58,17 @@ final class ReadingTests: XCTestCase {
     func testResults() {
         let duck = Finder.duck(#"<a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fen.wikipedia.org%2Fwiki%2FTern&amp;rut=1">The <b>Tern</b></a><a class="result__snippet" href="x">A <b>sea</b> bird</a>"#)
         XCTAssertEqual(duck, [.init(url: URL(string: "https://en.wikipedia.org/wiki/Tern")!, title: "The Tern", snippet: "A sea bird")])
-        let bing = Finder.bing("<rss><item><title>Tern</title><link>https://a.test/?a=1&amp;b=2</link><description>Bird</description></item></rss>")
-        XCTAssertEqual(bing.first?.url.absoluteString, "https://a.test/?a=1&b=2")
+        let wiki = Finder.wiki(#"{"query":{"search":[{"title":"Arctic tern","snippet":"A <span>bird</span>"}]}}"#, language: "en")
+        XCTAssertEqual(wiki, [.init(url: URL(string: "https://en.wikipedia.org/wiki/Arctic_tern")!, title: "Arctic tern", snippet: "A bird")])
+    }
+    /// A search engine once answered this with procurement rules, because of the word "far".
+    func testOffTopicResultsAreDropped() {
+        let ask = "how far do arctic terns migrate"
+        let list: [Finder.Result] = [.init(url: URL(string: "https://acquisition.gov/far")!, title: "FAR", snippet: "Federal Acquisition Regulation full FAR download"),
+                                     .init(url: URL(string: "https://farfetch.com/")!, title: "Farfetch", snippet: "Designer fashion from far and wide"),
+                                     .init(url: URL(string: "https://birds.test/")!, title: "Arctic tern migration", snippet: "The longest journey of any animal")]
+        XCTAssertEqual(Finder.relevant(list, to: ask).map(\.title), ["Arctic tern migration"])
+        XCTAssertTrue(Digest.passages(for: ask, in: [["The FAR contains solicitation provisions and contract clauses for every agency."]], each: 2, total: 4).isEmpty)
     }
 }
 

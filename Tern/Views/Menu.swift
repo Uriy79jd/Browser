@@ -48,7 +48,7 @@ struct MenuPanel: View {
 
         row("Reload", "arrow.clockwise") { browser.rest(); browser.reload() }
         if tab.canGoForward { row("Forward", "chevron.right") { browser.rest(); tab.web?.goForward() } }
-        flag("Block ads and trackers here", "shield.lefthalf.filled", on: !prefs.openSites.contains(tab.host)) { browser.toggleShield() }
+        flag("Block ads here", "shield.lefthalf.filled", on: !prefs.openSites.contains(tab.host)) { browser.toggleShield() }
         flag("Desktop site", "desktopcomputer", on: prefs.desktop.contains(tab.host)) { browser.toggleDesktop() }
         HStack(spacing: 14) {
             Image(systemName: "textformat").frame(width: 26)
