@@ -14,13 +14,17 @@ xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Deckle
 mkdir -p shots
 launch() { xcrun simctl terminate "$ID" com.camren.deckle 2>/dev/null || true; xcrun simctl launch "$ID" com.camren.deckle "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; }
 snap() { xcrun simctl io "$ID" screenshot "shots/$1.png" >/dev/null 2>&1; }
-shot() { local n=$1 w=$2; shift 2; launch "$@"; sleep "$w"; snap "$n"; }
-ONLY="${ONLY:-all}"
+want() { [ -z "$ONLY" ] || [[ "$1" =~ $ONLY ]]; }
+# If the app has stopped answering, this says where.
+where() { local P=$(pgrep -x Deckle | tail -1); [ -n "$P" ] && sample "$P" 2 -file "shots/sample-$1.txt" >/dev/null 2>&1 || true; }
+shot() { want "$1" || return 0; local n=$1 w=$2; shift 2; launch "$@"; sleep "$w"; snap "$n"; }
 film() { # name, wait before, seconds, args...
+  want "$1" || return 0
   local n=$1 w=$2 l=$3; shift 3
   launch "$@"; sleep "$w"
   xcrun simctl io "$ID" recordVideo --codec h264 --force "shots/$n.mp4" >/dev/null 2>&1 & local P=$!
   sleep "$l"; kill -INT $P; wait $P 2>/dev/null || true
+  where "$n"
 }
 shot 0-warm 20 -demo home
 for p in ${PAPERS:-endpaper washi cyanotype}; do shot "1-home-$p" 7 -demo home -paper $p; done
@@ -40,9 +44,11 @@ shot 8-reader 8 -demo reader
 shot 8-papers 10 -demo papers -paper sugar
 xcrun simctl terminate "$ID" com.camren.deckle || true
 xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Deckle" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Press:|STALL|fatal|crash|exception|shader" | head -60 > shots/log.txt || true
+if want tests; then
 rm -rf /tmp/deckle-shots; mkdir -p /tmp/deckle-shots
 xcodebuild -project Deckle.xcodeproj -scheme Deckle -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 test-without-building 2>&1 \
   | grep -E "error:|passed|failed|Executed|LIST|PAGER|Crash" | tee shots/tests.txt || true
 cp /tmp/deckle-shots/*.png shots/ || true
+fi
 ls -la shots | tail -40
 cd shots; for f in *.png; do sips -Z 1100 "$f" >/dev/null 2>&1 || true; done

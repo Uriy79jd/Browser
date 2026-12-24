@@ -10,6 +10,10 @@ on:
         description: Also test it and take simulator screenshots
         type: boolean
         default: false
+      only:
+        description: Only the screens whose names match (add tests for the tests)
+        type: string
+        default: ""
       runner:
         description: Build machine
         type: string
@@ -59,6 +63,7 @@ jobs:
           gh release upload latest Deckle.ipa Deckle-Xcode.zip --clobber
       - name: Screenshots
         if: ${{ inputs.screenshots }}
+        env: { ONLY: "${{ inputs.only }}" }
         run: |
           bash Support/screenshots.sh
           cd shots
