@@ -76,13 +76,13 @@ struct LibraryView: View {
     }
 
     private var empty: some View {
-        let words: String = !self.words.isEmpty ? "Nothing matches \"\(self.words)\"." : switch part {
+        let usual = switch part {
         case .favorites: "Tap the star in a page's menu to keep it here. Favorites also show above the search field."
         case .history: "Pages you visit will be listed here."
         case .archive: "Tabs you close or haven't opened in a while move here."
         case .downloads: "Files you download will be listed here."
         }
-        return Text(words).font(.body).foregroundStyle(look.faint).multilineTextAlignment(.center).padding(40)
+        return Text(words.isEmpty ? usual : "Nothing matches \"\(words)\".").font(.body).foregroundStyle(look.faint).multilineTextAlignment(.center).padding(40)
     }
 
     private var files: some View {

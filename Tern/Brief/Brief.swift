@@ -50,7 +50,11 @@ import Observation
         }
         guard !Task.isCancelled else { return }
         // Pages that wouldn't open can still help through the line the search engine showed.
-        let texts = sources.map { s in pages[s.url]?.paragraphs ?? found.first { $0.url == s.url }.map { $0.snippet.count > 60 ? [$0.snippet] : [] } ?? [] }
+        let texts = sources.map { s -> [String] in
+            if let page = pages[s.url] { return page.paragraphs }
+            guard let line = found.first(where: { $0.url == s.url })?.snippet, line.count > 60 else { return [] }
+            return [line]
+        }
         let best = Digest.passages(for: question, in: texts, each: 2, total: 8)
         guard !best.isEmpty else { stage = .failed("The pages Tern found wouldn't open for reading. A normal search will still work."); return }
         stage = .writing
@@ -162,5 +166,5 @@ enum Finder {
         out.append(Result(url: url, title: title, snippet: snippet))
     }
 
-    private static func plain(_ s: Substring) -> String { Markup.tidy(s.replacing(/<[^>]*>/, with: "")) }
+    private static func plain(_ s: Substring) -> String { Markup.tidy(s.replacingOccurrences(of: "<[^>]*>", with: "", options: .regularExpression)) }
 }

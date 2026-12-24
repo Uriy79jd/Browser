@@ -164,18 +164,16 @@ extension WebHands: WKUIDelegate {
     func webView(_ web: WKWebView, runJavaScriptTextInputPanelWithPrompt prompt: String, defaultText: String?, initiatedByFrame frame: WKFrameInfo) async -> String? {
         await Ask.text(from: frame.securityOrigin.host, prompt, defaultText)
     }
-    func webView(_ web: WKWebView, decideMediaCapturePermissionsFor origin: WKSecurityOrigin, initiatedBy frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision { .prompt }
-
-    func webView(_ web: WKWebView, contextMenuConfigurationFor element: WKContextMenuElementInfo) async -> UIContextMenuConfiguration? {
-        guard let url = element.linkURL, let browser, let tab, ["http", "https"].contains(url.scheme ?? "") else { return nil }
-        return UIContextMenuConfiguration(actionProvider: { given in
+    func webView(_ web: WKWebView, contextMenuConfigurationForElement element: WKContextMenuElementInfo, completionHandler: @escaping @MainActor (UIContextMenuConfiguration?) -> Void) {
+        guard let url = element.linkURL, let browser, let tab, ["http", "https"].contains(url.scheme ?? "") else { return completionHandler(nil) }
+        completionHandler(UIContextMenuConfiguration(actionProvider: { given in
             let behind = UIAction(title: "Open in Background", image: UIImage(systemName: "square.on.square")) { _ in browser.open(url, from: tab, behind: true) }
             let new = UIAction(title: "Open in New Tab", image: UIImage(systemName: "plus.square")) { _ in browser.open(url, from: tab) }
             let hidden = UIAction(title: "Open Privately", image: UIImage(systemName: "eye.slash")) { _ in browser.open(url, from: nil, privately: true) }
             // WebKit's own "open" items would leave Tern, so only its copy and share items stay.
             let rest = given.filter { !(($0 as? UIAction)?.identifier.rawValue.contains("Open") ?? false) }
             return UIMenu(children: [UIMenu(options: .displayInline, children: [new, behind] + (tab.isPrivate ? [] : [hidden]))] + rest)
-        })
+        }))
     }
 }
 

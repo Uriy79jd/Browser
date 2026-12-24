@@ -79,7 +79,8 @@ import LocalAuthentication
     }
 
     func openMenu() {
-        Task { isFavorite = if let u = current?.url { await library.has(u, on: .favorites) } else { false } }
+        isFavorite = false
+        if let u = current?.url { Task { isFavorite = await library.has(u, on: .favorites) } }
         withAnimation(.glide) { face = .menu }
         Touch.tap()
     }

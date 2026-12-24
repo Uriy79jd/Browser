@@ -40,8 +40,11 @@ enum SearchEngine: String, CaseIterable, Identifiable, Sendable {
             return home.host() == host && home.path() == (url.path().isEmpty ? "/" : url.path())
         }) else { return nil }
         let key = engine == .startpage ? "query" : "q"
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
-        return items?.first { $0.name == key }?.value.map { $0.replacingOccurrences(of: "+", with: " ") }.flatMap { $0.isEmpty ? nil : $0 }
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        // A bare plus means a space here; a real one is written %2B.
+        parts?.percentEncodedQuery = parts?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%20")
+        guard let words = parts?.queryItems?.first(where: { $0.name == key })?.value, !words.isEmpty else { return nil }
+        return words
     }
 }
 

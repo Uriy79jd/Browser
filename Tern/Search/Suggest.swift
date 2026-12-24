@@ -49,7 +49,7 @@ struct Suggestion: Identifiable, Equatable, Sendable {
             // Keep the web's last guesses while new ones load, so the list doesn't jump.
             list = Array((near + list.filter { $0.kind == .words && $0.title.lowercased().hasPrefix(text.lowercased()) }).prefix(5))
             if let top = pages.first, top.visits >= 3, text.count >= 2, browser.prefs.preload, !quiet, top.host.hasPrefix(text.lowercased()) {
-                Task { try? await Task.sleep(for: .milliseconds(260)); if !Task.isCancelled { browser.engine.preload(top.url) } }
+                Task { try? await Task.sleep(for: .milliseconds(260)); if browser.face == .search, browser.draft == typed { browser.engine.preload(top.url) } }
             }
             guard askWeb else { return }
             try? await Task.sleep(for: .milliseconds(90))

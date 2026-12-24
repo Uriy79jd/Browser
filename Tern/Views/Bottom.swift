@@ -39,7 +39,7 @@ struct Bottom: View {
             Pill(small: browser.tucked)
                 .ternGlass(Capsule(), press: true).glassEffectID("main", in: glass)
                 .offset(x: pull * 0.12)
-                .gesture(slide)
+                .highPriorityGesture(slide)
             if !browser.tucked {
                 Button { browser.startSearch() } label: { Image(systemName: "plus").font(.title3.weight(.semibold)) }
                     .buttonStyle(Round()).glassEffectID("new", in: glass)
