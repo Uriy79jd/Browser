@@ -23,7 +23,7 @@ struct DeskView: View {
     var body: some View {
         let list = tabs, columns = full.width > 700 ? 4 : 2
         ZStack(alignment: .bottom) {
-            Color.black.opacity(paper.dark ? 0.25 : 0.10).ignoresSafeArea()
+            Color.black.opacity(paper.dark ? 0.25 : 0.10)
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: columns), spacing: 22) {
@@ -37,7 +37,7 @@ struct DeskView: View {
                                 .id(t.id)
                         }
                     }
-                    .padding(.horizontal, 20).padding(.top, 74).padding(.bottom, 130)
+                    .padding(.horizontal, 20).padding(.top, safe.top + 74).padding(.bottom, safe.bottom + 110)
                     if list.isEmpty { empty }
                 }
                 .scrollIndicators(.hidden)
@@ -80,7 +80,7 @@ struct DeskView: View {
                     .glassEffect(.regular.interactive(), in: .circle).accessibilityLabel("More")
             }
         }
-        .padding(.horizontal, 16).padding(.top, 8)
+        .padding(.horizontal, 16).padding(.top, safe.top + 8)
     }
 
     private var controls: some View {
@@ -92,7 +92,7 @@ struct DeskView: View {
                 Knob(icon: "checkmark", label: "Done", size: 52) { done() }.glassEffect(.regular.interactive(), in: .circle)
             }
         }
-        .padding(.bottom, 6)
+        .padding(.bottom, max(safe.bottom - 2, 14))
     }
     private var empty: some View {
         VStack(spacing: 8) {

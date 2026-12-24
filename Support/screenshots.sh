@@ -30,15 +30,16 @@ shot 3-search 9 -demo search -words "paper mar"
 shot 3-search-empty 7 -demo search
 shot 3-search-sum 8 -demo search -words "18% * 240" -paper riso
 shot 4-menu 17 -demo menu
-film 5-fold 9 11 -demo fold
-film 7-shred 34 12 -demo shred
-film 6-crumple 36 12 -demo crumple
-film 2-open 1 11 -demo page
+film 2-open 1 13 -demo page -page https://example.com
+film 2-brush 1 12 -demo page -page https://example.com -opening brush -paper riso
+film 5-fold 7 10 -demo fold
+film 7-shred 24 14 -demo shred
+film 6-crumple 30 12 -demo crumple
 shot 8-history 8 -demo library
 shot 8-reader 8 -demo reader
 shot 8-papers 10 -demo papers -paper sugar
 xcrun simctl terminate "$ID" com.camren.deckle || true
-xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Deckle" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Press:|fatal|crash|exception|shader" | head -20 > shots/log.txt || true
+xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Deckle" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Press:|STALL|fatal|crash|exception|shader" | head -60 > shots/log.txt || true
 rm -rf /tmp/deckle-shots; mkdir -p /tmp/deckle-shots
 xcodebuild -project Deckle.xcodeproj -scheme Deckle -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 test-without-building 2>&1 \
   | grep -E "error:|passed|failed|Executed|LIST|PAGER|Crash" | tee shots/tests.txt || true

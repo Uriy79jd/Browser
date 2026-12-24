@@ -12,47 +12,51 @@ struct RootView: View {
     var body: some View {
         let paper = browser.paper, covered = !browser.isHome && !browser.desk
         ZStack {
-            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }.ignoresSafeArea()
+            // Everything but the search field fills the whole screen and keeps clear of its edges itself.
+            ZStack {
+                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }
 
-            MarbleView(paper: paper, colors: browser.isPrivate ? [] : Library.shared.today, paused: covered && browser.drag == 0 && browser.fold == nil && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
-                Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
+                MarbleView(paper: paper, colors: browser.isPrivate ? [] : Library.shared.today, paused: covered && browser.drag == 0 && browser.fold == nil && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
+                    Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
+                }
+                .accessibilityHidden(true)
+                // Keeps the clock readable over dark ink.
+                LinearGradient(colors: [paper.sheet.opacity(0.8), paper.sheet.opacity(0)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom).frame(height: safe.top + 14).frame(maxHeight: .infinity, alignment: .top).allowsHitTesting(false)
+
+                Group {
+                    if let t = browser.current {
+                        if t.isHome { HomeView(paper: paper, safe: safe, isPrivate: t.isPrivate).offset(x: browser.drag).transition(.opacity) }
+                        else { PageView(tab: t, paper: paper, safe: safe, full: full).id(t.id).offset(x: browser.drag) }
+                    }
+                    neighbours
+                }
+                .opacity(browser.desk && hero == nil ? 0 : 1)
+
+                if let v = browser.veil, v.tab == browser.currentID, !browser.desk {
+                    VeilView(paper: paper, opening: look.opening == .none ? .marble : look.opening, first: v.first, seed: v.seed, progress: browser.current?.progress ?? 0, open: v.open) { browser.lifted(v.id) }
+                        .id(v.id).allowsHitTesting(false).accessibilityHidden(true)
+                        .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.12)), removal: .identity))
+                }
+
+                if browser.desk { DeskView(paper: paper, safe: safe, full: full, hidden: hero?.id, cards: $cards, open: leaveDesk).transition(.opacity.animation(.easeOut(duration: 0.18))) }
+                if let hero { HeroView(hero: hero).allowsHitTesting(false) }
+
+                if browser.searching || browser.menu {
+                    Color.black.opacity(browser.menu ? 0.10 : 0.26).contentShape(.rect)
+                        .onTapGesture { dismissTop() }.transition(.opacity).accessibilityAddTraits(.isButton).accessibilityLabel("Close")
+                }
+                if !browser.desk, !browser.searching { Bar(paper: paper, safe: safe, full: full).transition(.move(edge: .bottom).combined(with: .opacity)) }
+
+                if let f = browser.fold { FoldView(fold: f, paper: paper, full: full, safe: safe).id(f.id) }
+                if let s = browser.shred { ShredView(shred: s, paper: look.paper, full: full).id(s.id) }
+                toast(paper)
+                if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView().transition(.opacity) }
+                if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Sheet(color: Paper.find("carbon").sheet, dark: true) }
+                if !look.welcomed { WelcomeView(safe: safe, full: full).transition(.opacity) }
             }
             .ignoresSafeArea()
-            .accessibilityHidden(true)
-            // Keeps the clock readable over dark ink.
-            LinearGradient(colors: [paper.sheet.opacity(0.8), paper.sheet.opacity(0)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom).frame(height: safe.top + 14).frame(maxHeight: .infinity, alignment: .top).ignoresSafeArea().allowsHitTesting(false)
 
-            Group {
-                if let t = browser.current {
-                    if t.isHome { HomeView(paper: paper, safe: safe, isPrivate: t.isPrivate).offset(x: browser.drag).transition(.opacity) }
-                    else { PageView(tab: t, paper: paper, safe: safe, full: full).id(t.id).offset(x: browser.drag).ignoresSafeArea() }
-                }
-                neighbours
-            }
-            .opacity(browser.desk && hero == nil ? 0 : 1)
-
-            if let v = browser.veil, v.tab == browser.currentID, !browser.desk {
-                VeilView(paper: paper, opening: look.opening == .none ? .marble : look.opening, first: v.first, seed: v.seed, progress: browser.current?.progress ?? 0, open: v.open) { browser.lifted(v.id) }
-                    .id(v.id).ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-                    .transition(.asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.12)), removal: .identity))
-            }
-
-            if browser.desk { DeskView(paper: paper, safe: safe, full: full, hidden: hero?.id, cards: $cards, open: leaveDesk).transition(.opacity.animation(.easeOut(duration: 0.18))) }
-            if let hero { HeroView(hero: hero).ignoresSafeArea().allowsHitTesting(false) }
-
-            if browser.searching || browser.menu {
-                Color.black.opacity(browser.menu ? 0.10 : 0.26).ignoresSafeArea().contentShape(.rect)
-                    .onTapGesture { dismissTop() }.transition(.opacity).accessibilityAddTraits(.isButton).accessibilityLabel("Close")
-            }
-            if !browser.desk, !browser.searching { Bar(paper: paper, safe: safe, full: full).ignoresSafeArea().transition(.move(edge: .bottom).combined(with: .opacity)) }
             if browser.searching { SearchView(paper: paper).transition(.move(edge: .bottom).combined(with: .opacity)) }
-
-            if let f = browser.fold { FoldView(fold: f, paper: paper, full: full, safe: safe).id(f.id).ignoresSafeArea() }
-            if let s = browser.shred { ShredView(shred: s, paper: look.paper, full: full).id(s.id).ignoresSafeArea() }
-            toast(paper)
-            if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView(safe: safe).transition(.opacity) }
-            if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Sheet(color: Paper.find("carbon").sheet, dark: true).ignoresSafeArea() }
-            if !look.welcomed { WelcomeView(safe: safe, full: full).ignoresSafeArea().transition(.opacity) }
         }
         .modifier(PageTranslator())
         .sheet(item: $browser.panel) { p in PanelView(panel: p).presentationBackground { Sheet(color: look.paper.sheet, dark: look.paper.dark) } }
@@ -72,7 +76,7 @@ struct RootView: View {
     @ViewBuilder private var neighbours: some View {
         if browser.drag != 0, let t = browser.neighbour(browser.drag < 0 ? 1 : -1), !t.isHome {
             let w = full.width + 16
-            StillPage(tab: t, full: full).offset(x: browser.drag + (browser.drag < 0 ? w : -w)).ignoresSafeArea().allowsHitTesting(false)
+            StillPage(tab: t, full: full).offset(x: browser.drag + (browser.drag < 0 ? w : -w)).allowsHitTesting(false)
         }
     }
 
@@ -85,7 +89,7 @@ struct RootView: View {
                     if let undo = t.undo { Button("Undo") { undo(); withAnimation { browser.toast = nil } }.fontWeight(.semibold).foregroundStyle(paper.spot) }
                 }
                 .font(.plain(15, .medium)).padding(.horizontal, 18).frame(height: 44).pageGlass(.capsule, solid: 0.5)
-                .padding(.top, 6).padding(.horizontal, 20)
+                .padding(.top, safe.top + 6).padding(.horizontal, 20)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
             Spacer()
@@ -148,11 +152,10 @@ struct StillPage: View {
 }
 
 struct LockView: View {
-    var safe: UIEdgeInsets
     var body: some View {
         let paper = Paper.find("carbon")
         ZStack {
-            Sheet(color: paper.sheet, dark: true).ignoresSafeArea()
+            Sheet(color: paper.sheet, dark: true)
             VStack(spacing: 18) {
                 Image(systemName: "eye.slash").font(.system(size: 40, weight: .light))
                 Text("Private tabs are locked").font(.title(26))

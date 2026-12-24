@@ -16,7 +16,7 @@ struct HomeView: View {
             if !isPrivate, !library.stamps.isEmpty { stamps }
             if !flat { Spacer(minLength: 0) }
         }
-        .padding(.top, flat ? 0 : 36).padding(.bottom, flat ? 60 : 0).frame(maxWidth: flat ? 760 : 440)
+        .padding(.top, flat ? 14 : safe.top + 36).padding(.bottom, flat ? 70 : 0).frame(maxWidth: flat ? 760 : 440)
         .onAppear { on = true }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }

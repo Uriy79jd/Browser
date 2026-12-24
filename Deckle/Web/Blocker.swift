@@ -38,36 +38,38 @@ final class Blocker {
         }
         if lists.count == Kind.allCases.count { ready = true; Browser.shared.applyRules() }
         else {
-            await build(fresh: false)
+            if !Demo.on { await build(fresh: false, only: Kind.allCases.filter { lists[$0] == nil }) }
             if ready, updated == nil, let u = Bundle.main.url(forResource: "ads", withExtension: "txt"), let made = try? u.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate { updated = made; d.set(made, forKey: "listsDate") }
         }
         if !Demo.on, updated.map({ -$0.timeIntervalSinceNow > 7 * 86400 }) ?? true { await build(fresh: true) }
     }
 
     /// Makes the lists, from the copies in the app or from fresh ones.
-    func build(fresh: Bool) async {
+    func build(fresh: Bool, only: [Kind] = Kind.allCases) async {
         guard !busy else { return }
         busy = true; trouble = false
         defer { busy = false }
         var names = d.dictionary(forKey: "listNames") as? [String: [String]] ?? [:], all = hosts
-        for kind in Kind.allCases {
+        for kind in only {
             var text: String?
             if fresh, let (data, r) = try? await URLSession.shared.data(from: kind.source), (r as? HTTPURLResponse)?.statusCode == 200, data.count > 50_000 { text = String(data: data, encoding: .utf8) }
             if text == nil, !fresh, let u = Bundle.main.url(forResource: kind.rawValue, withExtension: "txt") { text = try? String(contentsOf: u, encoding: .utf8) }
             guard let text else { if fresh { trouble = true }; continue }
             let book = await Task.detached(priority: .utility) { FilterList.read(text) }.value
             guard !book.rules.isEmpty else { continue }
-            let made = await careful("\(kind.rawValue)-\(Int(Date.now.timeIntervalSince1970))", book.rules)
+            let made = await pieces("\(kind.rawValue)-\(Int(Date.now.timeIntervalSince1970))", book.rules)
             guard !made.isEmpty else { trouble = true; continue }
             let old = names[kind.rawValue] ?? []
             lists[kind] = made; names[kind.rawValue] = made.map(\.identifier); counts[kind.rawValue] = book.count
             if kind != .cookies { all.formUnion(book.hosts) }
             Browser.shared.applyRules()
             for o in old { try? await store?.removeContentRuleList(forIdentifier: o) }
+            // Saved as it goes, so leaving the app halfway doesn't start it all over again.
+            hosts = all
+            d.set(names, forKey: "listNames"); d.set(counts, forKey: "listCounts"); d.set(version, forKey: "listsVersion"); d.set(Array(all), forKey: "listHosts")
         }
-        hosts = all; ready = lists.count == Kind.allCases.count
+        ready = lists.count == Kind.allCases.count
         if fresh, !trouble { updated = .now; d.set(updated, forKey: "listsDate") }
-        d.set(names, forKey: "listNames"); d.set(counts, forKey: "listCounts"); d.set(version, forKey: "listsVersion"); d.set(Array(all), forKey: "listHosts")
     }
 
     /// The rules for a page, or none where the person has let a site through.
@@ -98,6 +100,17 @@ final class Blocker {
     private func compile(_ id: String, _ rules: [FilterList.Rule]) async -> WKContentRuleList? {
         if let l = try? await store?.contentRuleList(forIdentifier: id) { return l }
         return try? await store?.compileContentRuleList(forIdentifier: id, encodedContentRuleList: FilterList.json(rules))
+    }
+    /// WebKit reads each list on the main thread, so a long one would freeze the app. Short ones, with a breath between them, don't.
+    /// Permissions only count within their own list, so every piece carries them all.
+    func pieces(_ id: String, _ rules: [FilterList.Rule], size: Int = 5000) async -> [WKContentRuleList] {
+        let allow = rules.filter(\.allow), rest = rules.filter { !$0.allow }
+        var out: [WKContentRuleList] = []
+        for (n, i) in stride(from: 0, to: rest.count, by: size).enumerated() {
+            out += await careful("\(id)-\(n)", Array(rest[i..<min(i + size, rest.count)]) + allow)
+            try? await Task.sleep(for: .seconds(0.12))
+        }
+        return out
     }
     /// One rule WebKit dislikes would lose the whole list, so a list that fails is halved until the bad part is small enough to drop.
     func careful(_ id: String, _ rules: [FilterList.Rule], depth: Int = 0) async -> [WKContentRuleList] {

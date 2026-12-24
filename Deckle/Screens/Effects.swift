@@ -113,7 +113,8 @@ struct FoldView: View {
                 .shadow(color: .black.opacity(0.3), radius: 18, y: 12)
                 .scaleEffect(lifted ? 1 : full.width / w)
                 .offset(y: turn > 90 ? h / 4 * (turn - 90) / 90 : 0)
-            } else { summary.transition(.asymmetric(insertion: .scale(scale: 0.86).combined(with: .opacity), removal: .opacity)) }
+                .transition(.asymmetric(insertion: .identity, removal: .scale(scale: 0.94).combined(with: .opacity).animation(.easeOut(duration: 0.2).delay(0.12))))
+            } else { summary.zIndex(2).transition(.asymmetric(insertion: .scale(scale: 0.84).combined(with: .opacity.animation(.easeOut(duration: 0.12))), removal: .opacity)) }
         }
         .frame(width: full.width, height: full.height)
         .task {
@@ -149,7 +150,7 @@ struct FoldView: View {
                 }
             }
             Rectangle().fill(paper.line).frame(height: 1)
-            if lines.isEmpty { Pen(paper: paper).frame(height: 90) }
+            if lines.isEmpty { Pen(paper: paper).frame(height: 90).transition(.identity) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 13) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, l in
