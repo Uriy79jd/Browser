@@ -305,20 +305,34 @@ import LocalAuthentication
 
     // MARK: The current page
 
+    /// The page has started arriving. The wing folds away once there is something to see:
+    /// the page says it has drawn, or time runs out.
     func committed(_ tab: Tab) {
+        guard !tab.painted else { Task { await tab.matchTop() }; return }
+        guard tab.failure == nil, let web = tab.web else { show(tab); return }
         Task {
-            // Commit means bytes have arrived; a beat later there is something to see.
-            try? await Task.sleep(for: .milliseconds(140))
-            tab.painted = true
-            if tab.id == currentID, arriving { withAnimation(.unfold) { arriving = false } }
-            // Never before this point: nothing may stand between a page and the screen.
+            try? await Task.sleep(for: .seconds(2.5))
+            show(tab)
+        }
+        Task {
+            for _ in 0..<24 where !tab.painted {
+                try? await Task.sleep(for: .milliseconds(90))
+                let drawn = try? await web.evaluateJavaScript("performance.getEntriesByName('first-contentful-paint').length > 0", in: nil, contentWorld: .defaultClient) as? Bool
+                if drawn == true { break }
+            }
+            show(tab)
             await tab.matchTop()
         }
     }
 
-    func finished(_ tab: Tab) {
+    private func show(_ tab: Tab) {
+        guard !tab.painted || arriving else { return }
         tab.painted = true
         if tab.id == currentID, arriving { withAnimation(.unfold) { arriving = false } }
+    }
+
+    func finished(_ tab: Tab) {
+        show(tab)
         let host = tab.host
         guard let web = tab.web, let base = web.url, !host.isEmpty else { return }
         Task {
