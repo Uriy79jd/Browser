@@ -49,6 +49,7 @@ jobs:
       - run: which xcodegen || brew install xcodegen
       - run: xcodegen generate
       - name: Test
+        timeout-minutes: 34
         run: |
           mkdir -p /tmp/tern-shots
           xcrun simctl list devices available | grep -E "iPhone|--" | head -30
@@ -63,10 +64,11 @@ jobs:
           xcrun simctl spawn $ID defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
           set -o pipefail
           TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -skip-testing:TernUITests/TernMotion test > test.log 2>&1 && ok=1 || ok=0
-          xcrun simctl io $ID recordVideo --codec h264 -f /tmp/tern-shots/motion.mp4 & REC=$!
+          # Background jobs ignore Ctrl-C by default, so hand the recorder a working one.
+          perl -e '$SIG{INT}="DEFAULT"; exec @ARGV' xcrun simctl io $ID recordVideo --codec h264 -f /tmp/tern-shots/motion.mp4 & REC=$!
           sleep 2
           xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build -only-testing:TernUITests/TernMotion test-without-building >> test.log 2>&1 || true
-          kill -INT $REC; wait $REC || true
+          kill -INT $REC; sleep 8; kill -9 $REC 2>/dev/null || true
           grep -vE "swiftmacro" test.log | grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]
       - name: Shrink pictures
