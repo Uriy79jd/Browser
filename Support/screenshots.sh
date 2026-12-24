@@ -47,7 +47,7 @@ xcrun simctl spawn "$ID" log show --last 9m --predicate 'process == "Deckle" AND
 if want tests; then
 rm -rf /tmp/deckle-shots; mkdir -p /tmp/deckle-shots
 xcodebuild -project Deckle.xcodeproj -scheme Deckle -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 test-without-building 2>&1 \
-  | grep -E "error:|passed|failed|Executed|LIST|PAGER|Crash" | tee shots/tests.txt || true
+  | grep -E "error:|passed|failed|Executed|LIST|PAGER|BAR|Crash" | tee shots/tests.txt || true
 cp /tmp/deckle-shots/*.png shots/ || true
 fi
 ls -la shots | tail -40

@@ -13,9 +13,8 @@ struct RootView: View {
         let paper = browser.paper, covered = !browser.isHome && !browser.desk
         ZStack {
             // Everything but the search field fills the whole screen and keeps clear of its edges itself.
-            ZStack {
-                Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }
-
+            // It hangs off one clear sheet the exact size of the screen, so nothing laid on top can stretch the layout and push the bar about.
+            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; safe = Ask.window?.safeAreaInsets ?? safe }.overlay { ZStack {
                 MarbleView(paper: paper, colors: browser.isPrivate ? [] : Library.shared.today, paused: covered && browser.drag == 0 && browser.fold == nil && browser.shred == nil && hero == nil, playful: browser.isHome && !browser.desk && !browser.searching) { p in
                     Sounds.shared.drop(p.y / max(full.height / full.width, 1), pan: Float(p.x * 2 - 1)); Touch.shared.soft()
                 }
@@ -53,7 +52,7 @@ struct RootView: View {
                 if browser.isPrivate || (browser.desk && browser.privateDesk), browser.locked, look.lockPrivate { LockView().transition(.opacity) }
                 if browser.covered, browser.isPrivate || (browser.desk && browser.privateDesk) { Sheet(color: Paper.find("carbon").sheet, dark: true) }
                 if !look.welcomed { WelcomeView(safe: safe, full: full).transition(.opacity) }
-            }
+            }.frame(width: full.width, height: full.height) }
             .ignoresSafeArea()
 
             if browser.searching { SearchView(paper: paper).transition(.move(edge: .bottom).combined(with: .opacity)) }
@@ -103,11 +102,11 @@ struct RootView: View {
         guard let t = browser.current, !t.isHome else { return }
         hero = Hero(id: t.id, image: t.snapshot, ground: t.ground, rect: CGRect(origin: .zero, size: full), corner: 46)
         Task {
-            try? await Task.sleep(for: .seconds(0.06))
-            for _ in 0..<12 where cards[t.id] == nil { try? await Task.sleep(for: .seconds(0.02)) }
+            await pause(0.06)
+            for _ in 0..<12 where cards[t.id] == nil { await pause(0.02) }
             guard let to = cards[t.id] else { hero = nil; return }
             withAnimation(.spring(duration: 0.46, bounce: 0.18)) { hero?.rect = to; hero?.corner = 4 }
-            try? await Task.sleep(for: .seconds(0.44))
+            await pause(0.44)
             hero = nil
         }
     }
@@ -117,11 +116,11 @@ struct RootView: View {
         hero = Hero(id: t.id, image: t.snapshot, ground: t.ground, rect: from, corner: 4)
         browser.show(t.id)
         Task {
-            try? await Task.sleep(for: .seconds(0.02))
+            await pause(0.02)
             withAnimation(.spring(duration: 0.42, bounce: 0.12)) { hero?.rect = CGRect(origin: .zero, size: full); hero?.corner = 46 }
-            try? await Task.sleep(for: .seconds(0.30))
+            await pause(0.30)
             withAnimation(.easeOut(duration: 0.18)) { browser.desk = false }
-            try? await Task.sleep(for: .seconds(0.16))
+            await pause(0.16)
             hero = nil
         }
     }

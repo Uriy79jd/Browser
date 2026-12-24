@@ -25,7 +25,7 @@ final class Browser {
     var menu = false
     var panel: Panel?
     var collapsed = false
-    var toast: Toast? { didSet { if let t = toast { let id = t.id; Task { try? await Task.sleep(for: .seconds(t.undo == nil ? 2.4 : 4.5)); if toast?.id == id { withAnimation(.spring) { toast = nil } } } } } }
+    var toast: Toast? { didSet { if let t = toast { let id = t.id; Task { await pause(t.undo == nil ? 2.4 : 4.5); if toast?.id == id { withAnimation(.spring) { toast = nil } } } } } }
     var veil: Veil?
     var fold: Fold?
     var shred: Shred?
@@ -70,7 +70,7 @@ final class Browser {
         veil = v
         Sounds.shared.depart(); Touch.shared.soft()
         let id = v.id
-        Task { try? await Task.sleep(for: .seconds(6)); if veil?.id == id { lift() } }
+        Task { await pause(6); if veil?.id == id { lift() } }
     }
     func progressed(_ t: Tab, _ p: Double, arrived: Bool) {
         guard let v = veil, v.tab == t.id, !v.open else { return }
@@ -82,7 +82,7 @@ final class Browser {
     func ready(_ t: Tab) {
         guard let v = veil, v.tab == t.id, !v.open else { return }
         let wait = max(0, 0.75 - -v.began.timeIntervalSinceNow), id = v.id
-        Task { if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }; if veil?.id == id { lift() } }
+        Task { if wait > 0 { await pause(wait) }; if veil?.id == id { lift() } }
     }
     private func lift() { guard veil?.open == false else { return }; veil?.open = true; Sounds.shared.arrive(); Touch.shared.arrive() }
     func lifted(_ id: UUID) { if veil?.id == id { veil = nil } }
@@ -112,7 +112,7 @@ final class Browser {
         if let e = tabs.first(where: { $0.isHome && $0.isPrivate == p }) { tabs.removeAll { $0.id == e.id }; tabs.append(e); show(e.id) } else { insert(Tab(isPrivate: p), after: nil, show: true) }
         desk = false
         Sounds.shared.page()
-        if search || Look.shared.keyboardFirst { Task { try? await Task.sleep(for: .seconds(0.35)); openSearch() } }
+        if search || Look.shared.keyboardFirst { Task { await pause(0.35); openSearch() } }
     }
     func close(_ t: Tab, quietly: Bool = false) {
         guard let i = tabs.firstIndex(where: { $0.id == t.id }) else { return }
@@ -185,9 +185,9 @@ final class Browser {
         panel = nil; menu = false
         Task {
             // Let the question get out of the way before taking the picture.
-            try? await Task.sleep(for: .seconds(0.45))
+            await pause(0.45)
             if let w = Ask.window { shred = Shred(image: UIGraphicsImageRenderer(bounds: w.bounds).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) }) }
-            try? await Task.sleep(for: .seconds(0.08))
+            await pause(0.08)
             for t in tabs { t.close() }
             tabs = [Tab()]; currentID = tabs[0].id; closed = []; desk = false; privateDesk = false; veil = nil; fold = nil
             await wipe()

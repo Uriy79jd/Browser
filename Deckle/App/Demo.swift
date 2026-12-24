@@ -56,7 +56,7 @@ enum Demo {
             var last = CACurrentMediaTime(); let start = last
             while true { try? await Task.sleep(for: .milliseconds(20)); let n = CACurrentMediaTime(); if n - last > 0.25 { Logger().error("STALL \(scene, privacy: .public) \(Int((n - last) * 1000), privacy: .public) ms at \(n - start, format: .fixed(precision: 1), privacy: .public) s") }; last = n }
         }
-        func wait(_ s: Double, _ f: @escaping @MainActor () -> Void) { Task { try? await Task.sleep(for: .seconds(s)); f() } }
+        func wait(_ s: Double, _ f: @escaping @MainActor () -> Void) { Task { await pause(s); f() } }
         switch scene {
         case "search": wait(1) { b.openSearch("") }
         case "page": b.go(page)

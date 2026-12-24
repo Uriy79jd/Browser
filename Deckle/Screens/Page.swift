@@ -86,7 +86,7 @@ struct FailureView: View {
             .padding(.horizontal, 34).padding(.bottom, 50)
         }
         .foregroundStyle(paper.words)
-        .onAppear { withAnimation(.easeInOut(duration: 0.55).delay(0.35)) { struck = true }; Task { try? await Task.sleep(for: .seconds(0.4)); for _ in 0..<4 { Sounds.shared.key(); try? await Task.sleep(for: .seconds(0.12)) } } }
+        .onAppear { withAnimation(.easeInOut(duration: 0.55).delay(0.35)) { struck = true }; Task { await pause(0.4); for _ in 0..<4 { Sounds.shared.key(); await pause(0.12) } } }
     }
 }
 

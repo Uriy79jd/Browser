@@ -256,7 +256,7 @@ extension Tab: WKNavigationDelegate {
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         Browser.shared.ready(self)
-        Task { try? await Task.sleep(for: .seconds(0.7)); await capture() }
+        Task { await pause(0.7); await capture() }
     }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) { failed(error) }
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) { failed(error) }

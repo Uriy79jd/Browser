@@ -29,11 +29,17 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(any(app, "address").waitForExistence(timeout: 30)); sleep(1)
         let a = app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.72)), b = app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.80))
         a.press(forDuration: 0.05, thenDragTo: b); b.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.86))); save("u1-stirred")
+        let low = any(app, "address").frame.maxY, tall = app.windows.firstMatch.frame.height
+        XCTAssertLessThan(low, tall - 12, "the bar is off the bottom of the home page")
         any(app, "address").tap()
         let f = app.textFields["search"]; XCTAssertTrue(f.waitForExistence(timeout: 8)); sleep(1)
         f.typeText("en.m.wikipedia.org/wiki/Paper"); sleep(1); save("u2-typing")
         f.typeText("\n"); usleep(300_000); save("u3-veil"); usleep(500_000); save("u4-veil"); usleep(400_000); save("u5-veil")
+        let during = any(app, "address").frame.maxY
         sleep(8); save("u6-page")
+        let after = any(app, "address").frame.maxY
+        print("BAR home \(low), loading \(during), page \(after), screen \(tall)")
+        XCTAssertEqual(during, low, accuracy: 2, "the bar moved while loading"); XCTAssertEqual(after, low, accuracy: 2, "the bar moved once loaded")
         app.webViews.firstMatch.swipeUp(); sleep(3); save("u7-scrolled")
         app.webViews.firstMatch.swipeDown(velocity: .slow); sleep(2)
         app.buttons["Menu"].tap(); sleep(2); save("u8-menu")

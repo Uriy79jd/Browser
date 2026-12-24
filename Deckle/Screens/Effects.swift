@@ -65,19 +65,19 @@ struct ShredView: View {
         }
         .frame(width: full.width, height: full.height).clipped().contentShape(.rect)
         .task {
-            try? await Task.sleep(for: .seconds(0.05))
+            await pause(0.05)
             withAnimation(.spring(duration: 0.55, bounce: 0.15)) { small = true }
             Sounds.shared.page()
-            try? await Task.sleep(for: .seconds(0.62))
+            await pause(0.62)
             Sounds.shared.shred(); Touch.shared.shred()
             t = 0.0001
             withAnimation(.linear(duration: 2.1)) { t = 1 }
-            try? await Task.sleep(for: .seconds(1.85))
+            await pause(1.85)
             withAnimation(.spring(duration: 0.26, bounce: 0.35)) { stamped = true }
             Sounds.shared.stamp(); Touch.shared.thud()
-            try? await Task.sleep(for: .seconds(1.3))
+            await pause(1.3)
             withAnimation(.easeOut(duration: 0.35)) { gone = true }
-            try? await Task.sleep(for: .seconds(0.4))
+            await pause(0.4)
             Browser.shared.shred = nil
         }
     }
@@ -119,9 +119,9 @@ struct FoldView: View {
         .frame(width: full.width, height: full.height)
         .task {
             withAnimation(.spring(duration: 0.45, bounce: 0.15)) { lifted = true }
-            try? await Task.sleep(for: .seconds(0.28))
+            await pause(0.28)
             withAnimation(.easeInOut(duration: 0.55)) { turn = 180 }
-            try? await Task.sleep(for: .seconds(0.62))
+            await pause(0.62)
             withAnimation(.spring(duration: 0.4, bounce: 0.22)) { card = true }
         }
         .task(id: fold.article != nil) {

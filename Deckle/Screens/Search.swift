@@ -162,7 +162,7 @@ struct SearchView: View {
     private func suggest() async {
         let s = text.trimmingCharacters(in: .whitespaces)
         guard !s.isEmpty, !untouched, Address.parse(s) == nil, Look.shared.suggestions, !browser.isPrivate, !Demo.on else { return }
-        try? await Task.sleep(for: .seconds(0.12))
+        await pause(0.12)
         guard !Task.isCancelled else { return }
         let more = await Suggest.more(s, Look.shared.engine)
         guard !Task.isCancelled, !more.isEmpty else { return }

@@ -49,7 +49,7 @@ struct DeskView: View {
         .foregroundStyle(paper.words)
         .animation(.spring(duration: 0.45, bounce: 0.2), value: list.map(\.id))
         .onDisappear { cards = [:] }
-        .onReceive(NotificationCenter.default.publisher(for: .init("deckle.crumple"))) { _ in for (i, t) in tabs.prefix(3).enumerated() { Task { try? await Task.sleep(for: .seconds(Double(i) * 0.9)); crumple(t) } } }
+        .onReceive(NotificationCenter.default.publisher(for: .init("deckle.crumple"))) { _ in for (i, t) in tabs.prefix(3).enumerated() { Task { await pause(Double(i) * 0.9); crumple(t) } } }
     }
 
     private var header: some View {
@@ -108,13 +108,13 @@ struct DeskView: View {
     private func crumple(_ t: Tab) {
         guard going.insert(t.id).inserted else { return }
         Sounds.shared.crumple(); Touch.shared.crumple()
-        Task { try? await Task.sleep(for: .seconds(0.78)); browser.close(t); going.remove(t.id) }
+        Task { await pause(0.78); browser.close(t); going.remove(t.id) }
     }
     private func closeAll() {
         let list = browser.tabs(private: browser.privateDesk)
         Task {
-            for t in list.reversed().prefix(8) { crumple(t); try? await Task.sleep(for: .seconds(0.07)) }
-            try? await Task.sleep(for: .seconds(0.75))
+            for t in list.reversed().prefix(8) { crumple(t); await pause(0.07) }
+            await pause(0.75)
             for t in list where browser.tabs.contains(where: { $0.id == t.id }) { browser.close(t) }
         }
     }

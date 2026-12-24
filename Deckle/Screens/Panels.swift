@@ -235,7 +235,7 @@ struct LibraryView: View {
             line(c.url, c.article.title, "\(c.article.site) · \(c.article.minutes) min\(c.read ? " · Read" : "")", paper) {
                 if let i = library.clippings.firstIndex(where: { $0.id == c.id }) { library.clippings[i].read = true }
                 Browser.shared.panel = nil
-                Task { try? await Task.sleep(for: .seconds(0.45)); Sounds.shared.page(); Browser.shared.panel = .reader(c.article) }
+                Task { await pause(0.45); Sounds.shared.page(); Browser.shared.panel = .reader(c.article) }
             }
             .swipeActions { Button("Remove", role: .destructive) { withAnimation { library.clippings.removeAll { $0.id == c.id } }; Sounds.shared.tear() } }
         }
@@ -310,7 +310,7 @@ struct SettingsView: View {
                         Picker("Put away old tabs", selection: $look.archiveDays) { Text("Never").tag(0); Text("After a day").tag(1); Text("After a week").tag(7); Text("After a month").tag(30) }.labelsHidden().tint(paper.spot)
                     }
                     LedgerRow(title: "Shred everything", note: "Tabs, history, cookies and website data") {
-                        Button("Shred") { Task { if await Ask.confirm("Shred everything?", "This closes every tab and deletes your history, cookies and website data. Bookmarks and saved articles stay.", yes: "Shred") { Browser.shared.panel = nil; try? await Task.sleep(for: .seconds(0.5)); Browser.shared.shredAll() } } }.font(.plain(16, .semibold)).foregroundStyle(paper.spot).frame(height: 44)
+                        Button("Shred") { Task { if await Ask.confirm("Shred everything?", "This closes every tab and deletes your history, cookies and website data. Bookmarks and saved articles stay.", yes: "Shred") { Browser.shared.panel = nil; await pause(0.5); Browser.shared.shredAll() } } }.font(.plain(16, .semibold)).foregroundStyle(paper.spot).frame(height: 44)
                     }
                 }
                 Ledger(title: "Search") {
@@ -400,7 +400,7 @@ struct PapersView: View {
         if look.mode == .match, editing { look.dark = p.id } else { look.light = p.id }
         Sounds.shared.tune(to: p)
         Touch.shared.arrive()
-        Task { try? await Task.sleep(for: .seconds(0.15)); Sounds.shared.change() }
+        Task { await pause(0.15); Sounds.shared.change() }
     }
 }
 

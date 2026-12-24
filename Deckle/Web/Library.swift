@@ -65,7 +65,7 @@ final class Library {
         dirty.insert(n)
         guard !saving else { return }
         saving = true
-        Task { try? await Task.sleep(for: .seconds(1.5)); saving = false; flush() }
+        Task { await pause(1.5); saving = false; flush() }
     }
     func flush() {
         guard !Demo.on else { return }

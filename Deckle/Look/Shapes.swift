@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Waits on the main thread's own clock. Every open web page keeps one of the system's few background threads waiting on Screen Time
+/// for a moment, and with many tabs an ordinary sleep could be left waiting behind them.
+@MainActor func pause(_ seconds: Double) async {
+    await withCheckedContinuation { c in DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { c.resume() } }
+}
+
 /// A repeatable stream of small random numbers.
 struct Chance {
     var s: UInt64

@@ -26,7 +26,7 @@ struct WelcomeView: View {
         .frame(width: full.width, height: full.height)
         .foregroundStyle(paper.words)
         .opacity(leaving ? 0 : 1)
-        .task { try? await Task.sleep(for: .seconds(1.2)); withAnimation(.easeInOut(duration: 1)) { hint = true } }
+        .task { await pause(1.2); withAnimation(.easeInOut(duration: 1)) { hint = true } }
     }
 
     private func touched(_ p: CGPoint) {
@@ -34,13 +34,13 @@ struct WelcomeView: View {
         guard step == 0 else { return }
         touches += 1
         withAnimation(.easeOut(duration: 0.4)) { hint = false }
-        if touches == 1 { Task { try? await Task.sleep(for: .seconds(2.2)); pour() } }
+        if touches == 1 { Task { await pause(2.2); pour() } }
     }
     private func pour() {
         guard step == 0 else { return }
         Sounds.shared.bloom()
         withAnimation(.spring(duration: 0.7, bounce: 0.3).delay(1.5)) { step = 1 }
-        Task { try? await Task.sleep(for: .seconds(1.6)); Sounds.shared.stamp(); Touch.shared.thud() }
+        Task { await pause(1.6); Sounds.shared.stamp(); Touch.shared.thud() }
     }
     private func next() { Sounds.shared.page(); Touch.shared.tick(); withAnimation(.spring(duration: 0.55, bounce: 0.25)) { step += 1 } }
 
@@ -85,7 +85,7 @@ struct WelcomeView: View {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 18) {
                     ForEach(Array(Paper.all.enumerated()), id: \.element.id) { i, p in
-                        Button { look.light = p.id; Touch.shared.arrive(); Task { try? await Task.sleep(for: .seconds(0.12)); Sounds.shared.change() } } label: {
+                        Button { look.light = p.id; Touch.shared.arrive(); Task { await pause(0.12); Sounds.shared.change() } } label: {
                             VStack(spacing: 8) {
                                 Group { if let img = Marble.picture(p, size: CGSize(width: 118, height: 160), zoom: 0.8) { Image(uiImage: img).resizable().scaledToFill() } else { p.sheet } }
                                     .frame(width: 118, height: 160).clipShape(DeckleEdge(seed: i + 2, rough: 1.6))

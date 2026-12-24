@@ -108,7 +108,7 @@ final class Blocker {
         var out: [WKContentRuleList] = []
         for (n, i) in stride(from: 0, to: rest.count, by: size).enumerated() {
             out += await careful("\(id)-\(n)", Array(rest[i..<min(i + size, rest.count)]) + allow)
-            try? await Task.sleep(for: .seconds(0.12))
+            await pause(0.12)
         }
         return out
     }

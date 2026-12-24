@@ -100,9 +100,9 @@ final class Sounds {
     private func notes(_ n: [Int], gap: Double, level: Float, after: Double = 0) {
         guard on else { return }
         Task {
-            if after > 0 { try? await Task.sleep(for: .seconds(after)) }
+            if after > 0 { await pause(after) }
             for (i, k) in n.enumerated() {
-                if i > 0 { try? await Task.sleep(for: .seconds(gap)) }
+                if i > 0 { await pause(gap) }
                 play(bank?.tine, k, level * Float.random(in: 0.88...1), Float(i) / Float(max(n.count - 1, 1)) * 0.5 - 0.25)
             }
         }
