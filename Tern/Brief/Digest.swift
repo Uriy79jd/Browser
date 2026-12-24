@@ -74,11 +74,11 @@ enum Digest {
     static func answer(_ passage: String, to question: String) -> String {
         let all = sentences(passage).filter { $0.count >= 30 }, amount = asksAmount(question)
         guard let best = all.indices.max(by: { rate(all[$0]) < rate(all[$1]) }) else { return "" }
-        let units = units(question)
+        let measures = units(question)
         func rate(_ s: String) -> Double {
             guard amount, s.contains(where: \.isNumber) else { return coverage(of: question, in: s) }
             let low = s.lowercased()
-            return coverage(of: question, in: s) + (units.isEmpty ? 0.85 : units.contains(where: low.contains) ? 1.1 : 0.2)
+            return coverage(of: question, in: s) + (measures.isEmpty ? 0.85 : measures.contains(where: low.contains) ? 1.1 : 0.2)
         }
         let next = best + 1
         return all[best].count < 160 && next < all.count && all[next].count < 200 ? all[best] + " " + all[next] : all[best]
