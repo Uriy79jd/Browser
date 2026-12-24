@@ -1,0 +1,105 @@
+import XCTest
+
+final class TernUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private let folder = ProcessInfo.processInfo.environment["TERN_SHOTS"] ?? "/tmp/tern-shots"
+
+    override func setUp() { continueAfterFailure = true; try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true) }
+
+    private func launch(_ env: [String: String] = [:]) {
+        app = XCUIApplication()
+        app.launchEnvironment = ["TERN_TEST": "1", "TERN_ENGINE": "duckduckgo"].merging(env) { $1 }
+        app.launch()
+    }
+    private func shot(_ name: String, after wait: TimeInterval = 0.8) {
+        Thread.sleep(forTimeInterval: wait)
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(folder)/\(name).png"))
+    }
+    private func id(_ s: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: s).firstMatch }
+    private func type(_ s: String, go: Bool = true) {
+        let field = app.textFields["search"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8)); field.typeText(s + (go ? "\n" : ""))
+    }
+
+    func test1Welcome() {
+        launch(["TERN_FRESH": "1", "TERN_WELCOME": "1", "TERN_MODE": "day"])
+        shot("01-welcome", after: 2)
+        app.swipeLeft(); shot("02-welcome-next", after: 1.2)
+        app.swipeRight(); Thread.sleep(forTimeInterval: 1)
+        id("start").tap()
+        XCTAssertTrue(app.textFields["search"].waitForExistence(timeout: 5))
+        shot("03-home", after: 1.5)
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "The keyboard should be up as soon as search opens")
+    }
+
+    func test2Browsing() {
+        launch(["TERN_FRESH": "1", "TERN_MODE": "day"])
+        type("arctic tern", go: false); shot("10-suggestions", after: 2.5)
+        app.textFields["search"].buttons.firstMatch.tap()
+        type("en.wikipedia.org/wiki/Arctic_tern")
+        shot("11-arriving", after: 0.35)
+        XCTAssertTrue(app.webViews.staticTexts["Arctic tern"].firstMatch.waitForExistence(timeout: 25))
+        shot("12-page", after: 3)
+        id("menu").tap(); shot("13-menu")
+        id("favorite").tap(); id("Reader").tap()
+        XCTAssertTrue(id("close-reader").waitForExistence(timeout: 8)); shot("14-reader", after: 2)
+        app.swipeUp(); shot("15-reader-further", after: 1.5)
+        id("close-reader").tap(); Thread.sleep(forTimeInterval: 1)
+        id("menu").tap(); id("Summary").tap(); shot("16-summary", after: 6)
+        id("close-summary").tap(); Thread.sleep(forTimeInterval: 0.8)
+        app.webViews.firstMatch.swipeUp(); shot("17-tucked", after: 1.2)
+        app.webViews.firstMatch.swipeDown(); Thread.sleep(forTimeInterval: 0.8)
+
+        id("new").tap(); type("https://webkit.org")
+        XCTAssertTrue(app.webViews.firstMatch.waitForExistence(timeout: 20)); shot("18-second", after: 4)
+        id("new").tap(); shot("19-favorites", after: 1.2); type("https://www.nasa.gov"); shot("20-third", after: 7)
+        id("address").tap(); shot("21-edit", after: 1.2)
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.12)).tap(); Thread.sleep(forTimeInterval: 0.8)
+
+        // Swipe the bar to the tab on the left.
+        let pill = id("address")
+        pill.coordinate(withNormalizedOffset: .init(dx: 0.2, dy: 0.5)).press(forDuration: 0.05, thenDragTo: pill.coordinate(withNormalizedOffset: .init(dx: 1.5, dy: 0.5)))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(pill.label.contains("webkit"), pill.label)
+        id("tabs").tap(); shot("22-tabs", after: 1.6)
+        app.buttons["Close Arctic tern - Wikipedia"].tap(); shot("23-closed", after: 0.7)
+        app.buttons["Undo"].tap(); Thread.sleep(forTimeInterval: 0.8)
+        id("private").tap(); shot("24-private", after: 1.2); id("private").tap(); Thread.sleep(forTimeInterval: 0.8)
+        id("tabs-more").tap(); app.buttons["Library"].tap(); shot("25-library", after: 1.4)
+        app.buttons["History"].tap(); shot("26-history", after: 1)
+        app.buttons["Close"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+        id("tabs-more").tap(); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
+        app.swipeUp(); shot("28-settings-further")
+
+        // Everything should be where it was after a restart.
+        app.terminate(); launch(["TERN_MODE": "day"])
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.12)).tap(); Thread.sleep(forTimeInterval: 1)
+        id("tabs").tap(); shot("29-restored", after: 1.5)
+        XCTAssertGreaterThanOrEqual(app.descendants(matching: .any).matching(identifier: "card").count, 3)
+    }
+
+    func test3Brief() {
+        launch(["TERN_FRESH": "1", "TERN_MODE": "night", "TERN_BIRD": "kingfisher"])
+        type("how far do arctic terns migrate", go: false); shot("30-ask", after: 2)
+        id("brief").tap(); shot("31-brief-working", after: 1)
+        shot("32-brief", after: 14)
+        app.swipeUp(); shot("33-brief-further", after: 1.5)
+    }
+
+    func test4Offline() {
+        launch(["TERN_FRESH": "1", "TERN_MODE": "night", "TERN_BIRD": "goldfinch"])
+        type("no-such-site-tern-test.com"); shot("40-failure", after: 6)
+        XCTAssertTrue(app.buttons["Try again"].exists)
+    }
+
+    func test5Themes() {
+        for (i, bird) in ["tern", "kingfisher", "flamingo", "mallard", "puffin", "goldfinch", "roller", "raven"].enumerated() {
+            for mode in ["day", "night"] { launch(["TERN_BIRD": bird, "TERN_MODE": mode]); shot("5\(i)-\(bird)-\(mode)", after: 1.8) }
+        }
+    }
+
+    func test6Launch() {
+        let o = XCTMeasureOptions(); o.iterationCount = 3
+        measure(metrics: [XCTApplicationLaunchMetric()], options: o) { launch() }
+    }
+}

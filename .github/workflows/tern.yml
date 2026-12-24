@@ -1,0 +1,62 @@
+name: Tern
+
+on:
+  push:
+    branches: [tern]
+    paths-ignore: ["**.md"]
+
+concurrency: { group: "tern-${{ github.ref }}", cancel-in-progress: true }
+permissions: { contents: read }
+
+jobs:
+  app:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodebuild -version && xcodegen --version && xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Tern.xcodeproj -scheme Tern -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|warning:|nearly matches|BUILD" build.log | sed "s#$PWD/##" | sort -u | head -120 || true
+          [ $ok = 1 ]
+      - name: Package
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Tern.app
+          codesign -f -s - "$APP" && mkdir Payload && cp -R "$APP" Payload/ && zip -qry Tern.ipa Payload && ls -la Tern.ipa "$APP"
+      - uses: actions/upload-artifact@v4
+        with: { name: Tern-ipa, path: Tern.ipa }
+
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: which xcodegen || brew install xcodegen
+      - run: xcodegen generate
+      - name: Test
+        run: |
+          mkdir -p /tmp/tern-shots
+          xcrun simctl list devices available | grep -E "iPhone|--" | head -30
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=[(r,x) for r,v in json.load(sys.stdin)['devices'].items() if 'iOS' in r for x in v if x['name'].startswith('iPhone')]
+          d.sort(key=lambda p:(p[0],p[1]['name'] in ('iPhone 16','iPhone 17','iPhone 18')))
+          print(d[-1][1]['udid'])")
+          xcrun simctl boot $ID || true
+          xcrun simctl bootstatus $ID -b | tail -1
+          xcrun simctl spawn $ID defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn $ID defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
+          set -o pipefail
+          TEST_RUNNER_TERN_SHOTS=/tmp/tern-shots xcodebuild -project Tern.xcodeproj -scheme Tern -destination "id=$ID" -derivedDataPath build test > test.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" test.log | sed "s#$PWD/##" | sort -u | head -120 || true
+          [ $ok = 1 ]
+      - name: Shrink pictures
+        if: always()
+        run: cd /tmp/tern-shots && for f in *.png; do sips -Z 1300 -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null; done; rm -f *.png; ls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: /tmp/tern-shots }

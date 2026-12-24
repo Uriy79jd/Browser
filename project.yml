@@ -1,0 +1,74 @@
+name: Tern
+options:
+  bundleIdPrefix: com.camren
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Tern:
+    type: application
+    platform: iOS
+    sources:
+      - path: Tern
+        excludes: ["Resources/Icons"]
+      - { path: Tern/Resources/Icons/Tern.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Kingfisher.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Flamingo.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Mallard.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Puffin.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Goldfinch.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Roller.icon, type: file, buildPhase: resources }
+      - { path: Tern/Resources/Icons/Raven.icon, type: file, buildPhase: resources }
+    dependencies: [{ sdk: libsqlite3.tbd }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.camren.tern
+        ASSETCATALOG_COMPILER_APPICON_NAME: Tern
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Kingfisher Flamingo Mallard Puffin Goldfinch Roller Raven"
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: Tern
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: LaunchSky }
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CADisableMinimumFrameDurationOnPhone: true
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSAppTransportSecurity: { NSAllowsArbitraryLoadsInWebContent: true }
+        NSCameraUsageDescription: Sites you allow can use the camera, for calls or photos.
+        NSMicrophoneUsageDescription: Sites you allow can use the microphone, for calls or recordings.
+        NSLocationWhenInUseUsageDescription: Sites you allow can see where you are, for maps and local results.
+        NSPhotoLibraryAddUsageDescription: Saves pictures from sites when you ask.
+        NSFaceIDUsageDescription: Unlocks your private tabs.
+        CFBundleURLTypes: [{ CFBundleURLName: com.camren.tern, CFBundleURLSchemes: [tern] }]
+        UIApplicationShortcutItems:
+          - { UIApplicationShortcutItemType: com.camren.tern.search, UIApplicationShortcutItemTitle: New Search, UIApplicationShortcutItemIconSymbolName: magnifyingglass }
+          - { UIApplicationShortcutItemType: com.camren.tern.private, UIApplicationShortcutItemTitle: Private Search, UIApplicationShortcutItemIconSymbolName: eye.slash }
+        ITSAppUsesNonExemptEncryption: false
+  TernTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Tern }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.tern.tests } }
+  TernUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Tern }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.tern.uitests } }
+schemes:
+  Tern:
+    build: { targets: { Tern: all } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [TernTests, TernUITests] }
