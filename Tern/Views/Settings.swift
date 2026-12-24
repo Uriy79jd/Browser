@@ -54,7 +54,7 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden).background(look.paper)
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close", systemImage: "xmark") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Close", systemImage: "xmark") { dismiss() }.accessibilityIdentifier("close-settings") } }
             .confirmationDialog("Clear history and website data?", isPresented: $clearing, titleVisibility: .visible) {
                 Button("Clear", role: .destructive) { Task { await browser.forgetEverything() } }
             } message: { Text("This signs you out of websites. Favorites and open tabs stay.") }

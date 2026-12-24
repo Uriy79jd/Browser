@@ -72,7 +72,8 @@ enum Digest {
 
     /// The one or two sentences in a passage that come closest to answering.
     static func answer(_ passage: String, to question: String) -> String {
-        let all = sentences(passage).filter { $0.count >= 30 }, amount = asksAmount(question)
+        // Passages are cut to length, so the last sentence may be missing its end.
+        let all = sentences(passage).filter { $0.count >= 30 && ".!?。！？\"”)".contains($0.last ?? " ") }, amount = asksAmount(question)
         let measures = units(question)
         func rate(_ s: String) -> Double {
             guard amount, s.contains(where: \.isNumber) else { return coverage(of: question, in: s) }

@@ -25,7 +25,7 @@ struct LibraryView: View {
             .background(look.paper)
             .navigationTitle("Library").navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { Button("Close", systemImage: "xmark") { dismiss() } }
+                ToolbarItem(placement: .topBarLeading) { Button("Close", systemImage: "xmark") { dismiss() }.accessibilityIdentifier("close-library") }
                 if part == .history || part == .archive, !pages.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) { Button("Clear") { clearing = true } }
                 }

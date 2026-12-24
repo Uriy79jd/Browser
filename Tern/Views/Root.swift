@@ -178,7 +178,10 @@ struct WingLayer: View {
         .onAppear { if up { mounted = true; spread = 1 } }
         .onChange(of: up) {
             if up { mounted = true }
-            withAnimation(up ? .unfold : .easeIn(duration: 0.26)) { spread = up ? 1 : 0 } completion: { if !up { mounted = false } }
+            withAnimation(up ? .unfold : .easeIn(duration: 0.26)) { spread = up ? 1 : 0 } completion: {
+                // Read what is true now, not when the animation began: the wing may have been called back.
+                if spread == 0 { mounted = false }
+            }
         }
         .onChange(of: prefs.bird) {
             guard mounted, !still else { return }

@@ -73,7 +73,8 @@ jobs:
           rest() { for i in 1 2 3 4; do sleep 2; ps -A -o %cpu=,rss=,comm= | grep "Tern.app/Tern$" | awk -v w="$1" '{print "TERN REST",w,"cpu",$1"%","memory",int($2/1024)"MB"}'; done >> test.log; }
           xcrun simctl terminate $ID com.camren.tern || true
           SIMCTL_CHILD_TERN_TEST=1 xcrun simctl launch $ID com.camren.tern >/dev/null && sleep 25 && rest home
-          xcrun simctl openurl $ID "tern://open?url=https://en.wikipedia.org/wiki/Tern" && sleep 5; xcrun simctl io $ID screenshot /tmp/tern-shots/60-openurl.png; sleep 20 && rest page
+          xcrun simctl terminate $ID com.camren.tern || true
+          SIMCTL_CHILD_TERN_TEST=1 SIMCTL_CHILD_TERN_OPEN=https://en.wikipedia.org/wiki/Tern xcrun simctl launch $ID com.camren.tern >/dev/null && sleep 30; xcrun simctl io $ID screenshot /tmp/tern-shots/60-page-at-rest.png; rest page
           for u in https://en.wikipedia.org/wiki/Arctic_tern https://webkit.org https://example.com; do curl -sL -o /dev/null -w "TERN PLAIN %{time_total}s $u\n" $u >> test.log; done
           grep -vE "swiftmacro" test.log | grep -E "error:|TERN|measured|Test Case.*(passed|failed)|TEST" | sed "s#$PWD/##" | sort -u | head -120 || true
           [ $ok = 1 ]

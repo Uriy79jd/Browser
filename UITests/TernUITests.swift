@@ -72,9 +72,15 @@ final class TernUITests: XCTestCase {
         id("private").tap(); shot("24-private", after: 1.2); id("private").tap(); shot("24b-back")
         more(); app.buttons["Library"].tap(); shot("25-library", after: 1.4)
         app.buttons["History"].tap(); shot("26-history", after: 1)
-        app.buttons["Close"].firstMatch.tap(); shot("26a-closed", after: 1.6)
+        id("close-library").tap(); shot("26a-closed", after: 1.6)
         more(); shot("26b-more", after: 0.8); app.buttons["Settings"].tap(); shot("27-settings", after: 1.4)
         app.swipeUp(); shot("28-settings-further")
+        id("close-settings").tap(); Thread.sleep(forTimeInterval: 1.2)
+
+        // Leaving a search early and coming straight back must bring the wing back every time.
+        app.descendants(matching: .any).matching(identifier: "card").element(boundBy: 1).tap(); shot("28a-opened", after: 1.5)
+        id("new").tap(); shot("28b-search-again", after: 1.2)
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.12)).tap(); id("new").tap(); shot("28c-quick-return", after: 1.2)
 
         // Everything should be where it was after a restart.
         app.terminate(); launch(["TERN_MODE": "day"])

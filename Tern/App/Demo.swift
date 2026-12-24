@@ -24,6 +24,7 @@ import UIKit
         store.set(env["TERN_WELCOME"] == nil, forKey: "welcomed")
         if let bird = env["TERN_BIRD"] { store.set(bird, forKey: "bird") }
         if let mode = env["TERN_MODE"] { store.set(mode, forKey: "mode") }
+        if let page = env["TERN_OPEN"].flatMap(URL.init(string:)) { Task { try? await Task.sleep(for: .seconds(1)); Browser.shared.go(to: page) } }
         if let engine = env["TERN_ENGINE"] { store.set(engine, forKey: "engine") }
     }
 }
