@@ -36,7 +36,7 @@ enum Writer {
             let begun = Mutex(false)
             // If the model hasn't said a word by now it isn't going to; the caller falls back to quoting.
             let watch = Task {
-                try await Task.sleep(for: .seconds(7))
+                try await Task.sleep(for: .seconds(5))
                 if !begun.withLock({ $0 }) { out.finish(throwing: Quiet()) }
             }
             let work = Task {

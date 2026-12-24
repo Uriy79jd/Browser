@@ -86,7 +86,7 @@ import WebKit
         guard let first = picked.first else { return Written(lead: best.first.map { String($0.text.prefix(300)) } ?? "") }
         var seen: Set<Int> = [first.0.source]
         let rest = picked.dropFirst().filter { seen.insert($0.0.source).inserted }.prefix(4)
-        return Written(lead: first.1, points: rest.map { .init(label: sources[$0.0.source].host, text: $0.1, source: $0.0.source) })
+        return Written(lead: first.1, points: rest.map { .init(label: sources[$0.0.source].title.isEmpty ? sources[$0.0.source].host : sources[$0.0.source].title, text: $0.1, source: $0.0.source) })
     }
 }
 

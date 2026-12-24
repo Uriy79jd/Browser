@@ -20,9 +20,9 @@ struct SummaryCard: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
                             switch s.stage {
-                            case .reading: Text("Reading the page…").foregroundStyle(.secondary)
+                            case .reading: Waiting()
                             case .nothing: Text("There isn't enough writing on this page to summarize.")
-                            case .writing where s.written.isEmpty: HStack(spacing: 10) { ProgressView(); Text("Writing it up").foregroundStyle(.secondary) }.frame(minHeight: 44)
+                            case .writing where s.written.isEmpty: Waiting()
                             default:
                                 Text(s.written.lead).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                                 ForEach(Array(s.written.points.enumerated()), id: \.offset) { _, p in
@@ -55,6 +55,19 @@ struct SummaryCard: View {
         .background {
             if browser.summary != nil { Color.clear.contentShape(.rect).ignoresSafeArea().onTapGesture { browser.unfold() } }
         }
+    }
+}
+
+/// Holds the summary's place at about its final height, so the card doesn't jump when the words land.
+struct Waiting: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            ForEach(Array([0.95, 0.7, 0, 0.9, 1, 0.55, 0, 1, 0.92, 0.4].enumerated()), id: \.offset) { _, part in
+                Capsule().fill(.primary.opacity(0.09)).frame(height: part == 0 ? 2 : 13).scaleEffect(x: part, anchor: .leading)
+            }
+        }
+        .padding(.top, 6).padding(.bottom, 20)
+        .accessibilityElement().accessibilityLabel("Writing a summary")
     }
 }
 
@@ -116,7 +129,7 @@ struct BriefView: View {
         }
         ForEach(Array(brief.written.points.enumerated()), id: \.offset) { _, point in
             VStack(alignment: .leading, spacing: 6) {
-                Text(point.label).font(.wide(.headline)).foregroundStyle(look.ink)
+                Text(point.label).font(.wide(.headline)).foregroundStyle(look.ink).fixedSize(horizontal: false, vertical: true)
                 Text(point.text).font(.body).lineSpacing(3).foregroundStyle(look.ink).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 if let n = point.source, brief.sources.indices.contains(n) {
                     let s = brief.sources[n]

@@ -227,8 +227,8 @@ struct FailureView: View {
     let failure: Tab.Failure
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(failure.title).font(.wide(.title)).foregroundStyle(look.ink)
-            Text(failure.detail).font(.body).foregroundStyle(look.faint)
+            Text(failure.title).font(.wide(.title)).foregroundStyle(look.ink).fixedSize(horizontal: false, vertical: true)
+            Text(failure.detail).font(.body).foregroundStyle(look.faint).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 Button("Try again") { browser.reload() }.buttonStyle(Solid())
                 if let host = failure.url?.host() { Button("Search instead") { browser.submit(host.replacingOccurrences(of: ".", with: " ")) }.buttonStyle(Quiet()) }
