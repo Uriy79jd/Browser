@@ -1,0 +1,36 @@
+Test Case '-[GlintTests.GlintTests testAddresses]' passed (0.006 seconds).
+Test Case '-[GlintTests.GlintTests testArticles]' passed (0.004 seconds).
+Test Case '-[GlintTests.GlintTests testBlocks]' passed (3.561 seconds).
+Test Case '-[GlintTests.GlintTests testBookmarksGoOutAndComeBack]' passed (0.005 seconds).
+Test Case '-[GlintTests.GlintTests testChoosingSentences]' passed (0.019 seconds).
+Test Case '-[GlintTests.GlintTests testCleaning]' passed (0.001 seconds).
+Test Case '-[GlintTests.GlintTests testFilterReading]' passed (0.002 seconds).
+Test Case '-[GlintTests.GlintTests testLight]' passed (0.146 seconds).
+PAGER found 6: ["phys.libretexts.org", "science.howstuffworks.com", "science-sparks.com", "chem.libretexts.org", "opticsmag.com", "en.wikipedia.org"]
+PAGER first page: 25.5: Dispersion, 957 words
+Test Case '-[GlintTests.GlintTests testOnePagerFindsPages]' passed (1.637 seconds).
+LIST ads: 748 permissions, longest pause 240 ms
+LIST ads: 81477 filters, 64858 rules in 13 parts, read 1.3s, compiled 12.6s
+2026-12-24 07:43:33.022860+0000 Glint[33789:98023] [ProcessSuspension] 0x11b1e40c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=34111, error: (null)
+LIST trackers: 865 permissions, longest pause 220 ms
+LIST trackers: 56211 filters, 57075 rules in 12 parts, read 0.9s, compiled 14.2s
+LIST cookies: 420 permissions, longest pause 46 ms
+LIST cookies: 24369 filters, 9452 rules in 2 parts, read 0.4s, compiled 3.7s
+Test Case '-[GlintTests.GlintTests testRealLists]' passed (33.181 seconds).
+Test Case '-[GlintTests.GlintTests testSums]' passed (0.011 seconds).
+Test Suite 'GlintTests' passed at 2026-12-24 07:43:51.355.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 38.572 (38.581) seconds
+Test Suite 'GlintTests.xctest' passed at 2026-12-24 07:43:51.355.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 38.572 (38.581) seconds
+Test Suite 'All tests' passed at 2026-12-24 07:43:51.355.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 38.572 (38.583) seconds
+Test Case '-[GlintUITests.FlowTests testBadAddress]' passed (10.860 seconds).
+Test Case '-[GlintUITests.FlowTests testBrowse]' passed (90.350 seconds).
+Test Case '-[GlintUITests.FlowTests testRotates]' passed (14.689 seconds).
+Test Case '-[GlintUITests.FlowTests testWelcome]' passed (28.678 seconds).
+Test Suite 'FlowTests' passed at 2026-12-24 07:46:23.630.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.577 (144.581) seconds
+Test Suite 'GlintUITests.xctest' passed at 2026-12-24 07:46:23.631.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.577 (144.582) seconds
+Test Suite 'All tests' passed at 2026-12-24 07:46:23.631.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 144.577 (144.583) seconds
