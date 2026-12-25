@@ -13,4 +13,4 @@ A calm browser for iPhone with a living sky and a droid called Marvin.
 
 To open it in Xcode: `brew install xcodegen`, then `xcodegen generate` and open `Wisp.xcodeproj`.
 
-Pushing to `main` builds an IPA and puts it under Releases. Run the workflow by hand with *screenshots* ticked to also run the tests and photograph each screen (branch `screenshots`).
+Pushing to this branch builds an IPA and puts it under the *Wisp* release. Put `[shots]` in the commit message to also run the tests and photograph each screen (branch `wisp-shots`).

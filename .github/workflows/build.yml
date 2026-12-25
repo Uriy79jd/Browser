@@ -1,17 +1,11 @@
-name: Build IPA
+name: Build Wisp
 
 on:
   push:
-    branches: [main]
+    branches: [wisp]
     paths-ignore: ["**.md"]
-  workflow_dispatch:
-    inputs:
-      screenshots:
-        description: Also test it and take simulator screenshots
-        type: boolean
-        default: false
 
-concurrency: { group: build, cancel-in-progress: true }
+concurrency: { group: wisp-build, cancel-in-progress: true }
 permissions: { contents: write }
 
 jobs:
@@ -45,13 +39,13 @@ jobs:
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Wisp, latest build" --notes "Download Wisp.ipa below."
-          gh release upload latest Wisp.ipa Wisp-Xcode.zip --clobber
+          gh release view wisp >/dev/null 2>&1 || gh release create wisp --target wisp --latest=false --title "Wisp, latest build" --notes "Download Wisp.ipa below."
+          gh release upload wisp Wisp.ipa Wisp-Xcode.zip --clobber
       - name: Screenshots
-        if: ${{ inputs.screenshots }}
+        if: ${{ contains(github.event.head_commit.message, '[shots]') }}
         run: |
           bash Support/screenshots.sh
           cd shots
-          git init -q -b screenshots && git add .
+          git init -q -b wisp-shots && git add .
           git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wisp-shots
