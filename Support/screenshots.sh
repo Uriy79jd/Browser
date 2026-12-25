@@ -45,6 +45,7 @@ photos)
   }
   shot 0-warm 25 -demo home
   shot 5-tabs 50 -demo tabs -world plum
+  shot 1-photo 14 -demo photo
   shot 1-home-dusk 9 -demo home -world dusk
   shot 2-veil-7 9 -demo veil -world plum -veilstyle 7 -hold YES
   shot 2-veil-8 9 -demo veil -world dawn -veilstyle 8 -hold YES

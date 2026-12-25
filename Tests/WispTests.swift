@@ -25,6 +25,17 @@ final class WispTests: XCTestCase {
         Style.shared.extra = .none
     }
 
+    /// A photo becomes a theme with colours of its own, and text you can read on it.
+    func testPhotoThemes() async throws {
+        func paint(_ c: UIColor) -> UIImage { UIGraphicsImageRenderer(size: CGSize(width: 300, height: 600)).image { x in c.setFill(); x.fill(CGRect(x: 0, y: 0, width: 300, height: 600)); UIColor.orange.setFill(); x.fill(CGRect(x: 0, y: 500, width: 300, height: 60)) } }
+        let a = await Photos.shared.add(paint(UIColor(white: 0.08, alpha: 1))), b = await Photos.shared.add(paint(UIColor(white: 0.96, alpha: 1)))
+        let night = World.named(try XCTUnwrap(a)), snow = World.named(try XCTUnwrap(b))
+        XCTAssertTrue(night.photo && night.dark); XCTAssertTrue(snow.photo && !snow.dark); XCTAssertNotNil(Photos.shared.image(night.id)); XCTAssertEqual(night.sky.count, 7)
+        Photos.shared.flip(snow.id); XCTAssertTrue(World.named(snow.id).dark)
+        Photos.shared.remove(night.id); Photos.shared.remove(snow.id)
+        XCTAssertEqual(World.named(night.id).id, "dawn")
+    }
+
     func testAddresses() {
         for (s, want) in [("apple.com", "https://apple.com"), ("https://a.b/c?d=1", "https://a.b/c?d=1"), ("en.wikipedia.org/wiki/Cloud", "https://en.wikipedia.org/wiki/Cloud"), ("localhost:3000", "http://localhost:3000"), ("192.168.1.1", "http://192.168.1.1")] {
             XCTAssertEqual(Address.parse(s)?.absoluteString, want, s)

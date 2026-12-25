@@ -11,16 +11,18 @@ struct World: Identifiable, Equatable {
     var id: String, name: String, line: String
     var dark: Bool
     var ink: UInt32, accent: UInt32, onAccent: UInt32
-    var otherAccent: UInt32 { ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468][id] ?? accent }
+    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468][id] ?? accent }
     var sky: [UInt32]            // top, mid, low, sun, lit, shade, magic
     var weather: [Float]         // light height, disc radius, stars, aurora, cover, rain, glow, disc height
     var root: Int, scale: [Int]
     var scene: Float = 0         // 0 is a sky; the rest are places drawn by SceneCore.h
+    var photo = false            // one of your own pictures
+    var other: UInt32 = 0        // its accent when the page is the other way round, light or dark
 
     enum Kind: String, CaseIterable { case sky = "Skies", place = "Places", plain = "Simple" }
     var kind: Kind { scene == 0 ? .sky : scene == 1 ? .plain : .place }
 
-    static func == (a: World, b: World) -> Bool { a.id == b.id }
+    static func == (a: World, b: World) -> Bool { a.id == b.id && a.dark == b.dark }
 
     var colors: WorldColors {
         WorldColors(top: rgb(sky[0]), mid: rgb(sky[1]), low: rgb(sky[2]), sun: rgb(sky[3]), lit: rgb(sky[4]), shade: rgb(sky[5]), magic: rgb(sky[6]),
@@ -78,7 +80,7 @@ struct World: Identifiable, Equatable {
         World(id: "plum", name: "Plum", line: "Deep, warm and dark", dark: true, ink: 0xFBEFF6, accent: 0xF7B1CC, onAccent: 0x34162B,
               sky: [0x2A1836, 0x5B2A52, 0x1C1024, 0xF0A0B8, 0x7A2F5C, 0x140A1A, 0x3B2A6E], weather: [0.3, 0, 0, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
     ]
-    static func named(_ id: String) -> World { all.first { $0.id == id } ?? all[0] }
+    static func named(_ id: String) -> World { all.first { $0.id == id } ?? Photos.shared.world(id) ?? all[0] }
 }
 
 extension WorldColors {

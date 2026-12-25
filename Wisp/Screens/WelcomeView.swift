@@ -59,7 +59,7 @@ struct WelcomeView: View {
                         Task { await Sounds.shared.prepare(w); Sounds.shared.world() }
                     } label: {
                         VStack(spacing: 8) {
-                            Image("world-" + w.id).resizable().scaledToFill().frame(width: 92, height: 118).clipShape(.rect(cornerRadius: 22, style: .continuous))
+                            WorldPicture(world: w).frame(width: 92, height: 118).clipShape(.rect(cornerRadius: 22, style: .continuous))
                                 .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white, lineWidth: style.world.id == w.id ? 4 : 0) }.shadow(color: .black.opacity(0.18), radius: 10, y: 5)
                             Text(w.name).label(15, .semibold)
                         }

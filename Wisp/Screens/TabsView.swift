@@ -27,19 +27,18 @@ struct TabsView: View {
                 }
                 .padding(.horizontal, 44).frame(width: full.width, height: shape.card.height).offset(y: shape.top)
             } else {
+                if let o = deck.origin { let f = deck.form(0, shape); Melt(from: o, card: f.rect, corner: f.corner, e: deck.birth(0)) }
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
                     if d > -3.6, d < 2.8 {
-                        let born = deck.birth(d), out = deck.gone(t.id), sway = deck.sway(t.id)
-                        let travel = deck.path(d, to: CGPoint(x: shape.x(d) + shape.card.width / 2, y: shape.top + shape.card.height / 2))
-                        let whole: CGFloat = (1 - 0.30 * out) * (0.09 + 0.91 * born), lean: Double = Double(sway) * 0.055 * min(1, max(0, -Double(up) / 160))
-                        let seen: Double = max(0, min(1, (d + 3.6) / 0.8)) * (1 - max(0, out - 0.50) * 2) * min(1, born * 5), drift: CGFloat = sway * max(0, min(1, -up / 60))
-                        TabCard(tab: t, d: d, size: shape.card)
-                            .scaleEffect(shape.scale(d), anchor: .leading)
+                        let form = deck.form(d, shape), born = deck.birth(d), out = deck.gone(t.id), sway = deck.sway(t.id)
+                        let lean: Double = Double(sway) * 0.055 * min(1, max(0, -Double(up) / 160)), drift: CGFloat = sway * max(0, min(1, -up / 60))
+                        let seen: Double = max(0, min(1, (d + 3.6) / 0.8)) * (1 - max(0, out - 0.50) * 2) * (abs(d) < 0.5 ? 1 : min(1, born * 6))
+                        TabCard(tab: t, d: d, size: shape.card, now: form.rect.size, corner: form.corner, shown: form.shown)
                             // Thrown away, it leans back, shrinks and melts into light.
                             .rotation3DEffect(.degrees(out * 34), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.45)
                             .rotationEffect(.degrees(lean), anchor: .bottom)
-                            .scaleEffect(whole)
+                            .scaleEffect(1 - 0.30 * out)
                             .blur(radius: max(0, out - 0.45) * 16)
                             .opacity(seen)
                             .contentShape(.rect)
@@ -47,7 +46,7 @@ struct TabsView: View {
                             .contextMenu { menu(t, shape) }
                             .accessibilityElement(children: .ignore).accessibilityLabel(t.name).accessibilityAddTraits(.isButton).accessibilityIdentifier("card-\(i)")
                             .accessibilityAction { choose(t) }.accessibilityAction(named: "Close") { deck.dismiss(t.id, shape: shape) }
-                            .offset(x: shape.x(d) + drift + travel.width, y: shape.top + up + travel.height)
+                            .offset(x: form.rect.minX + drift, y: form.rect.minY + up)
                             .zIndex(Double(i))
                     }
                 }
@@ -81,7 +80,7 @@ struct TabsView: View {
         }
         .onDisappear { deck.stop() }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
-        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGPoint(x: 40, y: full.height - max(safe.bottom, 12) - 28); begin() }        // out of the glasses button
+        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52); begin() }        // out of the glasses button
     }
 
     /// Closes a tab. When there are none left, a new one opens by itself.
@@ -149,16 +148,20 @@ struct TabsView: View {
 struct TabCard: View {
     var tab: WebTab
     var d: Double
-    var size: CGSize
+    var size: CGSize            // when it is settled
+    var now: CGSize             // at this moment, while it grows out of a control
+    var corner: CGFloat = 27
+    var shown = 1.0             // how much of its picture has come through the glass
     private var style: Style { .shared }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 27, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: corner, style: .continuous), k = max(now.width / max(size.width, 1), now.height / max(size.height, 1))
         picture
-            .frame(width: size.width, height: size.height, alignment: .top).clipShape(shape)
+            .frame(width: size.width, height: size.height, alignment: .top).clipped().scaleEffect(k, anchor: .top)
+            .frame(width: now.width, height: now.height, alignment: .top).opacity(shown).clipShape(shape)
             .overlay { shape.fill(.black.opacity(min(0.16, max(0, -d) * 0.07))) }
             .overlay { shape.strokeBorder(.white.opacity(style.world.dark ? 0.16 : 0.45), lineWidth: 0.7) }
-            .shadow(color: .black.opacity(0.20), radius: 22, x: -3, y: 12)
+            .shadow(color: .black.opacity(0.20 * shown), radius: 22, x: -3, y: 12)
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 9) {
                     Group { if tab.url == nil { Face(size: 25) } else { SiteIcon(url: tab.url, size: 21) } }.opacity(max(0, min(1, 1.9 + d * 1.05))).blur(radius: max(0, -d - 0.6) * 2.4)
@@ -167,13 +170,13 @@ struct TabCard: View {
                         .mask { LinearGradient(stops: [.init(color: .black, location: 0.80), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
                         .opacity(max(0, min(1, 1 + d * 1.7)))
                 }
-                .foregroundStyle(style.ink).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 5)
+                .foregroundStyle(style.ink).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 5).opacity(max(0, shown * 2 - 1))
                 .offset(x: 20, y: -36)
             }
     }
     @ViewBuilder private var picture: some View {
         if tab.url == nil {
-            Image("home-" + style.world.id).resizable().scaledToFill().overlay(alignment: .top) {      // Marvin as he looks today
+            WorldPicture(world: style.world, tall: true).frame(width: size.width, height: size.height).clipped().overlay(alignment: .top) {      // Marvin as he looks today
                 MarvinStill(look: Look(shades: tab.isPrivate ? 1 : 0)).foregroundStyle(style.chosen ?? Color(style.world.ink)).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * RootView.perch - 0.15 - 0.46))
             }
         }

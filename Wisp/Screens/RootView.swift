@@ -70,11 +70,12 @@ struct RootView: View {
         .gesture(EdgeSwipe(side: .right, on: free && browser.isHome && browser.current.ahead != nil) { edgeMoved($0, back: false) })
         .foregroundStyle(style.ink)
         .onChange(of: brightness, initial: true) { _, b in style.pageLight = b }
-        .onChange(of: style.world.id) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.world.dark ? .dark : .light } }
+        .onChange(of: browser.grid) { _, on in if !on { browser.melting = .none } }
+        .onChange(of: style.world) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.world.dark ? .dark : .light } }
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.asking)
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.briefing == nil)
         .animation(.easeInOut(duration: 0.9), value: style.welcomed)
-        .animation(.easeInOut(duration: 1.2), value: style.world.id)
+        .animation(.easeInOut(duration: 1.2), value: style.world)
         .sheet(item: $browser.sheet) { s in
             Group {
                 switch s {
@@ -87,7 +88,7 @@ struct RootView: View {
             }
             .preferredColorScheme(style.world.dark ? .dark : .light).tint(style.accent)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { browser.squeeze > 0 ? openGrid(nil) : openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY)) } }
+        .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { browser.squeeze > 0 ? openGrid(nil) : openGrid(browser.stack) } }
         .onAppear { measure(); marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
     }
 
@@ -239,12 +240,12 @@ struct RootView: View {
     private var whole: CGRect { CGRect(x: 0, y: safe.top, width: full.width, height: full.height - safe.top) }
 
     /// From a control, the cards pour out of it. From a pinch, the page itself shrinks down into its card.
-    private func openGrid(_ from: CGPoint?) {
+    private func openGrid(_ from: CGRect?) {
         guard !browser.grid else { return }
         let t = browser.current
         Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
         marvin.forget(); marvin.scanning = false
-        browser.origin = from
+        browser.origin = from; browser.melting = from == nil ? .none : .stack
         Task {
             await t.capture()
             browser.showsPrivate = t.isPrivate
@@ -261,7 +262,7 @@ struct RootView: View {
         if !browser.rising {
             let t = browser.current
             Task { await t.capture() }
-            browser.showsPrivate = t.isPrivate; browser.origin = CGPoint(x: browser.address.midX, y: browser.address.midY)
+            browser.showsPrivate = t.isPrivate; browser.origin = browser.address; browser.melting = .address
             browser.rising = true; marvin.forget(); marvin.scanning = false; Haptics.shared.tick()
         }
         browser.lift = p; deck.rise(Double(p))
@@ -272,7 +273,7 @@ struct RootView: View {
         if open {
             Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
             withAnimation(.easeOut(duration: 0.28)) { browser.grid = true } completion: { browser.rising = false; browser.lift = 0 }
-        } else { withAnimation(.spring(duration: 0.38, bounce: 0)) { browser.lift = 0 } completion: { if !browser.grid { browser.rising = false } } }
+        } else { withAnimation(.spring(duration: 0.38, bounce: 0)) { browser.lift = 0 } completion: { if !browser.grid { browser.rising = false; browser.melting = .none } } }
     }
     private func choose(_ t: WebTab) {
         Sounds.shared.open(); Haptics.shared.soft()
@@ -309,10 +310,11 @@ struct RootView: View {
                 for u in ["https://en.m.wikipedia.org/wiki/Aurora", "https://www.nasa.gov", "https://en.m.wikipedia.org/wiki/Coral_reef", "https://news.ycombinator.com", "https://en.m.wikipedia.org/wiki/Cumulus_cloud"] {
                     browser.insert(WebTab(url: URL(string: u)!, title: ""), after: nil, show: true); try? await Task.sleep(for: .seconds(5))
                 }
-                browser.select(browser.tabs[max(browser.tabs.count - 2, 0)]); try? await Task.sleep(for: .seconds(2)); openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY))
+                browser.select(browser.tabs[max(browser.tabs.count - 2, 0)]); try? await Task.sleep(for: .seconds(2)); openGrid(browser.stack)
             }
         case "library": browser.sheet = .library
         case "customize": browser.sheet = .customize
+        case "photo": Task { if let i = UIImage(named: "home-peaks"), let id = await Photos.shared.add(i) { style.mode = .one; style.worldID = id } }
         case "settings": browser.sheet = .settings
         case "brief": let b = Brief("why do clouds float"); browser.briefing = b
         default: break
@@ -348,7 +350,7 @@ struct TabPeek: View {
                 if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill().frame(width: full.width, height: max(0, full.height - safe.top), alignment: .top).clipped().offset(y: safe.top) }
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
-                Image("home-" + Style.shared.world.id).resizable().scaledToFill().frame(width: full.width, height: full.height).clipped()
+                WorldPicture(world: Style.shared.world, tall: true).frame(width: full.width, height: full.height).clipped()
                 MarvinStill(look: Look(shades: (tab?.isPrivate ?? Browser.shared.isPrivate) ? 1 : 0)).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
                     .position(x: full.width / 2, y: full.height * RootView.perch)
             }

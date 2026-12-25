@@ -41,7 +41,7 @@ final class Deck: NSObject {
     private(set) var enter = Spring()
     @ObservationIgnored private(set) var ids: [UUID] = []
     /// The control the cards pour out of, or nil when they simply spread out from the page.
-    @ObservationIgnored private var origin: CGPoint?
+    @ObservationIgnored private(set) var origin: CGRect?
     private(set) var sways: [UUID: Spring] = [:]
     @ObservationIgnored private var warned = false
     @ObservationIgnored private var link: CADisplayLink?
@@ -54,7 +54,7 @@ final class Deck: NSObject {
     @ObservationIgnored var passed: (Int, Double) -> Void = { _, _ in }
     @ObservationIgnored var left: (UUID) -> Void = { _ in }
 
-    func open(_ list: [UUID], at i: Int, from: CGPoint? = nil, held grip: Bool = false) {
+    func open(_ list: [UUID], at i: Int, from: CGRect? = nil, held grip: Bool = false) {
         ids = list; leaving = []; lifts = [:]; sways = [:]; origin = from
         places = Dictionary(uniqueKeysWithValues: list.enumerated().map { ($1, Spring(x: Double($0), to: Double($0))) })
         pos = Spring(x: Double(i), to: Double(i)); focus = i
@@ -84,11 +84,17 @@ final class Deck: NSObject {
     func sway(_ id: UUID) -> CGFloat { sways[id]?.x ?? 0 }
     /// How much of a card has come out of the control so far. The one in focus leads and the others follow.
     func birth(_ d: Double) -> Double { guard origin != nil else { return 1 }; let k = min(abs(d), 3) * 0.12; return max(0, (enter.x - k) / (1 - k)) }
-    /// Where a card is, on its way from the control to its place.
-    func path(_ d: Double, to: CGPoint) -> CGSize {
-        guard let o = origin else { return .zero }
-        let e = birth(d), y = 1 - (1 - min(e, 1)) * (1 - min(e, 1)) + max(0, e - 1)         // up first, then across
-        return CGSize(width: (o.x - to.x) * (1 - e), height: (o.y - to.y) * (1 - y))
+    /// The shape of a card on its way out. It starts as the control itself, stretches upward while its foot holds on, then lets go and becomes the card.
+    func form(_ d: Double, _ shape: DeckShape) -> (rect: CGRect, corner: CGFloat, shown: Double) {
+        let end = shape.rect(d)
+        guard let o = origin else { return (end, 27, 1) }
+        let e = birth(d), over = max(0, e - 1)
+        func ease(_ a: Double, _ b: Double) -> CGFloat { let t = max(0, min(1, (e - a) / (b - a))); return CGFloat(t * t * (3 - 2 * t)) }
+        func go(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
+        let head = ease(0, 0.80), foot = ease(0.34, 1), side = ease(0.10, 0.92)
+        let w = go(o.width, end.width, side) * (1 + over * 0.10), top = go(o.minY, end.minY, head) - over * 26, low = go(o.maxY, end.maxY, foot) - over * 10
+        let r = CGRect(x: go(o.midX, end.midX, side) - w / 2, y: top, width: w, height: max(low - top, 20))
+        return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.10, 0.50)))
     }
     func lift(_ id: UUID) -> CGFloat { lifts[id]?.x ?? 0 }
 
@@ -165,4 +171,33 @@ struct DeckPan: UIGestureRecognizerRepresentable {
     var moved: (UIPanGestureRecognizer) -> Void
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer { let g = UIPanGestureRecognizer(); g.maximumNumberOfTouches = 1; return g }
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) { moved(g) }
+}
+
+/// The liquid between the control and the first card: it bulges, draws out into a neck, and snaps.
+struct Melt: View {
+    var from: CGRect, card: CGRect, corner: CGFloat, e: Double
+    var body: some View {
+        if e < 0.98 {
+            Rectangle().fill(.regularMaterial).mask {
+                Canvas { g, _ in
+                    g.addFilter(.alphaThreshold(min: 0.5, color: .black)); g.addFilter(.blur(radius: 11))
+                    g.drawLayer { l in
+                        let gap = from.minY - card.maxY, left = max(0, 1 - max(0, gap) / 96)       // how much of the neck is left
+                        let pool = from.insetBy(dx: from.width * 0.5 * (1 - left) * 0.7, dy: from.height * 0.5 * (1 - left) * 0.5)
+                        if left > 0.02 { l.fill(Path(roundedRect: pool, cornerRadius: pool.height / 2, style: .continuous), with: .color(.black)) }
+                        l.fill(Path(roundedRect: card, cornerRadius: corner, style: .continuous), with: .color(.black))
+                        if gap > -30, left > 0.02 {
+                            let a = card.width * 0.42 * left, b = from.width * 0.46 * left, waist = min(a, b) * left * left * 0.55 + 5 * left, y0 = card.maxY - 24, y1 = from.minY + 12, x0 = card.midX, x1 = from.midX, m = (y0 + y1) / 2, xm = (x0 + x1) / 2
+                            var neck = Path()
+                            neck.move(to: CGPoint(x: x0 - a, y: y0)); neck.addQuadCurve(to: CGPoint(x: xm - waist, y: m), control: CGPoint(x: xm - waist * 1.2, y: y0 + (m - y0) * 0.45))
+                            neck.addQuadCurve(to: CGPoint(x: x1 - b, y: y1), control: CGPoint(x: xm - waist * 1.2, y: m + (y1 - m) * 0.55)); neck.addLine(to: CGPoint(x: x1 + b, y: y1))
+                            neck.addQuadCurve(to: CGPoint(x: xm + waist, y: m), control: CGPoint(x: xm + waist * 1.2, y: m + (y1 - m) * 0.55)); neck.addQuadCurve(to: CGPoint(x: x0 + a, y: y0), control: CGPoint(x: xm + waist * 1.2, y: y0 + (m - y0) * 0.45)); neck.closeSubpath()
+                            l.fill(neck, with: .color(.black))
+                        }
+                    }
+                }
+            }
+            .opacity(1 - max(0, (e - 0.80) / 0.18)).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
 }

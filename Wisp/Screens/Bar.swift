@@ -3,7 +3,7 @@ import SwiftUI
 /// The glass bar at the bottom. It holds the address, opens into search, and shrinks out of the way while you read.
 struct Bar: View {
     @Binding var panelTop: CGFloat
-    var openGrid: (CGPoint?) -> Void
+    var openGrid: (CGRect?) -> Void
     var rise: (CGFloat) -> Void
     var drop: (Bool, CGFloat) -> Void
     @State private var browser = Browser.shared
@@ -35,9 +35,9 @@ struct Bar: View {
                         Orb(icon: "chevron.left", label: "Back", size: size, faded: home || away) { back(tab) }
                             .contextMenu { if !home, !away { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
                             .pageGlass(.circle, solid).melted(home || away, size, .trailing)
-                        address(tab, small: small).zIndex(1)
-                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away) { openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY)) }
-                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.melted(away, size, .leading)
+                        address(tab, small: small).opacity(browser.melting == .address ? 0.02 : 1).zIndex(1)
+                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away) { openGrid(browser.stack) }
+                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.opacity(browser.melting == .stack ? 0.02 : 1).melted(away, size, .leading)
                         // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
                         Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, faded: away || seated) { seated ? self.open() : menu() }
                             .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }

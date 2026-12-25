@@ -153,8 +153,23 @@ enum Portrait {
     }
 }
 
-/// The sky behind everything. It turns from one world into another, and leans toward a finger.
-struct SkyView: UIViewRepresentable {
+/// What is behind everything: a drawn theme, or a photo of yours.
+struct SkyView: View {
+    var world: World
+    var paused = false
+    var lift: Double = 0
+    var dim: Double = 0
+    var touch: CGPoint? = nil
+    var body: some View {
+        ZStack {
+            if world.photo { PhotoBackdrop(world: world, paused: paused).id(world.id).transition(.opacity) }
+            else { SkyCanvasView(world: world, paused: paused, lift: lift, dim: dim, touch: touch).transition(.opacity) }
+        }
+    }
+}
+
+/// The drawn themes. One turns into another, and they lean toward a finger.
+struct SkyCanvasView: UIViewRepresentable {
     var world: World
     var paused = false
     var lift: Double = 0
