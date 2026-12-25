@@ -74,4 +74,34 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(label.waitForExistence(timeout: 6), "a card opens"); XCTAssertTrue(label.label.contains("5"), "one of six was closed: \(label.label)")
         label.tap(); sleep(2); app.buttons["New tab"].tap(); sleep(2); save("t17-new")
     }
+
+    /// A short pull reloads, and so does the button in the bar.
+    func testReload() {
+        let app = launch("-demo", "page", "-page", "https://en.m.wikipedia.org/wiki/Cloud")
+        let bar = any(app, "address"), going = NSPredicate(format: "value == 'Reloading'"), done = NSPredicate(format: "value != 'Reloading'")
+        XCTAssertTrue(bar.waitForExistence(timeout: 30)); sleep(12)
+        let w = app.windows.firstMatch
+        for i in 0..<3 {
+            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.54)), withVelocity: .default, thenHoldForDuration: 0)
+            if i == 0 { save("t30-pulled") }
+            XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: going, object: bar)], timeout: 3), .completed, "pull \(i) reloads")
+            _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: done, object: bar)], timeout: 14); sleep(2)
+        }
+        any(app, "reload").tap()
+        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: going, object: bar)], timeout: 3), .completed, "the button reloads")
+    }
+
+    /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.
+    func testLastTabAndKeyboard() {
+        let app = launch("-demo", "home", "-ready", "YES", "-outfit", "1", "-shell", "5", "-world", "reef")
+        let tabs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch
+        XCTAssertTrue(tabs.waitForExistence(timeout: 30)); sleep(1)
+        let level = tabs.frame
+        tabs.tap(); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 8)); sleep(2); save("t20-one-card")
+        let done = app.buttons["Done"].frame
+        XCTAssertEqual(done.midY, level.midY, accuracy: 1, "the buttons stay at the same height"); XCTAssertEqual(done.midX, level.midX, accuracy: 1.5)
+        let w = app.windows.firstMatch
+        w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)), withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(app.textFields["search"].waitForExistence(timeout: 6), "a new tab opens"); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4), "with the keyboard up"); sleep(1); save("t21-ready")
+    }
 }

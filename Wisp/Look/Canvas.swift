@@ -144,14 +144,16 @@ final class SkyCanvas: Canvas3 {
     }
 }
 
-/// A still picture of Marvin's face as he looks today, for small places like buttons and lists.
+/// Still pictures of Marvin as he looks today: his face for buttons and lists, and all of him for the card of a new tab.
 @MainActor
 enum Portrait {
     private static var kept: [String: UIImage] = [:]
-    static var face: UIImage {
-        let s = Style.shared, key = "\(s.shell)-\(s.outfit.rawValue)-\(s.glow)-\(s.world.id)"
+    static var face: UIImage { picture("face", 144) { $0.portrait() } }
+    static func figure(hiding: Bool) -> UIImage { picture(hiding ? "hiding" : "figure", 480) { $0.figure(hiding: hiding) } }
+
+    private static func picture(_ kind: String, _ n: Int, _ pose: (Marvin) -> DroidUniforms) -> UIImage {
+        let s = Style.shared, key = "\(kind)-\(s.shell)-\(s.outfit.rawValue)-\(s.glow)-\(s.world.id)"
         if let i = kept[key] { return i }
-        let n = 144
         guard let device = Art.shared.device, let pipe = Art.shared.droid, let buffer = Art.shared.queue?.makeCommandBuffer() else { return UIImage() }
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: n, height: n, mipmapped: false)
         d.usage = [.renderTarget, .shaderRead]; d.storageMode = .shared
@@ -160,7 +162,7 @@ enum Portrait {
         pass.colorAttachments[0].texture = t; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         guard let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return UIImage() }
-        var u = Marvin().portrait()
+        var u = pose(Marvin())
         u.size = SIMD2(Float(n), Float(n))
         enc.setRenderPipelineState(pipe)
         enc.setFragmentBytes(&u, length: MemoryLayout<DroidUniforms>.stride, index: 0)

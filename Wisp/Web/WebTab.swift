@@ -48,6 +48,9 @@ final class WebTab: NSObject, Identifiable {
     var failure: Failure?
     var stopped = 0                 // adverts and trackers stopped on this page
     var pull = 0.0                  // how far the page is pulled past its top, 0...1 and beyond
+    var refreshing = false          // loading the same page again
+    @ObservationIgnored private var armed = false
+    @ObservationIgnored private var refresh = 0
     var article: Article?
     var playing = false             // sound or video is running
     @ObservationIgnored private(set) var web: WKWebView?
@@ -99,6 +102,7 @@ final class WebTab: NSObject, Identifiable {
         w.allowsLinkPreview = true
         w.scrollView.contentInsetAdjustmentBehavior = .always
         w.scrollView.keyboardDismissMode = .interactive
+        w.scrollView.alwaysBounceVertical = true        // short pages can be pulled too
         w.overrideUserInterfaceStyle = style.world.dark ? .dark : .light
         #if DEBUG
         w.isInspectable = true
@@ -165,12 +169,14 @@ final class WebTab: NSObject, Identifiable {
         lastY = y
         if abs(d) > 0.5, -looked.timeIntervalSinceNow > 0.22 { looked = .now; look(after: 0.12) }
         if y < 0, s.isTracking || pull > 0 {
-            let p = -y / 96
+            let p = -y / 62
             if s.isTracking {
                 let n = Int(min(p, 1) * 6)
                 if n != plucked { if n > plucked { Sounds.shared.pluck(0.35 + Double(n) * 0.075, volume: 0.24); Haptics.shared.tick() }; plucked = n }
             }
-            pull = p
+            // Once it is far enough it stays ready, unless you clearly push it back up.
+            if s.isTracking { if p >= 1, !armed { armed = true; Haptics.shared.double() } else if p < 0.45 { armed = false } }
+            pull = armed ? max(p, 1) : min(p, 0.99)
         } else if pull != 0 { pull = 0; plucked = 0 }
         if abs(d) > 1.5, s.isTracking || s.isDecelerating { Marvin.shared.lookAlong(d) }
         guard s.isTracking || s.isDecelerating, s.contentSize.height > s.bounds.height * 1.4 else { if y < 40 { Browser.shared.collapsed = false }; return }
@@ -180,7 +186,12 @@ final class WebTab: NSObject, Identifiable {
         if travel > 46, y + s.bounds.height < s.contentSize.height + 40 { Browser.shared.collapsed = true } else if travel < -34 { Browser.shared.collapsed = false }
     }
     @objc private func panned(_ g: UIPanGestureRecognizer) {
-        if g.state == .ended, pull >= 1 { Sounds.shared.phrase([9, 12, 14], glass: true, volume: 0.3, gap: 0.07); Haptics.shared.arrive(); reload() }
+        switch g.state {
+        case .began: armed = false
+        case .ended: if armed { armed = false; Sounds.shared.phrase([9, 12, 14], glass: true, volume: 0.3, gap: 0.07); reload() }
+        case .cancelled, .failed: armed = false
+        default: break
+        }
     }
 
     // MARK: Going places
@@ -190,9 +201,21 @@ final class WebTab: NSObject, Identifiable {
         if let web { web.load(URLRequest(url: u)) } else { wake() }
     }
     func reload() {
-        if failure != nil, let url { failure = nil; web?.load(URLRequest(url: url)); return }
-        web?.reload()
+        guard let url else { return }
+        Haptics.shared.arrive()
+        let broken = failure != nil
+        failure = nil; article = nil
+        refresh += 1; let mine = refresh
+        withAnimation(.spring(duration: 0.35)) { refreshing = true }
+        Task { try? await Task.sleep(for: .seconds(12)); if refresh == mine { settle() } }
+        guard let web else { wake(); return }
+        let goal = web.url.flatMap { $0.scheme == "about" ? nil : $0 }, early = web.isLoading && !committed
+        if web.isLoading { web.stopLoading() }
+        // A page that failed, never finished arriving, or was put to sleep by the system has nothing to reload, so it is fetched afresh.
+        if broken || early || goal == nil || web.reload() == nil { web.load(URLRequest(url: broken ? url : goal ?? url)) }
     }
+    private func settle() { if refreshing { withAnimation(.easeOut(duration: 0.3)) { refreshing = false } } }
+
     func stop() { web?.stopLoading() }
     func back() { if failure != nil, web?.url != url { failure = nil; url = web?.url } else { web?.goBack() } }
     func forward() { web?.goForward() }
@@ -348,6 +371,7 @@ extension WebTab: WKNavigationDelegate {
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { failure = nil; committed = false }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         committed = true; stopped = 0; article = nil; playing = false
+        if refreshing { let mine = refresh; Task { try? await Task.sleep(for: .seconds(0.6)); if refresh == mine { settle() } } }
         if Browser.shared.currentID == id { Marvin.shared.listening = false }
         secure = webView.hasOnlySecureContent || webView.url?.scheme == "https"
         webView.pageZoom = zoom
@@ -365,6 +389,7 @@ extension WebTab: WKNavigationDelegate {
     private func failed(_ error: Error) {
         let e = error as NSError
         defer { Browser.shared.ready(self) }
+        if e.code != NSURLErrorCancelled { settle() }
         guard e.code != NSURLErrorCancelled, !(e.domain == "WebKitErrorDomain" && [102, 204].contains(e.code)) else { return }
         if let u = e.userInfo[NSURLErrorFailingURLErrorKey] as? URL { url = u }
         let site = host.isEmpty ? "That page" : host
@@ -378,7 +403,7 @@ extension WebTab: WKNavigationDelegate {
         }
         Sounds.shared.lost(); Marvin.shared.play(.shake)
     }
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { reload() }
 
     func webView(_ webView: WKWebView, respondTo challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         let kind = challenge.protectionSpace.authenticationMethod

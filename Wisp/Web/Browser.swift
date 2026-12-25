@@ -29,6 +29,7 @@ final class Browser {
     @ObservationIgnored private var lastNudge = Date.distantPast
     var seat = CGRect.zero              // Marvin's place in the bar, and the small bar he peeks over
     var pill = CGRect.zero
+    var shelf = CGRect.zero             // the buttons under the tab cards
     var briefing: Brief?                // Browse for Me
     var sheet: Sheet?
     var collapsed = false
@@ -155,8 +156,8 @@ final class Browser {
         t.close()
         if was {
             let same = tabs(private: t.isPrivate)
-            if let next = same.min(by: { abs(index($0) - i) < abs(index($1) - i) }) ?? tabs.last { currentID = next.id; showsPrivate = next.isPrivate; Marvin.shared.hiding = next.isPrivate; if !grid, next.url != nil { next.wake() } }
-            else { let n = WebTab(); tabs = [n]; currentID = n.id; showsPrivate = false; Marvin.shared.hiding = false }
+            if let next = same.min(by: { abs(index($0) - i) < abs(index($1) - i) }) ?? (t.isPrivate ? tabs.last : nil) { currentID = next.id; showsPrivate = next.isPrivate; Marvin.shared.hiding = next.isPrivate; if !grid, next.url != nil { next.wake() } }
+            else { let n = WebTab(); tabs.append(n); currentID = n.id; showsPrivate = false; Marvin.shared.hiding = false }
         }
         if t.isPrivate, tabs(private: true).isEmpty { WebTab.ghost.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {} ; unlocked = false }
         try? FileManager.default.removeItem(at: folder.appending(path: t.id.uuidString + ".jpg"))

@@ -19,7 +19,8 @@ struct RootView: View {
     var body: some View {
         let page = !browser.isHome && !browser.grid
         ZStack {
-            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { s in full = s; measure() }.ignoresSafeArea().ignoresSafeArea(.keyboard)
+            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0 }.ignoresSafeArea().ignoresSafeArea(.keyboard)
+            Color.clear.onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safe = UIEdgeInsets(top: $0.top, left: $0.leading, bottom: $0.bottom, right: $0.trailing) }.ignoresSafeArea(.keyboard).allowsHitTesting(false)
 
             SkyView(world: style.world, paused: page && browser.veil == nil && browser.briefing == nil && !browser.searching && browser.sheet == nil,
                     lift: browser.searching ? 0.5 : browser.grid ? 0.8 : 0, dim: 0, touch: touch)
@@ -72,11 +73,13 @@ struct RootView: View {
             .preferredColorScheme(style.world.dark ? .dark : .light).tint(style.accent)
         }
         .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { openGrid() } }
-        .onAppear { measure(); marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage() }
+        .onAppear { marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
     }
 
-    private func measure() {
-        if let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first { safe = w.safeAreaInsets }
+    /// Opens with the keyboard up, if that is how you like your new tabs.
+    private func ready() {
+        guard style.readyToType, style.welcomed, browser.isHome, !Demo.on else { return }
+        after(0.7) { if browser.isHome, !browser.grid, browser.sheet == nil { withAnimation(.spring(duration: 0.45)) { browser.searching = true } } }
     }
 
     // MARK: Marvin's places
@@ -93,7 +96,7 @@ struct RootView: View {
         if !style.welcomed { return Spot(x: w / 2, y: h * (wide ? 0.5 : 0.415), size: big * 0.94) }
         if browser.briefing != nil { return Spot(x: w - 62, y: safe.top + 44, size: 118) }
         if browser.grid {
-            let shape = DeckShape(full: full, safe: safe), floor = h - max(safe.bottom, 12) - 58, room = floor - shape.bottom, size = min(132, room * 1.08)
+            let shape = DeckShape(full: full, safe: safe), floor = browser.shelf == .zero ? h - max(safe.bottom, 12) - 54 : browser.shelf.minY, room = floor - shape.bottom, size = min(132, room * 1.08)
             return Spot(x: w / 2, y: shape.bottom + room * 0.53, size: max(size, 60), shown: room > 70, cloud: .right)
         }
         if browser.asking { return Spot(x: 66, y: max(askTop, safe.top + 60) - 24, size: 150) }

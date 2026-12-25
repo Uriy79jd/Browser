@@ -13,7 +13,8 @@ struct TabsView: View {
 
     var body: some View {
         let list = browser.tabs(private: browser.showsPrivate), shape = DeckShape(full: full, safe: safe), shut = locked && browser.showsPrivate
-        ZStack(alignment: .topLeading) {
+        ZStack {
+          ZStack(alignment: .topLeading) {
             Color.clear.contentShape(.rect).onTapGesture(perform: done)
             if shut || list.isEmpty {
                 VStack(spacing: 14) {
@@ -42,18 +43,23 @@ struct TabsView: View {
                     }
                 }
             }
-            controls.frame(width: full.width - 36).offset(x: 18, y: full.height - max(safe.bottom, 12) - 58)
+          }
+          .frame(width: full.width, height: full.height, alignment: .topLeading)
+          .gesture(DeckPan { deck.pan($0, shape: shape) })
+          .ignoresSafeArea()
+          // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
+          VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            controls.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.shelf = $0 }.padding(.horizontal, 14).padding(.bottom, 2)
+          }
         }
-        .frame(width: full.width, height: full.height, alignment: .topLeading)
-        .gesture(DeckPan { deck.pan($0, shape: shape) })
-        .ignoresSafeArea()
         .onAppear {
             deck.passed = { i, v in
                 Sounds.shared.pluck(0.35 + Double(i % 6) * 0.08, volume: 0.13); Haptics.shared.tick()
                 Marvin.shared.interest = CGPoint(x: v > 0 ? 0.8 : -0.8, y: 0.8); settle()
             }
             deck.left = { id in
-                if let t = browser.tabs.first(where: { $0.id == id }) { Haptics.shared.soft(); Sounds.shared.pluck(0.3, volume: 0.18); browser.close(t) }
+                if let t = browser.tabs.first(where: { $0.id == id }) { Haptics.shared.soft(); Sounds.shared.pluck(0.3, volume: 0.18); close(t) }
                 Marvin.shared.play(.munch)
             }
             begin(); check()
@@ -61,6 +67,18 @@ struct TabsView: View {
         .onDisappear { deck.stop(); Marvin.shared.interest = nil }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) }; offer() }
         .onChange(of: browser.showsPrivate) { _, _ in begin() }
+    }
+
+    /// Closes a tab. When there are none left, a new one opens by itself.
+    private func close(_ t: WebTab) {
+        let last = browser.tabs(private: t.isPrivate).count == 1
+        browser.close(t)
+        if last { refill(t.isPrivate) }
+    }
+    private func refill(_ wasPrivate: Bool) {
+        if wasPrivate, browser.tabs(private: false).contains(where: { $0.url != nil }) {
+            withAnimation(.spring(duration: 0.45)) { browser.showsPrivate = false }; Marvin.shared.hiding = false
+        } else { browser.new(); withAnimation(.spring(duration: 0.5)) { browser.grid = false } }
     }
 
     private func begin() {
@@ -91,21 +109,21 @@ struct TabsView: View {
 
     private var controls: some View {
         GlassEffectContainer(spacing: 4) {
-            HStack(spacing: 12) {
-                Orb(icon: browser.showsPrivate ? "sunglasses.fill" : "sunglasses", label: browser.showsPrivate ? "Show normal tabs" : "Show private tabs", size: 56) {
+            HStack(spacing: 10) {
+                Orb(icon: browser.showsPrivate ? "sunglasses.fill" : "sunglasses", label: browser.showsPrivate ? "Show normal tabs" : "Show private tabs", size: 52) {
                     Sounds.shared.toggle(!browser.showsPrivate); Haptics.shared.soft()
                     withAnimation(.spring(duration: 0.45)) { browser.showsPrivate.toggle() }
                     Marvin.shared.hiding = browser.showsPrivate; check()
                 }.glass(.circle, tint: browser.showsPrivate ? style.accent.opacity(0.35) : nil)
                 Button { browser.new(private: browser.showsPrivate); withAnimation(.spring(duration: 0.5)) { browser.grid = false } } label: {
-                    Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 56).contentShape(.capsule)
+                    Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 52).contentShape(.capsule)
                 }.buttonStyle(Press()).glass(.capsule, tint: style.accent)
+                Orb(icon: "checkmark", label: "Done", size: 52, action: done).glass(.circle)
                 Menu {
-                    Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); withAnimation(.spring) { browser.closeAll(private: browser.showsPrivate) } }
+                    Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); let p = browser.showsPrivate; withAnimation(.spring) { browser.closeAll(private: p) }; refill(p) }
                     if !browser.closed.isEmpty { Section("Closed recently") { ForEach(browser.closed.prefix(6)) { c in Button(c.title) { browser.reopen(c); withAnimation { browser.grid = false } } } } }
-                } label: { Image(systemName: "ellipsis").font(.system(size: 19, weight: .medium)).frame(width: 56, height: 56).contentShape(.circle) }
+                } label: { Image(systemName: "ellipsis").font(.system(size: 19, weight: .medium)).frame(width: 52, height: 52).contentShape(.circle) }
                 .foregroundStyle(style.ink).glass(.circle).accessibilityLabel("More")
-                Orb(icon: "checkmark", label: "Done", size: 56, action: done).glass(.circle)
             }
         }
     }
@@ -141,7 +159,11 @@ struct TabCard: View {
             }
     }
     @ViewBuilder private var picture: some View {
-        if tab.url == nil { Image("home-" + style.world.id).resizable().scaledToFill() }
+        if tab.url == nil {
+            Image("home-" + style.world.id).resizable().scaledToFill().overlay(alignment: .top) {      // Marvin as he looks today
+                Image(uiImage: Portrait.figure(hiding: tab.isPrivate)).resizable().interpolation(.high).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * 0.193)
+            }
+        }
         else if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill() }
         else {
             ZStack {

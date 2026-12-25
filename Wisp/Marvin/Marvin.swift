@@ -250,7 +250,14 @@ final class Marvin {
     /// Looking straight ahead, close up, for his picture.
     func portrait() -> DroidUniforms {
         var u = uniforms(1.2, lid: 1, still: true)
-        u.zoom = 1.12; u.bob = -0.42; u.halo = 0; u.gaze = .zero; u.yaw = 0; u.roll = 0; u.antX = 0.15
+        u.zoom = 1.12; u.bob = -0.42; u.halo = 0; u.power = 0.7; u.blush = 0.55; u.gaze = .zero; u.yaw = 0; u.roll = 0; u.antX = 0.15
+        return u
+    }
+
+    /// Standing still and facing you.
+    func figure(hiding: Bool) -> DroidUniforms {
+        var u = uniforms(1.2, lid: 1, still: true)
+        u.gaze = .zero; u.yaw = 0; u.roll = 0; u.antX = 0.15; u.armL = 0.12; u.armR = 0.12; u.power = 0.7; u.blush = 0.55; u.shades = hiding ? 1 : 0
         return u
     }
 

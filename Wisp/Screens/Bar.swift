@@ -8,6 +8,7 @@ struct Bar: View {
     @State private var words: [String] = []
     @State private var drag: CGFloat = 0
     @FocusState private var typing: Bool
+    @State private var began = Date.distantPast
     @Namespace private var space
     private var style: Style { .shared }
 
@@ -56,9 +57,10 @@ struct Bar: View {
         .animation(.spring(duration: 0.5, bounce: 0.22), value: home)
         .ignoresSafeArea(searching ? [] : .keyboard, edges: .bottom)
         .onChange(of: searching) { _, on in
-            if on { Sounds.shared.open(); Haptics.shared.soft(); Task { try? await Task.sleep(for: .milliseconds(60)); typing = true } } else { typing = false; words = [] }
+            if on { Sounds.shared.open(); Haptics.shared.soft(); focus() } else { typing = false; words = [] }
         }
-        .onChange(of: typing) { _, on in if !on, browser.searching { Task { try? await Task.sleep(for: .milliseconds(150)); if !typing, browser.searching { cancel() } } } }
+        .onAppear { if browser.searching { focus() } }      // the bar can arrive already searching, from the tab cards
+        .onChange(of: typing) { _, on in if !on, browser.searching, -began.timeIntervalSinceNow > 1 { Task { try? await Task.sleep(for: .milliseconds(150)); if !typing, browser.searching { cancel() } } } }
         .onChange(of: browser.draft) { _, d in if browser.searching { Sounds.shared.key(); guess(d) } }
         .task(id: browser.draft) {
             let q = browser.draft.trimmingCharacters(in: .whitespaces)
@@ -70,6 +72,10 @@ struct Bar: View {
         }
     }
 
+    private func focus() {
+        began = .now
+        Task { for wait in [60, 200, 350] { try? await Task.sleep(for: .milliseconds(wait)); guard browser.searching, !typing else { return }; typing = true } }
+    }
     private var seated: Bool { !browser.isHome && style.marvinOnPages && (browser.veil == nil || browser.veil?.opening == true) && browser.current.failure == nil }
     private func menu() { Sounds.shared.open(); browser.sheet = .menu }
     private func open() { Haptics.shared.soft(); Sounds.shared.say(.hello); Marvin.shared.forget(); Marvin.shared.play(.hop); browser.asking = true }
@@ -99,19 +105,23 @@ struct Bar: View {
                         } else {
                             if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 11 : 14)) }
                             else if !tab.secure { Image(systemName: "lock.open.trianglebadge.exclamationmark").font(.system(size: 13)).foregroundStyle(.orange).accessibilityLabel("Not secure") }
-                            Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).truncationMode(.middle)
+                            Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).minimumScaleFactor(0.82).truncationMode(.middle)
                         }
                     }
-                    .padding(.leading, small ? 18 : 20).padding(.trailing, small ? 18 : tab.loading && !home ? 42 : 20)
+                    .padding(.leading, small ? 18 : home ? 20 : 16).padding(.trailing, small ? 18 : home ? 20 : 38)
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .contentShape(.capsule)
                 }
                 .buttonStyle(Press())
-                .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityIdentifier("address")
+                .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(tab.refreshing ? "Reloading" : "").accessibilityIdentifier("address")
                 .simultaneousGesture(swipe(home))
                 .overlay(alignment: .trailing) {
-                    if tab.loading, !small, !home { Button { tab.stop() } label: { Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).opacity(0.7).frame(width: 44, height: 52).contentShape(.rect) }.buttonStyle(Press()).accessibilityLabel("Stop loading").transition(.opacity) }
+                    if !small, !home {      // reload, or stop while it loads
+                        Button { if tab.loading { tab.stop() } else { Sounds.shared.phrase([9, 12], glass: true, volume: 0.24, gap: 0.07); tab.reload() } } label: {
+                            Image(systemName: tab.loading ? "xmark" : "arrow.clockwise").font(.system(size: 14, weight: .semibold)).opacity(0.7).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 52).contentShape(.rect)
+                        }.buttonStyle(Press()).accessibilityLabel(tab.loading ? "Stop loading" : "Reload").accessibilityIdentifier("reload").transition(.opacity)
+                    }
                 }
             }
         }

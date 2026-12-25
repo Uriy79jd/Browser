@@ -308,12 +308,13 @@ static inline float4 droidRender(float2 pos, thread const DroidUniforms &u) {
     float facing = saturate(dot(n, -rd)), fres = pow(1.0 - facing, 4.5);
     float3 room = droidRoom(r, u);
     col = mix(col, base * room * 1.18 * (0.45 + 0.55 * ao), metal);
-    col += room * (0.035 + 0.40 * fres) * gloss * ao * (1.0 - metal * 0.6);
+    float dim = mix(0.42, 1.0, smoothstep(0.10, 0.75, dot(base, float3(0.3, 0.59, 0.11))));      // dark shells hold back the room, or its lights look like panels
+    col += room * (0.035 + 0.40 * fres * dim) * gloss * ao * (1.0 - metal * 0.6);
     float3 hv = normalize(key - rd);
     float hl = saturate(dot(n, hv));
     col += (pow(hl, 160.0) * 0.55 + pow(hl, 22.0) * 0.07) * gloss * day * shade;
     float3 sunDir = normalize(float3(0.18, 0.40, -0.90));
-    col += mix(u.sun.rgb, u.skyLow.rgb, 0.25) * pow(1.0 - facing, 2.8) * smoothstep(-0.5, 0.7, dot(n, sunDir) + 0.55) * 0.62 * (0.5 + 0.5 * ao);
+    col += mix(u.sun.rgb, u.skyLow.rgb, 0.25) * pow(1.0 - facing, 2.8) * smoothstep(-0.5, 0.7, dot(n, sunDir) + 0.55) * 0.62 * dim * (0.5 + 0.5 * ao);
     col += light * 0.10 * u.power * exp(-length(p - float3(0, -0.60, 0.50)) * 3.4) * ao + light * 0.12 * u.power * exp(-length(p - g.tip) * 3.4);
     col += emit;
     if (glassy > 0.0) {
