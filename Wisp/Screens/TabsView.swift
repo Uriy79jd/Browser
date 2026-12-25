@@ -14,7 +14,7 @@ struct TabsView: View {
     var body: some View {
         let list = browser.tabs(private: browser.showsPrivate), shape = DeckShape(full: full, safe: safe), shut = locked && browser.showsPrivate
         ZStack {
-          ZStack(alignment: .topLeading) {
+          Stage { ZStack(alignment: .topLeading) {
             Color.clear.contentShape(.rect).onTapGesture(perform: done)
             if shut || list.isEmpty {
                 VStack(spacing: 14) {
@@ -50,26 +50,24 @@ struct TabsView: View {
               let i = Int(deck.pos.x.rounded())
               if g.magnification > 1.18, !shut, list.indices.contains(i) { choose(list[i]) }
           })
-          .ignoresSafeArea()
+          }
           // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
           VStack(spacing: 0) {
             Spacer(minLength: 0)
-            controls.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.shelf = $0 }.padding(.horizontal, 14).padding(.bottom, 2)
+            controls.padding(.horizontal, 14).padding(.bottom, 2)
           }
         }
         .onAppear {
-            deck.passed = { i, v in
+            deck.passed = { i, _ in
                 Sounds.shared.pluck(0.35 + Double(i % 6) * 0.08, volume: 0.13); Haptics.shared.tick()
-                Marvin.shared.interest = CGPoint(x: v > 0 ? 0.8 : -0.8, y: 0.8); settle()
             }
             deck.left = { id in
                 if let t = browser.tabs.first(where: { $0.id == id }) { Haptics.shared.soft(); Sounds.shared.pluck(0.3, volume: 0.18); close(t) }
-                Marvin.shared.play(.munch)
             }
             begin(); check()
         }
-        .onDisappear { deck.stop(); Marvin.shared.interest = nil }
-        .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) }; offer() }
+        .onDisappear { deck.stop() }
+        .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
         .onChange(of: browser.showsPrivate) { _, _ in begin() }
     }
 
@@ -88,17 +86,10 @@ struct TabsView: View {
     private func begin() {
         let list = browser.tabs(private: browser.showsPrivate)
         deck.open(list.map(\.id), at: list.firstIndex { $0.id == browser.currentID } ?? max(list.count - 1, 0))
-        offer()
     }
-    private func settle() { Task { let mark = deck.pos.to; try? await Task.sleep(for: .seconds(0.9)); if deck.pos.to == mark { Marvin.shared.interest = CGPoint(x: 0, y: 0.75) } } }
-    /// Marvin notices copies and empty tabs.
-    private func offer() {
-        let extra = browser.clutter(private: browser.showsPrivate)
-        if extra.isEmpty || !style.marvinOffers { Marvin.shared.forget(); return }
-        Marvin.shared.think(.init(icon: "square.stack.3d.up", label: "Tidy \(extra.count)"), for: nil) {
-            Marvin.shared.forget(); Marvin.shared.play(.munch); Haptics.shared.arrive(); Sounds.shared.phrase([9, 7, 5], volume: 0.2, gap: 0.07)
-            for t in extra { browser.close(t) }
-        }
+    private func tidy(_ extra: [WebTab]) {
+        Haptics.shared.arrive(); Sounds.shared.phrase([9, 7, 5], volume: 0.2, gap: 0.07)
+        for t in extra { browser.close(t) }
     }
 
     @ViewBuilder private func menu(_ t: WebTab, _ shape: DeckShape) -> some View {
@@ -112,7 +103,8 @@ struct TabsView: View {
     }
 
     private var controls: some View {
-        GlassEffectContainer(spacing: 4) {
+        let extra = browser.clutter(private: browser.showsPrivate)
+        return GlassEffectContainer(spacing: 4) {
             HStack(spacing: 10) {
                 Orb(icon: browser.showsPrivate ? "sunglasses.fill" : "sunglasses", label: browser.showsPrivate ? "Show normal tabs" : "Show private tabs", size: 52) {
                     Sounds.shared.toggle(!browser.showsPrivate); Haptics.shared.soft()
@@ -124,6 +116,7 @@ struct TabsView: View {
                 }.buttonStyle(Press()).glass(.capsule, tint: style.accent)
                 Orb(icon: "checkmark", label: "Done", size: 52, action: done).glass(.circle)
                 Menu {
+                    if !extra.isEmpty { Button("Close \(extra.count) duplicate\(extra.count == 1 ? "" : "s")", systemImage: "square.stack.3d.up") { tidy(extra) } }
                     Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); let p = browser.showsPrivate; withAnimation(.spring) { browser.closeAll(private: p) }; refill(p) }
                     if !browser.closed.isEmpty { Section("Closed recently") { ForEach(browser.closed.prefix(6)) { c in Button(c.title) { browser.reopen(c); withAnimation { browser.grid = false } } } } }
                 } label: { Image(systemName: "ellipsis").font(.system(size: 19, weight: .medium)).frame(width: 52, height: 52).contentShape(.circle) }

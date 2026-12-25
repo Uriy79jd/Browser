@@ -109,7 +109,8 @@ final class FlowTests: XCTestCase {
 
         let y = bar.frame.midY / w.frame.height
         at(0.55, y).press(forDuration: 0.05, thenDragTo: at(0.15, y)); shows("Search", "past the last tab there is a new one"); sleep(2)
-        at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.com", "sliding the other way comes back"); sleep(2); save("t43-slid")
+        at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.com", "sliding the other way comes back"); sleep(2)
+        XCTAssertFalse(app.textFields["search"].exists, "a swipe never opens search"); save("t43-slid")
         app.webViews.firstMatch.pinch(withScale: 0.4, velocity: -2)
         XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t44-pinched")
     }
@@ -122,6 +123,7 @@ final class FlowTests: XCTestCase {
         let level = tabs.frame
         tabs.tap(); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 8)); sleep(2); save("t20-one-card")
         let done = app.buttons["Done"].frame
+        XCTAssertFalse(any(app, "marvin").isHittable, "Marvin stays out of the tab cards"); XCTAssertGreaterThan(any(app, "card-0").frame.minY, 90, "the cards start below the clock")
         XCTAssertEqual(done.midY, level.midY, accuracy: 1, "the buttons stay at the same height"); XCTAssertEqual(done.midX, level.midX, accuracy: 1.5)
         let w = app.windows.firstMatch
         w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)), withVelocity: .fast, thenHoldForDuration: 0)

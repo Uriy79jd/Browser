@@ -192,6 +192,8 @@ static inline float3 scenePaper(float2 q, float H, float t, float2 tilt, thread 
     return c;
 }
 
+#include "SceneMore.h"
+
 static inline float3 sceneRender(float2 pos, thread const SkyUniforms &u) {
     WorldColors w = u.world;
     float H = 0.5 * u.size.y / u.size.x, wide = u.size.x > u.size.y ? 1.7 : 1.0;
@@ -206,7 +208,13 @@ static inline float3 sceneRender(float2 pos, thread const SkyUniforms &u) {
     else if (n == 3) c = sceneSea(q, H, t, u.tilt, w);
     else if (n == 4) c = sceneDunes(q, H, t, u.tilt, w);
     else if (n == 5) c = sceneCity(q, H, t, w);
-    else c = scenePaper(q, H, t, u.tilt, w);
+    else if (n == 6) c = scenePaper(q, H, t, u.tilt, w);
+    else if (n == 7) c = scenePeaks(q, H, t, u.tilt, w);
+    else if (n == 8) c = sceneOrbit(q, H, t, u.tilt, w);
+    else if (n == 9) c = sceneMeadow(q, H, t, u.tilt, w);
+    else if (n == 10) c = sceneSnow(q, H, t, u.tilt, w);
+    else if (n == 11) c = sceneBlossom(q, H, t, u.tilt, w);
+    else c = sceneGlass(q, H, t, w);
     if (u.touchGlow > 0.001) c += w.sun.rgb * 0.16 * u.touchGlow * exp(-length(q - f) * 6.0);
     c = mix(c, w.top.rgb * 0.8, u.dim * 0.5);
     float g = n == 1 ? 0.050 : 0.018;

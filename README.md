@@ -3,7 +3,7 @@
 A calm browser for iPhone with a living sky and a droid called Marvin.
 
 - SwiftUI, WebKit and Metal, built with Xcode 27 for iOS 27 (runs on iOS 26 too). No dependencies, no account.
-- `Wisp/Art` holds the shaders: `SkyCore.h` (seven skies), `SceneCore.h` (seven more themes), `DroidCore.h` (Marvin), `VeilCore.h` (five loading animations)
+- `Wisp/Art` holds the shaders: `SkyCore.h` (nine skies), `SceneCore.h` and `SceneMore.h` (fifteen places and plain themes), `DroidCore.h` (Marvin), `VeilCore.h` and `VeilMore.h` (eleven loading animations)
 - `Wisp/Marvin/Marvin.swift` is how he moves and reacts. He never speaks: thoughts show as small pictures (`ThoughtView`)
 - `Wisp/Screens/Deck.swift` moves the stack of tab cards
 - `Wisp/Mind/Orders.swift` is what you can tell him to do in plain words

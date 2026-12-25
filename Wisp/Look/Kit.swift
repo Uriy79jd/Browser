@@ -6,6 +6,12 @@ struct Press: ButtonStyle {
     }
 }
 
+/// Full-screen content placed by exact position from the top left corner. It never changes the size or place of anything beside it.
+struct Stage<C: View>: View {
+    @ViewBuilder var content: C
+    var body: some View { Color.clear.allowsHitTesting(false).overlay(alignment: .topLeading) { content }.ignoresSafeArea() }
+}
+
 extension View {
     /// Glass that sits over web pages, a little more solid so text stays readable on anything.
     func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32) -> some View { glassEffect(.regular.tint(Color(uiColor: .systemBackground).opacity(solid)).interactive(), in: shape) }

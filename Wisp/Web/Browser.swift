@@ -29,7 +29,6 @@ final class Browser {
     @ObservationIgnored private var lastNudge = Date.distantPast
     var seat = CGRect.zero              // Marvin's place in the bar, and the small bar he peeks over
     var pill = CGRect.zero
-    var shelf = CGRect.zero             // the buttons under the tab cards
     var briefing: Brief?                // Browse for Me
     var sheet: Sheet?
     var collapsed = false
@@ -37,6 +36,7 @@ final class Browser {
     @ObservationIgnored private var fading: Task<Void, Never>?
     @ObservationIgnored private var limit: Task<Void, Never>?
     @ObservationIgnored private var notes = 0
+    @ObservationIgnored private var lastVeil: VeilStyle?
     @ObservationIgnored private let folder = URL.applicationSupportDirectory.appending(path: Demo.on ? "DemoSession" : "Session")
 
     var current: WebTab { tabs.first { $0.id == currentID } ?? tabs[0] }
@@ -150,7 +150,8 @@ final class Browser {
     }
 
     private func raise(_ t: WebTab, _ url: URL) {
-        let v = Veil(tab: t.id, style: Style.shared.veil, tint: Style.shared.light)
+        let v = Veil(tab: t.id, style: Style.shared.veilMix ? VeilStyle.allCases.filter { $0 != lastVeil }.randomElement()! : Style.shared.veil, tint: Style.shared.light)
+        lastVeil = v.style
         withAnimation(.easeOut(duration: 0.28)) { veil = v }
         notes = 0
         Marvin.shared.forget(); Marvin.shared.flying = true

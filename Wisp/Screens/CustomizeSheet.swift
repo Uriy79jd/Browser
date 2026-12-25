@@ -115,21 +115,22 @@ struct CustomizeSheet: View {
     private var loading: some View {
         part("Loading animation") {
             ScrollView(.horizontal) {
-                HStack(spacing: 12) {
+                LazyHStack(spacing: 12) {
                     ForEach(VeilStyle.allCases) { v in
-                        Button { style.veil = v; style.veilOn = true; Sounds.shared.depart(); Haptics.shared.double() } label: {
+                        Button { style.veil = v; style.veilOn = true; style.veilMix = false; Sounds.shared.depart(); Haptics.shared.double() } label: {
                             VStack(spacing: 8) {
                                 ZStack { Color(uiColor: .systemBackground); VeilView(world: style.world, style: v, tint: style.light, loops: true) }
                                     .frame(width: 104, height: 168).clipShape(.rect(cornerRadius: 22, style: .continuous))
-                                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style.accent, lineWidth: style.veil == v && style.veilOn ? 3.5 : 0) }
+                                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style.accent, lineWidth: style.veil == v && style.veilOn && !style.veilMix ? 3.5 : 0) }
                                 Text(v.name).label(15, .medium)
                             }
                         }.buttonStyle(Press()).accessibilityLabel(v.name).accessibilityAddTraits(style.veil == v ? .isSelected : [])
                     }
-                }.padding(.horizontal, 20)
+                }.padding(.horizontal, 20).frame(height: 202)
             }.scrollIndicators(.hidden).padding(.horizontal, -20)
             box {
                 toggle("Play when opening a page", $style.veilOn)
+                if style.veilOn { toggle("A different one each time", $style.veilMix) }
                 if style.veilOn { toggle("Also when following links", $style.veilLinks) }
             }
         }

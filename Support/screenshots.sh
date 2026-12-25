@@ -22,14 +22,14 @@ shot() { # name, wait, args...
 }
 send() { ( cd shots; rm -rf .git; git init -q -b wisp-shots; git add .; git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "$1"; git push -qf "$PUSH" wisp-shots ) || true; }
 shot 0-warm 20 -demo home
-for w in ${WORLDS:-dawn reef}; do shot "1-home-$w" 6 -demo home -world $w -shell 5 -outfit 1; done
-for v in ${VEILS:-0}; do shot "2-veil-$v" 6 -demo veil -world dawn -veilstyle $v -hold YES; done
+for w in ${WORLDS:-dawn cotton storm peaks orbit meadow snowfall blossom glass mint plum}; do shot "1-home-$w" 6 -demo home -world $w -shell 5 -outfit 1; done
+for v in ${VEILS:-5 6 7 8 9 10}; do shot "2-veil-$v" 6 -demo veil -world dawn -veilstyle $v -hold YES; done
 shot 3-page 14 -demo page -world dawn
 shot 3-page-dark 13 -demo page -world night -page 'https://html.duckduckgo.com/html/?q=clouds&kae=d'
 shot 3-page-apple 13 -demo page -world reef -page https://www.apple.com
 shot 3-failed 9 -demo page -world grove -page https://nothing.invalid
 shot 4-search 7 -demo search -world dawn
-shot 5-tabs 34 -demo tabs -world dusk
+shot 5-tabs 48 -demo tabs -world dusk
 shot 6-customize 7 -demo customize -world dawn
 shot 9-ask 14 -demo ask -world dawn
 shot 9-menu 13 -demo menu -world night

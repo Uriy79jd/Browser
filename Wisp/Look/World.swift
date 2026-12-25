@@ -11,7 +11,7 @@ struct World: Identifiable, Equatable {
     var id: String, name: String, line: String
     var dark: Bool
     var ink: UInt32, accent: UInt32, onAccent: UInt32
-    var otherAccent: UInt32 { ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691][id] ?? accent }
+    var otherAccent: UInt32 { ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468][id] ?? accent }
     var sky: [UInt32]            // top, mid, low, sun, lit, shade, magic
     var weather: [Float]         // light height, disc radius, stars, aurora, cover, rain, glow, disc height
     var root: Int, scale: [Int]
@@ -57,6 +57,26 @@ struct World: Identifiable, Equatable {
               sky: [0xBFD6F2, 0xE9DCF0, 0xF7D9DF, 0xFFFFFF, 0xA9C6F0, 0xC9B4D8, 0xF9C9CF], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "ink", name: "Ink", line: "Nearly black, easy on the eyes", dark: true, ink: 0xF1F0F6, accent: 0xC4BFFF, onAccent: 0x17181F,
               sky: [0x17181F, 0x232034, 0x0D0E13, 0x565C80, 0x1F2B3E, 0x0A0B10, 0x2E2138], weather: [0.3, 0, 0, 0, 1, 0, 0.4, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "cotton", name: "Cotton", line: "Candy clouds, soft as sugar", dark: false, ink: 0x35275A, accent: 0x7A3F9E, onAccent: 0xFFFFFF,
+              sky: [0x8FA9E6, 0xE9B6E0, 0xFFE3E6, 0xFFF6EE, 0xFFE6F2, 0xA58FD2, 0xBFF0E6], weather: [0.10, 0.25, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
+        World(id: "storm", name: "Storm", line: "Heavy cloud, light rain", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
+              sky: [0x1B2230, 0x3E4C5E, 0x8C98A0, 0xE9EEF2, 0xA9B4BE, 0x1C2430, 0xBFD6F5], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
+        World(id: "peaks", name: "Peaks", line: "Snowy mountains on still water", dark: true, ink: 0xF4F7FF, accent: 0xFFD9C4, onAccent: 0x1C2B55,
+              sky: [0x1C2B55, 0x5C79B4, 0xF2C2B6, 0xFFF3DF, 0xF3F6FF, 0x16233F, 0xFFD0B8], weather: [0.2, 0, 0.8, 0, 1, 0, 0.8, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 7),
+        World(id: "orbit", name: "Orbit", line: "High above a blue planet", dark: true, ink: 0xF1F3FF, accent: 0x9CD4FF, onAccent: 0x070A20,
+              sky: [0x05060F, 0x2A2F7A, 0x6FC2FF, 0xFFF1D8, 0xDCE9FF, 0x060A1E, 0x9A5BD0], weather: [0.3, 0, 1, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 8),
+        World(id: "meadow", name: "Meadow", line: "Long grass and fireflies", dark: true, ink: 0xFFF4E6, accent: 0xFFD79A, onAccent: 0x2A2440,
+              sky: [0x232A5C, 0x8A5C8E, 0xF6B07E, 0xFFE9BE, 0xF2A08C, 0x122A2C, 0xF4F59A], weather: [0.2, 0, 0, 0, 1, 0, 0.8, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 9),
+        World(id: "snowfall", name: "Snowfall", line: "Quiet pines, slow snow", dark: true, ink: 0xF3F7FF, accent: 0xBFD8FF, onAccent: 0x14253C,
+              sky: [0x16264A, 0x4A6A9C, 0xB9CBE4, 0xFFF2DC, 0xF0F5FF, 0x14253C, 0xDDE8FF], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 3, 5, 7, 10], scene: 10),
+        World(id: "blossom", name: "Blossom", line: "Petals coming off the branch", dark: false, ink: 0x4A2433, accent: 0xB23A63, onAccent: 0xFFFFFF,
+              sky: [0xBFD9EE, 0xF5B9C8, 0xFBEAEA, 0xFFE9A8, 0xFFF3F6, 0x5A3A44, 0xF08AA8], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 11),
+        World(id: "glass", name: "Stained Glass", line: "Sun through colored glass", dark: true, ink: 0xFFFBF2, accent: 0xFFD98A, onAccent: 0x2A1A10,
+              sky: [0x2B4FA8, 0x1F8F8C, 0xC23B5A, 0xFFD36B, 0xFFF0C9, 0x14121C, 0x7A3FA0], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 2, 4, 7, 9], scene: 12),
+        World(id: "mint", name: "Mint", line: "Cool, pale and fresh", dark: false, ink: 0x16382F, accent: 0x1F7A62, onAccent: 0xFFFFFF,
+              sky: [0xB9E8D8, 0xDDF3E4, 0xF6F8E4, 0xFFFFFF, 0xA6DCD2, 0xBFE3C8, 0xE8F2C4], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "plum", name: "Plum", line: "Deep, warm and dark", dark: true, ink: 0xFBEFF6, accent: 0xF7B1CC, onAccent: 0x34162B,
+              sky: [0x2A1836, 0x5B2A52, 0x1C1024, 0xF0A0B8, 0x7A2F5C, 0x140A1A, 0x3B2A6E], weather: [0.3, 0, 0, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
     ]
     static func named(_ id: String) -> World { all.first { $0.id == id } ?? all[0] }
 }
@@ -97,9 +117,9 @@ enum Lettering: String, CaseIterable, Identifiable {
 }
 
 enum VeilStyle: Int, CaseIterable, Identifiable {
-    case clouds, ripples, stars, silk, bloom
+    case clouds, ripples, stars, silk, bloom, comb, ink, aurora, sunrise, petals, bubbles
     var id: Int { rawValue }
-    var name: String { ["Clouds", "Ripples", "Stars", "Silk", "Bloom"][rawValue] }
+    var name: String { ["Clouds", "Ripples", "Stars", "Silk", "Bloom", "Honeycomb", "Ink", "Aurora", "Sunrise", "Petals", "Bubbles"][rawValue] }
 }
 
 enum Outfit: Int, CaseIterable, Identifiable {
@@ -128,6 +148,7 @@ final class Style {
     var glow: Int { didSet { d.set(glow, forKey: "glow") } }                          // 0 is the world's own
     var lettering: Lettering { didSet { d.set(lettering.rawValue, forKey: "lettering") } }
     var veil: VeilStyle { didSet { d.set(veil.rawValue, forKey: "veil") } }
+    var veilMix: Bool { didSet { d.set(veilMix, forKey: "veilMix") } }                // a different one each time
     var veilOn: Bool { didSet { d.set(veilOn, forKey: "veilOn") } }
     var veilLinks: Bool { didSet { d.set(veilLinks, forKey: "veilLinks") } }
     var sounds: Bool { didSet { d.set(sounds, forKey: "sounds"); Sounds.shared.isOn = sounds } }
@@ -168,7 +189,7 @@ final class Style {
         glow = d.integer(forKey: "glow")
         lettering = Lettering(rawValue: d.string(forKey: "lettering") ?? "") ?? .serif
         veil = VeilStyle(rawValue: d.integer(forKey: "veil")) ?? .clouds
-        veilOn = d.bool(forKey: "veilOn"); veilLinks = d.bool(forKey: "veilLinks")
+        veilOn = d.bool(forKey: "veilOn"); veilMix = d.bool(forKey: "veilMix"); veilLinks = d.bool(forKey: "veilLinks")
         sounds = d.bool(forKey: "sounds"); volume = d.double(forKey: "volume"); glassy = d.bool(forKey: "glassy")
         typing = d.bool(forKey: "typing"); haptics = d.bool(forKey: "haptics"); motion = d.double(forKey: "motion")
         marvin = d.string(forKey: "marvin") ?? "Marvin"
@@ -198,7 +219,8 @@ final class Style {
     /// Marvin's inner light, and the colour of loading.
     var light: UInt32 {
         if glow > 0, glow < Self.glows.count { return Self.glows[glow] }
-        return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF][world.id] ?? 0xFFC861
+        return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF,
+                "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "plum": 0xFFA3C4][world.id] ?? 0xFFC861
     }
     /// Set while a web page fills the screen: true over a bright page, false over a dark one.
     var pageLight: Bool?

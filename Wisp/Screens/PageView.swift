@@ -87,7 +87,7 @@ struct FailureView: View {
                 }
                 .padding(.top, 10)
             }
-            .padding(.horizontal, 34).padding(.bottom, 60)
+            .padding(.horizontal, 34).padding(.bottom, 60).shadow(color: s.world.dark ? .black.opacity(0.45) : .clear, radius: 8)
         }
         .foregroundStyle(s.ink)
     }

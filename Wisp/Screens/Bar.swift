@@ -96,7 +96,6 @@ struct Bar: View {
                 }
                 .padding(.leading, 18).padding(.trailing, 6)
             } else {
-                Button { start(tab) } label: {
                     HStack(spacing: 8) {
                         if home {
                             Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .medium)).opacity(0.7)
@@ -112,10 +111,9 @@ struct Bar: View {
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .contentShape(.capsule)
-                }
-                .buttonStyle(Press())
+                    .gesture(swipe(home).exclusively(before: TapGesture().onEnded { start(tab) }))
+                    .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { start(tab) }
                 .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(tab.refreshing ? "Reloading" : "").accessibilityIdentifier("address")
-                .simultaneousGesture(swipe(home))
                 .overlay(alignment: .trailing) {
                     if !small, !home {      // reload, or stop while it loads
                         Button { if tab.loading { tab.stop() } else { Sounds.shared.phrase([9, 12], glass: true, volume: 0.24, gap: 0.07); tab.reload() } } label: {

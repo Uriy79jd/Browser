@@ -8,12 +8,12 @@ struct DeckShape: Equatable {
     private static let a = 0.45
 
     init(full: CGSize, safe: UIEdgeInsets) {
-        let tall = full.height > full.width, room = full.height - safe.top - 46 - max(safe.bottom, 12) - 72
-        let ratio: CGFloat = tall ? 1.82 : 0.62, space = tall ? max(room - 150, room * 0.8) : room
-        var w = min(full.width * 0.69, 430)
-        if w * ratio > space { w = max(80, space / ratio) }
+        let tall = full.height > full.width, room = full.height - safe.top - 46 - max(safe.bottom, 12) - 54 - 22
+        let ratio: CGFloat = tall ? 2.0 : 0.62
+        var w = min(full.width * 0.735, 460)
+        if w * ratio > room { w = max(80, room / ratio) }
         card = CGSize(width: w, height: w * ratio)
-        left = (full.width - w) / 2; top = safe.top + 46; bottom = top + w * ratio
+        left = (full.width - w) / 2; top = safe.top + 46 + max(0, room - w * ratio) * 0.42; bottom = top + w * ratio
         reach = Double(max(left - 1, 1)) / log(1 + Self.a)
         bend = log(max(1.5, (exp(Double(full.width * 0.70 - 1) / reach) - 1) / Self.a))
     }

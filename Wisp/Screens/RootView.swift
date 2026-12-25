@@ -21,8 +21,7 @@ struct RootView: View {
         let start = browser.isHome || browser.turning, showing = !browser.isHome || (browser.turning && browser.current.ahead != nil)
         let far = full.width + 14, round: CGFloat = still ? 0 : 44
         ZStack {
-            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { full = $0; browser.width = $0.width }.ignoresSafeArea().ignoresSafeArea(.keyboard)
-            Color.clear.onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safe = UIEdgeInsets(top: $0.top, left: $0.leading, bottom: $0.bottom, right: $0.trailing) }.ignoresSafeArea(.keyboard).allowsHitTesting(false)
+            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { _ in measure() }.ignoresSafeArea().ignoresSafeArea(.keyboard)
 
             SkyView(world: style.world, paused: page && still && browser.veil == nil && browser.briefing == nil && !browser.searching && browser.sheet == nil,
                     lift: browser.searching ? 0.5 : browser.grid ? 0.8 : 0, dim: 0, touch: touch)
@@ -45,10 +44,10 @@ struct RootView: View {
                         .opacity(browser.grid ? 0 : 1).transition(.opacity)
                 }
                 if browser.sliding != 0 {
-                    TabPeek(tab: browser.neighbour(browser.sliding), full: full, safe: safe).clipShape(.rect(cornerRadius: round, style: .continuous))
-                        .offset(x: (browser.side + CGFloat(browser.sliding)) * far).ignoresSafeArea().allowsHitTesting(false).transition(.identity)
+                    Stage { TabPeek(tab: browser.neighbour(browser.sliding), full: full, safe: safe).clipShape(.rect(cornerRadius: round, style: .continuous)).offset(x: (browser.side + CGFloat(browser.sliding)) * far) }
+                        .allowsHitTesting(false).transition(.identity)
                 }
-                if let c = browser.cover { TabPeek(tab: c, full: full, safe: safe).ignoresSafeArea().allowsHitTesting(false).transition(.opacity) }
+                if let c = browser.cover { Stage { TabPeek(tab: c, full: full, safe: safe) }.allowsHitTesting(false).transition(.opacity) }
                 if let v = browser.veil {
                     VeilView(world: style.world, style: v.style, tint: v.tint, progress: browser.current.progress, opening: v.opening) { browser.veilOpened() }
                         .id(v.id).ignoresSafeArea().allowsHitTesting(!v.opening).transition(.asymmetric(insertion: .opacity, removal: .identity))
@@ -89,7 +88,7 @@ struct RootView: View {
             .preferredColorScheme(style.world.dark ? .dark : .light).tint(style.accent)
         }
         .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { openGrid() } }
-        .onAppear { marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
+        .onAppear { measure(); marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
     }
 
     /// Nothing is lying over the page.
@@ -107,6 +106,13 @@ struct RootView: View {
         }
     }
 
+    /// The window knows its own size and margins, whatever is on it.
+    private func measure() {
+        guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
+        if full != w.bounds.size { full = w.bounds.size }
+        if safe != w.safeAreaInsets { safe = w.safeAreaInsets }
+        browser.width = w.bounds.width
+    }
     /// Opens with the keyboard up, if that is how you like your new tabs.
     private func ready() {
         guard style.readyToType, style.welcomed, browser.isHome, !Demo.on else { return }
@@ -126,12 +132,9 @@ struct RootView: View {
         if !style.welcomed, naming { return Spot(x: w / 2, y: h * 0.325, size: big * 0.62) }
         if !style.welcomed { return Spot(x: w / 2, y: h * (wide ? 0.5 : 0.415), size: big * 0.94) }
         if browser.briefing != nil { return Spot(x: w - 62, y: safe.top + 44, size: 118) }
-        if browser.grid {
-            let shape = DeckShape(full: full, safe: safe), floor = browser.shelf == .zero ? h - max(safe.bottom, 12) - 54 : browser.shelf.minY, room = floor - shape.bottom, size = min(132, room * 1.08)
-            return Spot(x: w / 2, y: shape.bottom + room * 0.53, size: max(size, 60), shown: room > 70, cloud: .right)
-        }
+        if browser.grid { return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: h + 70, size: 96, shown: false) }        // the cards have the screen to themselves
         if browser.asking { return Spot(x: 66, y: max(askTop, safe.top + 60) - 24, size: 150) }
-        if browser.searching { return Spot(x: w - 74, y: max(safe.top + 56, panelTop - 34), size: 138, cloud: .left) }
+        if browser.searching { return Spot(x: w - 74, y: max(safe.top + 54, panelTop - 42), size: 132, cloud: .left) }
         if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: h / 2 - 0.04 * w + min(210, h * 0.5) * 0.13, size: min(210, h * 0.5)) }
         if browser.atStart { return Spot(x: wide ? w * 0.5 : w / 2, y: h * (wide ? 0.46 : 0.37), size: wide ? h * 0.62 : big, cloud: .below) }
         if browser.current.failure != nil { return Spot(x: w / 2, y: safe.top + h * 0.17, size: min(w * 0.56, h * 0.3)) }

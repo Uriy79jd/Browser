@@ -169,6 +169,8 @@ static inline float4 veilBloom(float2 q, float R, thread const VeilUniforms &u) 
     return float4(saturate(col) * a, a);
 }
 
+#include "VeilMore.h"
+
 static inline float4 veilRender(float2 pos, int style, thread const VeilUniforms &u) {
     float2 q = float2(pos.x - 0.5 * u.size.x, 0.5 * u.size.y - pos.y) / u.size.x;   // -0.5...0.5 across
     q.y -= 0.04;
@@ -178,7 +180,13 @@ static inline float4 veilRender(float2 pos, int style, thread const VeilUniforms
     else if (style == 1) c = veilRipples(q, R, u);
     else if (style == 2) c = veilStars(q, R, u);
     else if (style == 3) c = veilSilk(q, R, u);
-    else c = veilBloom(q, R, u);
+    else if (style == 4) c = veilBloom(q, R, u);
+    else if (style == 5) c = veilComb(q, R, u);
+    else if (style == 6) c = veilInk(q, R, u);
+    else if (style == 7) c = veilAurora(q, R, u);
+    else if (style == 8) c = veilSunrise(q, R, u);
+    else if (style == 9) c = veilPetals(q, R, u);
+    else c = veilBubbles(q, R, u);
     float g = (hash21(pos + fract(u.time) * 61.0) - 0.5) * 0.016 * c.a;
     return float4(clamp(c.r + g, 0.0, 1.0), clamp(c.g + g, 0.0, 1.0), clamp(c.b + g, 0.0, 1.0), saturate(c.a));
 }
