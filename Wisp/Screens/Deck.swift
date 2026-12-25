@@ -91,7 +91,7 @@ final class Deck: NSObject {
         let e = birth(d), over = max(0, e - 1)
         func ease(_ a: Double, _ b: Double) -> CGFloat { let t = max(0, min(1, (e - a) / (b - a))); return CGFloat(t * t * (3 - 2 * t)) }
         func go(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
-        let head = ease(0, 0.80), foot = ease(0.34, 1), side = ease(0.10, 0.92)
+        let head = ease(0, 0.80), foot = ease(0.42, 1), side = ease(0.10, 0.92)
         let w = go(o.width, end.width, side) * (1 + over * 0.10), top = go(o.minY, end.minY, head) - over * 26, low = go(o.maxY, end.maxY, foot) - over * 10
         let r = CGRect(x: go(o.midX, end.midX, side) - w / 2, y: top, width: w, height: max(low - top, 20))
         return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.10, 0.50)))
@@ -180,14 +180,14 @@ struct Melt: View {
         if e < 0.98 {
             Rectangle().fill(.regularMaterial).mask {
                 Canvas { g, _ in
-                    g.addFilter(.alphaThreshold(min: 0.5, color: .black)); g.addFilter(.blur(radius: 11))
+                    g.addFilter(.alphaThreshold(min: 0.5, color: .black)); g.addFilter(.blur(radius: 8))
                     g.drawLayer { l in
-                        let gap = from.minY - card.maxY, left = max(0, 1 - max(0, gap) / 96)       // how much of the neck is left
+                        let gap = from.minY - card.maxY, left = max(0, min(1, 1.12 - max(0, gap) / 52))       // how much of the neck is left
                         let pool = from.insetBy(dx: from.width * 0.5 * (1 - left) * 0.7, dy: from.height * 0.5 * (1 - left) * 0.5)
                         if left > 0.02 { l.fill(Path(roundedRect: pool, cornerRadius: pool.height / 2, style: .continuous), with: .color(.black)) }
                         l.fill(Path(roundedRect: card, cornerRadius: corner, style: .continuous), with: .color(.black))
                         if gap > -30, left > 0.02 {
-                            let a = card.width * 0.42 * left, b = from.width * 0.46 * left, waist = min(a, b) * left * left * 0.55 + 5 * left, y0 = card.maxY - 24, y1 = from.minY + 12, x0 = card.midX, x1 = from.midX, m = (y0 + y1) / 2, xm = (x0 + x1) / 2
+                            let a = card.width * 0.42 * left, b = from.width * 0.46 * left, waist = min(a, b) * left * 0.62 + 7 * left, y0 = card.maxY - 24, y1 = from.minY + 12, x0 = card.midX, x1 = from.midX, m = (y0 + y1) / 2, xm = (x0 + x1) / 2
                             var neck = Path()
                             neck.move(to: CGPoint(x: x0 - a, y: y0)); neck.addQuadCurve(to: CGPoint(x: xm - waist, y: m), control: CGPoint(x: xm - waist * 1.2, y: y0 + (m - y0) * 0.45))
                             neck.addQuadCurve(to: CGPoint(x: x1 - b, y: y1), control: CGPoint(x: xm - waist * 1.2, y: m + (y1 - m) * 0.55)); neck.addLine(to: CGPoint(x: x1 + b, y: y1))
@@ -197,7 +197,7 @@ struct Melt: View {
                     }
                 }
             }
-            .opacity(1 - max(0, (e - 0.80) / 0.18)).allowsHitTesting(false).accessibilityHidden(true)
+            .opacity(1 - max(0, (e - 0.90) / 0.08)).allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }
