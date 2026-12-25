@@ -112,8 +112,10 @@ final class FlowTests: XCTestCase {
         at(0.55, y).press(forDuration: 0.05, thenDragTo: at(0.15, y)); shows("Search", "past the last tab there is a new one"); sleep(2)
         at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.com", "sliding the other way comes back"); sleep(2)
         XCTAssertFalse(app.textFields["search"].exists, "a swipe never opens search"); save("t43-slid")
+        at(0.4, y).press(forDuration: 0.05, thenDragTo: at(0.4, 0.45)); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "swiping up from the bar draws the tabs out"); sleep(1); save("t44-risen")
+        any(app, "card-0").tap(); shows("example.com", "a card opens"); sleep(2)
         app.webViews.firstMatch.pinch(withScale: 0.4, velocity: -2)
-        XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t44-pinched")
+        XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t45-pinched")
     }
 
     /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.
@@ -123,9 +125,9 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(tabs.waitForExistence(timeout: 30)); sleep(1)
         let level = tabs.frame
         tabs.tap(); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 8)); sleep(2); save("t20-one-card")
-        let done = app.buttons["Done"].frame
+        let done = app.buttons["More"].firstMatch.frame, menu = level.offsetBy(dx: 62, dy: 0)
         XCTAssertFalse(any(app, "marvin").isHittable, "Marvin stays out of the tab cards"); XCTAssertGreaterThan(any(app, "card-0").frame.minY, 90, "the cards start below the clock")
-        XCTAssertEqual(done.midY, level.midY, accuracy: 1, "the buttons stay at the same height"); XCTAssertEqual(done.midX, level.midX, accuracy: 1.5)
+        XCTAssertEqual(done.midY, level.midY, accuracy: 1, "the buttons stay at the same height"); XCTAssertEqual(done.midX, menu.midX, accuracy: 1.5); XCTAssertFalse(app.buttons["Done"].exists)
         let w = app.windows.firstMatch
         w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)), withVelocity: .fast, thenHoldForDuration: 0)
         XCTAssertTrue(app.textFields["search"].waitForExistence(timeout: 6), "a new tab opens"); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4), "with the keyboard up"); sleep(1); save("t21-ready")

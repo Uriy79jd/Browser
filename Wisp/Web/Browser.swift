@@ -29,6 +29,11 @@ final class Browser {
     @ObservationIgnored private var lastNudge = Date.distantPast
     var seat = CGRect.zero              // Marvin's place in the bar, and the small bar he peeks over
     var pill = CGRect.zero
+    var address = CGRect.zero, stack = CGRect.zero     // the address and the tabs button
+    /// Where the tab cards come from, and whether a finger is still drawing them out.
+    @ObservationIgnored var origin: CGPoint?
+    var rising = false
+    var lift: CGFloat = 0
     var briefing: Brief?                // Browse for Me
     var sheet: Sheet?
     var collapsed = false

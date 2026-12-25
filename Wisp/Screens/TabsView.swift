@@ -30,15 +30,24 @@ struct TabsView: View {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
                     if d > -3.6, d < 2.8 {
+                        let born = deck.birth(d), out = deck.gone(t.id), sway = deck.sway(t.id)
+                        let travel = deck.path(d, to: CGPoint(x: shape.x(d) + shape.card.width / 2, y: shape.top + shape.card.height / 2))
+                        let whole: CGFloat = (1 - 0.30 * out) * (0.09 + 0.91 * born), lean: Double = Double(sway) * 0.055 * min(1, max(0, -Double(up) / 160))
+                        let seen: Double = max(0, min(1, (d + 3.6) / 0.8)) * (1 - max(0, out - 0.50) * 2) * min(1, born * 5), drift: CGFloat = sway * max(0, min(1, -up / 60))
                         TabCard(tab: t, d: d, size: shape.card)
                             .scaleEffect(shape.scale(d), anchor: .leading)
-                            .opacity(max(0, min(1, (d + 3.6) / 0.8)))
+                            // Thrown away, it leans back, shrinks and melts into light.
+                            .rotation3DEffect(.degrees(out * 34), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.45)
+                            .rotationEffect(.degrees(lean), anchor: .bottom)
+                            .scaleEffect(whole)
+                            .blur(radius: max(0, out - 0.45) * 16)
+                            .opacity(seen)
                             .contentShape(.rect)
                             .onTapGesture { choose(t) }
                             .contextMenu { menu(t, shape) }
                             .accessibilityElement(children: .ignore).accessibilityLabel(t.name).accessibilityAddTraits(.isButton).accessibilityIdentifier("card-\(i)")
                             .accessibilityAction { choose(t) }.accessibilityAction(named: "Close") { deck.dismiss(t.id, shape: shape) }
-                            .offset(x: shape.x(d), y: shape.top + up)
+                            .offset(x: shape.x(d) + drift + travel.width, y: shape.top + up + travel.height)
                             .zIndex(Double(i))
                     }
                 }
@@ -54,7 +63,7 @@ struct TabsView: View {
           // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
           VStack(spacing: 0) {
             Spacer(minLength: 0)
-            controls.padding(.horizontal, 14).padding(.bottom, 2)
+            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(browser.grid ? 1 : 0).allowsHitTesting(browser.grid)
           }
         }
         .onAppear {
@@ -62,13 +71,17 @@ struct TabsView: View {
                 Sounds.shared.pluck(0.35 + Double(i % 6) * 0.08, volume: 0.13); Haptics.shared.tick()
             }
             deck.left = { id in
-                if let t = browser.tabs.first(where: { $0.id == id }) { Haptics.shared.soft(); Sounds.shared.pluck(0.3, volume: 0.18); close(t) }
+                guard let t = browser.tabs.first(where: { $0.id == id }) else { return }
+                Haptics.shared.soft(); Sounds.shared.pluck(0.3, volume: 0.18)
+                let at = CGPoint(x: shape.x(max(-1, min(1, deck.distance(id)))) + shape.card.width / 2 + deck.sway(id), y: max(safe.top + 30, shape.top + shape.card.height / 2 + deck.lift(id)))
+                Motes.shared.pop(at, 34, force: 210)
+                close(t)
             }
             begin(); check()
         }
         .onDisappear { deck.stop() }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
-        .onChange(of: browser.showsPrivate) { _, _ in begin() }
+        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGPoint(x: 40, y: full.height - max(safe.bottom, 12) - 28); begin() }        // out of the glasses button
     }
 
     /// Closes a tab. When there are none left, a new one opens by itself.
@@ -85,11 +98,15 @@ struct TabsView: View {
 
     private func begin() {
         let list = browser.tabs(private: browser.showsPrivate)
-        deck.open(list.map(\.id), at: list.firstIndex { $0.id == browser.currentID } ?? max(list.count - 1, 0))
+        deck.open(list.map(\.id), at: list.firstIndex { $0.id == browser.currentID } ?? max(list.count - 1, 0), from: browser.origin, held: browser.rising)
     }
+    /// Sends several cards off one after another. The ones out of sight just close.
     private func tidy(_ extra: [WebTab]) {
+        let shape = DeckShape(full: full, safe: safe)
         Haptics.shared.arrive(); Sounds.shared.phrase([9, 7, 5], volume: 0.2, gap: 0.07)
-        for t in extra { browser.close(t) }
+        let seen = extra.filter { let d = deck.distance($0.id); return d > -3.6 && d < 2.8 }
+        for t in extra where !seen.contains(where: { $0.id == t.id }) { browser.close(t) }
+        for (i, t) in seen.reversed().enumerated() { Task { try? await Task.sleep(for: .seconds(Double(i) * 0.07)); deck.dismiss(t.id, shape: shape) } }
     }
 
     @ViewBuilder private func menu(_ t: WebTab, _ shape: DeckShape) -> some View {
@@ -114,10 +131,9 @@ struct TabsView: View {
                 Button { browser.new(private: browser.showsPrivate); withAnimation(.spring(duration: 0.5)) { browser.grid = false } } label: {
                     Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 52).contentShape(.capsule)
                 }.buttonStyle(Press()).glass(.capsule, tint: style.accent)
-                Orb(icon: "checkmark", label: "Done", size: 52, action: done).glass(.circle)
                 Menu {
                     if !extra.isEmpty { Button("Close \(extra.count) duplicate\(extra.count == 1 ? "" : "s")", systemImage: "square.stack.3d.up") { tidy(extra) } }
-                    Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); let p = browser.showsPrivate; withAnimation(.spring) { browser.closeAll(private: p) }; refill(p) }
+                    Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); tidy(browser.tabs(private: browser.showsPrivate)) }
                     if !browser.closed.isEmpty { Section("Closed recently") { ForEach(browser.closed.prefix(6)) { c in Button(c.title) { browser.reopen(c); withAnimation { browser.grid = false } } } } }
                 } label: { Image(systemName: "ellipsis").font(.system(size: 19, weight: .medium)).frame(width: 52, height: 52).contentShape(.circle) }
                 .foregroundStyle(style.ink).glass(.circle).accessibilityLabel("More")
@@ -158,7 +174,7 @@ struct TabCard: View {
     @ViewBuilder private var picture: some View {
         if tab.url == nil {
             Image("home-" + style.world.id).resizable().scaledToFill().overlay(alignment: .top) {      // Marvin as he looks today
-                MarvinStill(look: Look(shades: tab.isPrivate ? 1 : 0)).foregroundStyle(style.chosen ?? style.world.face).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * style.world.discAt - 0.15 - 0.46))
+                MarvinStill(look: Look(shades: tab.isPrivate ? 1 : 0)).foregroundStyle(style.chosen ?? Color(style.world.ink)).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * RootView.perch - 0.15 - 0.46))
             }
         }
         else if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill() }

@@ -3,10 +3,13 @@ import SwiftUI
 /// The glass bar at the bottom. It holds the address, opens into search, and shrinks out of the way while you read.
 struct Bar: View {
     @Binding var panelTop: CGFloat
-    var openGrid: () -> Void
+    var openGrid: (CGPoint?) -> Void
+    var rise: (CGFloat) -> Void
+    var drop: (Bool, CGFloat) -> Void
     @State private var browser = Browser.shared
     @State private var words: [String] = []
     @State private var drag: CGFloat = 0
+    @State private var upward: Bool?         // which way this swipe is going
     @FocusState private var typing: Bool
     @State private var began = Date.distantPast
     private var style: Style { .shared }
@@ -33,8 +36,8 @@ struct Bar: View {
                             .contextMenu { if !home, !away { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
                             .pageGlass(.circle, solid).melted(home || away, size, .trailing)
                         address(tab, small: small).zIndex(1)
-                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away, action: openGrid)
-                            .pageGlass(.circle, solid).melted(away, size, .leading)
+                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away) { openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY)) }
+                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.melted(away, size, .leading)
                         // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
                         Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, faded: away || seated) { seated ? self.open() : menu() }
                             .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
@@ -120,23 +123,24 @@ struct Bar: View {
         }
         .frame(minHeight: small ? 30 : 52)
         .fixedSize(horizontal: small, vertical: true)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if small { browser.pill = $0 } }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.address = $0; if small { browser.pill = $0 } }
         .pageGlass(.capsule, home ? 0 : small ? 0.55 : 0.32)
         .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil, color: Color(style.light)) }
     }
 
-    /// Sideways slides between tabs, up opens them all.
+    /// Sideways slides between tabs. Up draws the tab cards out of the bar, as far as your finger goes.
     private func swipe(_ home: Bool) -> some Gesture {
         DragGesture(minimumDistance: 10)
             .onChanged { g in
                 let x = g.translation.width, y = g.translation.height
-                guard browser.sliding != 0 || abs(x) > abs(y) else { return }
-                drag = x; browser.slide(x)
+                if upward == nil { upward = -y > abs(x) }
+                if upward == true { rise(max(0, min(1, (-y - 8) / 250))) } else { drag = x; browser.slide(x) }
             }
             .onEnded { g in
                 let x = g.translation.width, y = g.translation.height
                 withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
-                if y < -40, abs(y) > abs(x), browser.sliding == 0 { browser.side = 0; openGrid() } else { browser.letSlide(x, g.predictedEndTranslation.width) }
+                if upward == true { drop(-y > 76 || -g.predictedEndTranslation.height > 190, max(0, -g.velocity.height / 250)) } else { browser.letSlide(x, g.predictedEndTranslation.width) }
+                upward = nil
             }
     }
 

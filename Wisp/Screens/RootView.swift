@@ -17,7 +17,7 @@ struct RootView: View {
     private var style: Style { .shared }
 
     var body: some View {
-        let page = !browser.isHome && !browser.grid, still = !browser.turning && browser.sliding == 0 && browser.side == 0 && browser.squeeze == 0
+        let page = !browser.isHome && !browser.grid, still = !browser.turning && browser.sliding == 0 && browser.side == 0 && browser.squeeze == 0 && browser.lift == 0 && !browser.grid
         let start = browser.isHome || browser.turning, showing = !browser.isHome || (browser.turning && browser.current.ahead != nil)
         let far = full.width + 14, round: CGFloat = still ? 0 : 44
         ZStack {
@@ -30,18 +30,18 @@ struct RootView: View {
 
             if style.welcomed {
                 if start {
-                    HomeView(full: full, safe: safe, touch: $touch).opacity(browser.searching || browser.grid || browser.briefing != nil ? 0 : 1)
+                    HomeView(full: full, safe: safe, touch: $touch).opacity(browser.searching || browser.grid || browser.briefing != nil ? 0 : 1 - Double(browser.lift))
                         .animation(.easeInOut(duration: 0.3), value: browser.searching)
-                        .scaleEffect(browser.isHome ? browser.shrink : 1).offset(x: browser.isHome ? browser.side * far : 0).transition(.opacity)
+                        .scaleEffect(browser.isHome ? browser.shrink * (1 - 0.10 * browser.lift) : 1).offset(x: browser.isHome ? browser.side * far : 0).transition(.opacity)
                         .simultaneousGesture(MagnifyGesture(minimumScaleDelta: 0.03).onChanged { browser.squeezed($0.magnification) }.onEnded { browser.letGo($0.magnification) })
                 }
                 if showing {
                     PageView(tab: browser.current, safe: safe, collapsed: browser.collapsed)
                         .clipShape(.rect(cornerRadius: round, style: .continuous))
                         .overlay(alignment: .leading) { if browser.turning { LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .leading, endPoint: .trailing).frame(width: 26).offset(x: -26).allowsHitTesting(false) } }
-                        .scaleEffect(browser.shrink).offset(x: ((browser.isHome ? 1 : 0) + browser.edge) * full.width + browser.side * far)
+                        .scaleEffect(browser.shrink * (browser.grid ? 0.88 : 1 - 0.12 * browser.lift)).offset(x: ((browser.isHome ? 1 : 0) + browser.edge) * full.width + browser.side * far)
                         .id(browser.currentID).ignoresSafeArea()
-                        .opacity(browser.grid ? 0 : 1).transition(.opacity)
+                        .opacity(browser.grid ? 0 : 1 - Double(browser.lift) * 0.9).transition(.opacity)
                 }
                 if browser.sliding != 0 {
                     Stage { TabPeek(tab: browser.neighbour(browser.sliding), full: full, safe: safe).clipShape(.rect(cornerRadius: round, style: .continuous)).offset(x: (browser.side + CGFloat(browser.sliding)) * far) }
@@ -52,14 +52,14 @@ struct RootView: View {
                     VeilView(world: style.world, style: v.style, tint: v.tint, progress: browser.current.progress, opening: v.opening) { browser.veilOpened() }
                         .id(v.id).ignoresSafeArea().allowsHitTesting(!v.opening).transition(.asymmetric(insertion: .opacity, removal: .identity))
                 }
-                if browser.grid { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).transition(.opacity).zIndex(2) }
+                if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).transition(.opacity).zIndex(2) }
                 if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(3) }
                 if let b = browser.briefing { BriefView(brief: b, safe: safe).transition(.opacity.combined(with: .offset(y: 30))).zIndex(4) }
                 if browser.asking, let t = Optional(browser.current), t.url != nil {
                     AskView(tab: t, top: $askTop).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
                 if !browser.grid, browser.briefing == nil, !browser.asking {
-                    Bar(panelTop: $panelTop, openGrid: openGrid).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
+                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
                 }
             }
             droid.zIndex(browser.asking || browser.briefing != nil ? 5.5 : 6.5)
@@ -87,7 +87,7 @@ struct RootView: View {
             }
             .preferredColorScheme(style.world.dark ? .dark : .light).tint(style.accent)
         }
-        .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { openGrid() } }
+        .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { browser.squeeze > 0 ? openGrid(nil) : openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY)) } }
         .onAppear { measure(); marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
     }
 
@@ -121,45 +121,44 @@ struct RootView: View {
 
     // MARK: Marvin's places
 
-    private struct Spot: Equatable { var x, y, size: CGFloat; var shown = true; var ground = Ground.open; var tucked = false; var cloud = Cloud.none; var weight = 1.0 }
-    /// What he is drawn on: the theme itself, glass or a page, or a light of his own while a page loads.
-    private enum Ground { case open, glass, lamp }
+    private struct Spot: Equatable { var x, y, size: CGFloat; var shown = true; var tucked = false; var cloud = Cloud.none; var weight = 1.0 }
     /// Where his thoughts float, seen from him.
     private enum Cloud { case none, below, left, above, over }
 
+    /// How far down the screen he floats.
+    static let perch = 0.352
+
     private var spot: Spot {
-        let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : style.world.discAt)
+        let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : Self.perch)
         if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
-        if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, ground: .glass, weight: 1.1) }
+        if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
         if browser.grid { return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: h + 70, size: 96, shown: false) }        // the cards have the screen to themselves
-        if browser.asking { return Spot(x: 62, y: max(askTop, safe.top) + 42, size: 92, ground: .glass, weight: 1.15) }
-        if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, ground: .glass, cloud: .left, weight: 1.1) }
-        if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: h * 0.46, size: min(300, h * 0.5), ground: .lamp) }
+        if browser.asking { return Spot(x: 62, y: max(askTop, safe.top) + 42, size: 92, weight: 1.15) }
+        if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, cloud: .left, weight: 1.1) }
+        if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: at, size: big) }
         if browser.atStart { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, cloud: .below) }
         if browser.current.failure != nil { return Spot(x: w / 2, y: at, size: big * 0.86) }
         if !style.marvinOnPages { return Spot(x: w - 40, y: h + 90, size: 80, shown: false) }
         let seat = browser.seat == .zero ? CGRect(x: w - 66, y: h - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.seat
-        if browser.collapsed { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, ground: .glass, tucked: true, cloud: .over, weight: 1.25) }
-        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, ground: .glass, tucked: true, cloud: .above, weight: 1.15)
+        if browser.collapsed { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, tucked: true, cloud: .over, weight: 1.25) }
+        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, tucked: true, cloud: .above, weight: 1.15)
     }
 
     /// In the bar, the button underneath takes the taps.
     private var seated: Bool { spot.tucked }
-    private func tone(_ g: Ground) -> Color { style.chosen ?? (g == .open ? style.world.face : g == .lamp ? style.world.deep : style.ink) }
+    /// Out in a theme he takes the theme's own ink, which is white on the dark ones. Over a page he matches the page.
+    private var tone: Color { style.chosen ?? (seated || browser.asking ? style.ink : Color(style.world.ink)) }
     /// The controls take their colours from the page while one is showing, and from the sky otherwise.
     private var brightness: Bool? { !browser.isHome && !browser.grid && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
     /// A page is on its way and nothing is covering the wait.
     private var waiting: Bool { !browser.isHome && !browser.grid && browser.veil == nil && browser.current.loading && browser.current.progress < 0.9 }
 
     private var droid: some View {
-        let s = spot, face = browser.isHome || browser.searching || browser.grid || !style.welcomed, lamp = s.ground == .lamp
+        let s = spot, face = browser.isHome || browser.searching || browser.grid || !style.welcomed
         return ZStack {
-            // While a page loads he carries his own light, so he shows up on any animation.
-            Circle().fill(RadialGradient(colors: [.white, Color(style.world.sky[3]), Color(style.world.sky[3]).mix(with: Color(style.light), by: 0.35)], center: .init(x: 0.42, y: 0.36), startRadius: 0, endRadius: 124))
-                .shadow(color: Color(style.light).opacity(0.75), radius: 34)
-                .frame(width: 208, height: 208).scaleEffect(lamp ? 1 : 0.2).opacity(lamp ? 1 : 0).position(x: s.x, y: s.y)
-            MarvinView(brain: marvin, color: tone(s.ground), weight: s.weight, paused: !s.shown)
+            MarvinView(brain: marvin, color: tone, weight: s.weight, paused: !s.shown)
                 .frame(width: s.size, height: s.size)
+                .shadow(color: s.tucked || browser.asking ? .clear : style.world.dark ? .black.opacity(0.38) : .white.opacity(0.55), radius: 12)      // keeps him readable on anything, without a shape behind him
                 .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
                     .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) }.accessibilityHidden(seated) }
                 .allowsHitTesting(!seated && s.shown)
@@ -167,7 +166,7 @@ struct RootView: View {
                 .position(x: s.x, y: s.y)
             if let t = marvin.thought, s.shown, s.cloud != .none, browser.sheet == nil { cloud(t, s) }
         }
-        .opacity(s.shown ? 1 : 0)
+        .opacity(s.shown ? 1 - Double(browser.lift) : 0)
         .springs(.spring(duration: 0.85, bounce: 0.24), on: s)
         .ignoresSafeArea()
         .ignoresSafeArea(.keyboard)
@@ -239,21 +238,41 @@ struct RootView: View {
     /// Pictures of pages leave out the strip under the clock, so they start just below it.
     private var whole: CGRect { CGRect(x: 0, y: safe.top, width: full.width, height: full.height - safe.top) }
 
-    private func openGrid() {
+    /// From a control, the cards pour out of it. From a pinch, the page itself shrinks down into its card.
+    private func openGrid(_ from: CGPoint?) {
+        guard !browser.grid else { return }
         let t = browser.current
         Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
         marvin.forget(); marvin.scanning = false
+        browser.origin = from
         Task {
             await t.capture()
             browser.showsPrivate = t.isPrivate
-            let k = browser.shrink, from = CGRect(x: whole.minX + whole.width * (1 - k) / 2, y: full.height / 2 + (whole.minY - full.height / 2) * k, width: whole.width * k, height: whole.height * k)
-            if t.url != nil, let i = t.snapshot { hero = Hero(image: i, from: from, to: nil) }
+            let k = browser.shrink, rect = CGRect(x: whole.minX + whole.width * (1 - k) / 2, y: full.height / 2 + (whole.minY - full.height / 2) * k, width: whole.width * k, height: whole.height * k)
+            if from == nil, t.url != nil, let i = t.snapshot { hero = Hero(image: i, from: rect, to: nil) }
             withAnimation(.easeOut(duration: 0.3)) { browser.grid = true } completion: { browser.squeeze = 0 }
             guard hero != nil else { return }
             try? await Task.sleep(for: .milliseconds(30))
             hero?.to = DeckShape(full: full, safe: safe).rect(0)
             try? await Task.sleep(for: .seconds(0.52)); hero = nil
         }
+    }
+    private func riseTabs(_ p: CGFloat) {
+        if !browser.rising {
+            let t = browser.current
+            Task { await t.capture() }
+            browser.showsPrivate = t.isPrivate; browser.origin = CGPoint(x: browser.address.midX, y: browser.address.midY)
+            browser.rising = true; marvin.forget(); marvin.scanning = false; Haptics.shared.tick()
+        }
+        browser.lift = p; deck.rise(Double(p))
+    }
+    private func dropTabs(_ open: Bool, _ speed: CGFloat) {
+        guard browser.rising else { return }
+        deck.release(open, open ? min(Double(speed), 6) : 0)
+        if open {
+            Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
+            withAnimation(.easeOut(duration: 0.28)) { browser.grid = true } completion: { browser.rising = false; browser.lift = 0 }
+        } else { withAnimation(.spring(duration: 0.38, bounce: 0)) { browser.lift = 0 } completion: { if !browser.grid { browser.rising = false } } }
     }
     private func choose(_ t: WebTab) {
         Sounds.shared.open(); Haptics.shared.soft()
@@ -290,7 +309,7 @@ struct RootView: View {
                 for u in ["https://en.m.wikipedia.org/wiki/Aurora", "https://www.nasa.gov", "https://en.m.wikipedia.org/wiki/Coral_reef", "https://news.ycombinator.com", "https://en.m.wikipedia.org/wiki/Cumulus_cloud"] {
                     browser.insert(WebTab(url: URL(string: u)!, title: ""), after: nil, show: true); try? await Task.sleep(for: .seconds(5))
                 }
-                browser.select(browser.tabs[max(browser.tabs.count - 2, 0)]); try? await Task.sleep(for: .seconds(1)); openGrid()
+                browser.select(browser.tabs[max(browser.tabs.count - 2, 0)]); try? await Task.sleep(for: .seconds(2)); openGrid(CGPoint(x: browser.stack.midX, y: browser.stack.midY))
             }
         case "library": browser.sheet = .library
         case "customize": browser.sheet = .customize
@@ -330,8 +349,8 @@ struct TabPeek: View {
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
                 Image("home-" + Style.shared.world.id).resizable().scaledToFill().frame(width: full.width, height: full.height).clipped()
-                MarvinStill(look: Look(shades: (tab?.isPrivate ?? Browser.shared.isPrivate) ? 1 : 0)).foregroundStyle(Style.shared.chosen ?? Style.shared.world.face).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
-                    .position(x: full.width / 2, y: full.height * Style.shared.world.discAt)
+                MarvinStill(look: Look(shades: (tab?.isPrivate ?? Browser.shared.isPrivate) ? 1 : 0)).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
+                    .position(x: full.width / 2, y: full.height * RootView.perch)
             }
         }
         .frame(width: full.width, height: full.height)

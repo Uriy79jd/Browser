@@ -40,6 +40,10 @@ final class Deck: NSObject {
     private(set) var lifts: [UUID: Spring] = [:]
     private(set) var enter = Spring()
     @ObservationIgnored private(set) var ids: [UUID] = []
+    /// The control the cards pour out of, or nil when they simply spread out from the page.
+    @ObservationIgnored private var origin: CGPoint?
+    private(set) var sways: [UUID: Spring] = [:]
+    @ObservationIgnored private var warned = false
     @ObservationIgnored private var link: CADisplayLink?
     @ObservationIgnored private var last = 0.0
     @ObservationIgnored private var held = false
@@ -50,22 +54,42 @@ final class Deck: NSObject {
     @ObservationIgnored var passed: (Int, Double) -> Void = { _, _ in }
     @ObservationIgnored var left: (UUID) -> Void = { _ in }
 
-    func open(_ list: [UUID], at i: Int) {
-        ids = list; leaving = []; lifts = [:]
+    func open(_ list: [UUID], at i: Int, from: CGPoint? = nil, held grip: Bool = false) {
+        ids = list; leaving = []; lifts = [:]; sways = [:]; origin = from
         places = Dictionary(uniqueKeysWithValues: list.enumerated().map { ($1, Spring(x: Double($0), to: Double($0))) })
         pos = Spring(x: Double(i), to: Double(i)); focus = i
-        enter = Spring(x: 0, to: 1, k: 130, c: 19)
+        enter = Spring(x: 0, to: grip ? 0 : 1, k: 130, c: from == nil ? 19 : 17.5)
         run()
     }
+    /// Swiping up from the bar draws the cards out as far as your finger has gone.
+    func rise(_ p: Double) { enter.x = p; enter.to = p; enter.v = 0; run() }
+    func release(_ open: Bool, _ speed: Double = 0) { enter.v = speed; enter.to = open ? 1 : 0; run() }
     /// The tabs changed: everyone slides to a new place.
     func sync(_ list: [UUID]) {
+        // Cards after one that left have already started closing the gap, so they carry on from there.
+        for (i, id) in ids.enumerated() where !list.contains(id) { for later in ids.dropFirst(i + 1) { places[later]?.x -= 0.6 * gone(id) } }
         ids = list
         for (i, id) in list.enumerated() { if places[id] == nil { places[id] = Spring(x: Double(i) + 0.7, to: Double(i)) } else { places[id]!.to = Double(i) } }
-        for id in places.keys where !list.contains(id) { places[id] = nil; lifts[id] = nil; leaving.remove(id) }
+        for id in places.keys where !list.contains(id) { places[id] = nil; lifts[id] = nil; sways[id] = nil; leaving.remove(id) }
         pos.to = min(max(pos.to, 0), Double(max(list.count - 1, 0)))
         run()
     }
-    func distance(_ id: UUID) -> Double { ((places[id]?.x ?? 0) - pos.x) * (1 + (1 - enter.x) * 1.1) }
+    func distance(_ id: UUID) -> Double {
+        var d = (places[id]?.x ?? 0) - pos.x
+        if !lifts.isEmpty, let mine = ids.firstIndex(of: id) { for (i, other) in ids.enumerated() where i < mine { d -= 0.6 * gone(other) } }
+        return origin == nil ? d * (1 + (1 - enter.x) * 1.1) : d
+    }
+    /// How far a card is on its way out, 0...1.
+    func gone(_ id: UUID) -> Double { let p = max(0, min(1, Double(-(lifts[id]?.x ?? 0)) / 420)); return p * p * (3 - 2 * p) }
+    func sway(_ id: UUID) -> CGFloat { sways[id]?.x ?? 0 }
+    /// How much of a card has come out of the control so far. The one in focus leads and the others follow.
+    func birth(_ d: Double) -> Double { guard origin != nil else { return 1 }; let k = min(abs(d), 3) * 0.12; return max(0, (enter.x - k) / (1 - k)) }
+    /// Where a card is, on its way from the control to its place.
+    func path(_ d: Double, to: CGPoint) -> CGSize {
+        guard let o = origin else { return .zero }
+        let e = birth(d), y = 1 - (1 - min(e, 1)) * (1 - min(e, 1)) + max(0, e - 1)         // up first, then across
+        return CGSize(width: (o.x - to.x) * (1 - e), height: (o.y - to.y) * (1 - y))
+    }
     func lift(_ id: UUID) -> CGFloat { lifts[id]?.x ?? 0 }
 
     func go(to i: Int) { pos.to = Double(min(max(i, 0), max(ids.count - 1, 0))); run() }
@@ -76,14 +100,16 @@ final class Deck: NSObject {
         let t = g.translation(in: g.view), v = g.velocity(in: g.view)
         switch g.state {
         case .began:
-            held = true; from = pos.x; lifted = nil
+            held = true; from = pos.x; lifted = nil; warned = false
             if abs(v.y) > abs(v.x) * 1.15 {
                 let p = CGPoint(x: g.location(in: g.view).x - t.x, y: g.location(in: g.view).y - t.y)
                 lifted = ids.reversed().first { !leaving.contains($0) && distance($0) < 2.2 && shape.rect(distance($0)).contains(p) }
             }
         case .changed:
             if let id = lifted {
-                lifts[id] = Spring(x: t.y < 0 ? t.y : t.y * 0.22, v: 0, to: 0)
+                lifts[id] = Spring(x: t.y < 0 ? t.y : t.y * 0.22, v: 0, to: 0); sways[id] = Spring(x: t.x * 0.7, v: 0, to: 0, k: 240, c: 21)
+                let past = t.y < -shape.card.height * 0.26
+                if past != warned { warned = past; Haptics.shared.tick() }
             } else {
                 let raw = from - t.x / shape.slot, top = Double(max(ids.count - 1, 0))
                 pos.x = raw < 0 ? raw * 0.32 : raw > top ? top + (raw - top) * 0.32 : raw      // a soft end
@@ -93,8 +119,9 @@ final class Deck: NSObject {
             held = false
             if let id = lifted {
                 let away = g.state == .ended && (t.y < -shape.card.height * 0.26 || v.y < -850)
-                lifts[id] = Spring(x: lifts[id]?.x ?? 0, v: v.y, to: away ? -(shape.bottom + 60) : 0, k: away ? 90 : 240, c: away ? 17 : 21)
-                if away { leaving.insert(id) }
+                lifts[id] = Spring(x: lifts[id]?.x ?? 0, v: v.y, to: away ? -(shape.bottom + 60) : 0, k: away ? 70 : 240, c: away ? 15 : 21)
+                sways[id] = Spring(x: sways[id]?.x ?? 0, v: v.x * 0.7, to: away ? (sways[id]?.x ?? 0) * 2.2 + v.x * 0.12 : 0, k: away ? 40 : 240, c: away ? 13 : 21)
+                if away { leaving.insert(id); Sounds.shared.sweep() }
                 lifted = nil
             } else {
                 let speed = -v.x / shape.slot, far = pos.x + max(-7, min(7, speed * 0.24))
@@ -105,7 +132,7 @@ final class Deck: NSObject {
         }
         run()
     }
-    func dismiss(_ id: UUID, shape: DeckShape) { leaving.insert(id); lifts[id] = Spring(x: lift(id), v: -300, to: -(shape.bottom + 60), k: 90, c: 17); run() }
+    func dismiss(_ id: UUID, shape: DeckShape) { leaving.insert(id); lifts[id] = Spring(x: lift(id), v: -420, to: -(shape.bottom + 60), k: 70, c: 15); sways[id] = Spring(x: 0, v: 0, to: Double.random(in: -60...60), k: 40, c: 13); run() }
 
     // MARK: Each frame
 
@@ -123,9 +150,10 @@ final class Deck: NSObject {
             enter.step(h)
             for id in places.keys { places[id]!.step(h) }
             for id in lifts.keys where id != lifted { lifts[id]!.step(h) }
+            for id in sways.keys where id != lifted { sways[id]!.step(h) }
         }
-        for id in leaving where (lifts[id]?.x ?? 0) < (lifts[id]?.to ?? 0) * 0.86 { leaving.remove(id); left(id) }
-        for (id, s) in lifts where s.still && s.to == 0 && id != lifted { lifts[id] = nil }
+        for id in leaving where (lifts[id]?.x ?? 0) < (lifts[id]?.to ?? 0) * 0.80 { leaving.remove(id); left(id) }
+        for (id, s) in lifts where s.still && s.to == 0 && id != lifted { lifts[id] = nil; sways[id] = nil }
         let f = Int(pos.x.rounded())
         if f != focus, ids.indices.contains(f) { focus = f; passed(f, pos.v) }
         if !held, pos.still, enter.still, lifts.isEmpty, places.values.allSatisfy(\.still) { l.isPaused = true }

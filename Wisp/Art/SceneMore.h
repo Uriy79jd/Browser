@@ -19,8 +19,8 @@ static inline float3 peaksAbove(float2 q, float H, float t, float2 tilt, float l
     c = mix(c, w.top.rgb, smoothstep(0.10, 1.05, h));
     float2 g = q * float2(46.0, 46.0); float star = hash21(floor(g));
     c += w.sun.rgb * smoothstep(0.985, 1.0, star) * smoothstep(0.32, 0.02, length(fract(g) - 0.5)) * smoothstep(0.35, 1.0, h) * (0.5 + 0.5 * sin(t * 0.9 + star * 900.0)) * w.stars;
-    float disc = length(q - float2(0.0, H * 0.30));
-    c = mix(c, w.sun.rgb, smoothstep(0.236, 0.232, disc) * 0.92); c += w.sun.rgb * 0.17 * exp(-max(disc - 0.23, 0.0) * 5.5);
+    float disc = length((q - float2(0.22, H * 0.02)) * float2(1.0, 1.6));                 // light from low behind the range, with nothing in the sky itself
+    c += w.sun.rgb * 0.14 * exp(-disc * 2.6);
     float veil = fbm2(float2(q.x * 1.6 - t * 0.008, q.y * 5.0), 4);
     c = mix(c, w.lit.rgb, 0.26 * smoothstep(0.45, 0.85, veil) * smoothstep(1.0, 0.2, h));
     for (int i = 0; i < 4; i++) {
@@ -103,8 +103,7 @@ static inline float3 sceneMeadow(float2 q, float H, float t, float2 tilt, thread
     c = mix(c, w.lit.rgb, smoothstep(0.48, 0.86, cl) * 0.50 * smoothstep(1.0, 0.0, abs(h - 0.10)));
     float2 g = q * 40.0; float st = hash21(floor(g));
     c += w.sun.rgb * smoothstep(0.985, 1.0, st) * smoothstep(0.30, 0.04, length(fract(g) - 0.5)) * smoothstep(0.35, 0.95, h) * 0.8;
-    float disc = length(q - float2(0.0, H * 0.28));
-    c = mix(c, w.sun.rgb, smoothstep(0.235, 0.231, disc) * 0.88); c += w.sun.rgb * 0.15 * exp(-max(disc - 0.23, 0.0) * 6.0);
+    c += w.sun.rgb * 0.16 * exp(-length((q - float2(-0.20, H * -0.12)) * float2(1.0, 1.9)) * 3.0);
     for (int i = 0; i < 6; i++) {
         float k = i, near_ = k / 5.0, x = q.x + tilt.x * 0.014 * k;
         float base = H * (-0.24 - 0.125 * k) + (0.075 - 0.006 * k) * sin(x * (3.0 + 0.5 * k) + k * 2.3) + 0.03 * sin(x * 7.0 + k);
@@ -148,10 +147,7 @@ static inline float3 sceneSnow(float2 q, float H, float t, float2 tilt, thread c
     float h = q.y / H;
     float3 c = mix(w.low.rgb, w.mid.rgb, smoothstep(-0.40, 0.35, h));
     c = mix(c, w.top.rgb, smoothstep(0.20, 1.05, h));
-    float glow = length((q - float2(0.0, H * 0.24)) * float2(1.0, 0.85));
-    c += w.sun.rgb * 0.30 * exp(-glow * 4.2);
-    float disc = length(q - float2(0.0, H * 0.30));
-    c = mix(c, w.sun.rgb, smoothstep(0.222, 0.214, disc) * 0.72);
+    c += w.sun.rgb * 0.13 * exp(-length((q - float2(0.0, H * -0.02)) * float2(1.0, 1.5)) * 2.8);
     for (int i = 0; i < 5; i++) {
         float k = i, near_ = k / 4.0, x = q.x + tilt.x * 0.016 * k;
         float ground = H * (-0.16 - 0.165 * k) + 0.040 * sin(x * (3.4 - 0.2 * k) + k * 1.9) + 0.016 * sin(x * 8.0 + k * 3.0);
@@ -242,30 +238,23 @@ static inline float3 sceneBlossom(float2 q, float H, float t, float2 tilt, threa
     return c;
 }
 
-/// 12. Coloured glass with the sun behind it.
+/// 12. Coloured glass with daylight behind it.
 static inline float3 sceneGlass(float2 q, float H, float t, thread const WorldColors &w) {
-    float2 m = float2(0, H * 0.26); float2 v = q - m; float R = length(v), an = atan2(v.y, v.x);
-    float ring = 0.262; float2 g, id = 0; float lead = 9.0; float pane = 0;
-    if (R < ring) { g = v * 7.0; } else { float s = log(R / ring); float n = 14.0; g = float2(an / 6.28318 * n, s * 4.4); }
-    float2 cell = floor(g), f = fract(g); float d1 = 9.0, d2 = 9.0; float2 best = 0;
+    float2 lean = turn(q, 0.20), g = lean * float2(4.3, 3.6) + float2(0.35 * sin(lean.y * 2.4), 0.30 * sin(lean.x * 3.1)) + 3.0;
+    float2 cell = floor(g), f = fract(g), best = 0; float d1 = 9.0, d2 = 9.0;
     for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
-        float2 o = float2(a, b), n = cell + o; if (R >= ring) n.x = n.x - 14.0 * floor(n.x / 14.0);
-        float2 r = 0.5 + 0.36 * (hash22(n + (R < ring ? 31.0 : 0.0)) * 2.0 - 1.0); float d = length(o + r - f);
-        if (d < d1) { d2 = d1; d1 = d; best = n; } else if (d < d2) d2 = d;
+        float2 o = float2(a, b), r = 0.5 + 0.38 * (hash22(cell + o) * 2.0 - 1.0); float d = length(o + r - f);
+        if (d < d1) { d2 = d1; d1 = d; best = cell + o; } else if (d < d2) d2 = d;
     }
-    lead = (d2 - d1) * (R < ring ? 1.0 / 7.0 : R * 0.42); pane = hash21(best + 3.0); id = best;
-    lead = min(lead, abs(R - ring) * 1.2);
-    float drift = 0.5 + 0.5 * sin(t * 0.18 + pane * 6.28318);
-    float3 warm = mix(w.sun.rgb, w.lit.rgb, smoothstep(0.0, 1.0, pane)), cool = pane < 0.30 ? w.top.rgb : pane < 0.55 ? w.mid.rgb : pane < 0.80 ? w.low.rgb : w.magic.rgb;
-    float3 c = R < ring ? mix(warm, w.sun.rgb, 0.45 + 0.35 * drift) : mix(cool, w.lit.rgb, 0.22 * drift);
-    float grain = fbm2(q * float2(9.0, 26.0) + pane * 40.0, 4), swirl = noise2(q * 70.0 + pane * 9.0);
-    c *= 0.80 + 0.34 * grain + 0.06 * swirl;
-    float beam = noise2(float2(an * 5.0 + 3.0, t * 0.05)) * 0.6 + noise2(float2(an * 11.0, t * 0.07 + 5.0)) * 0.4;
-    c *= 0.62 + 0.72 * exp(-R * 1.45) + 0.30 * smoothstep(0.4, 0.8, beam);
-    c += w.sun.rgb * 0.20 * exp(-R * 3.0);
-    c *= 0.72 + 0.28 * smoothstep(0.0, 0.030, lead);                               // thicker, darker glass by the lead
-    float bar = smoothstep(0.0062, 0.0042, lead);
+    float lead = (d2 - d1) * 0.13, pane = hash21(best + 3.0), drift = 0.5 + 0.5 * sin(t * 0.18 + pane * 6.28318);
+    float3 tint = pane < 0.24 ? w.top.rgb : pane < 0.44 ? w.mid.rgb : pane < 0.62 ? w.low.rgb : pane < 0.80 ? w.magic.rgb : mix(w.sun.rgb, w.low.rgb, 0.35);
+    float3 c = mix(tint, w.lit.rgb, 0.16 * drift);
+    c *= 0.80 + 0.34 * fbm2(q * float2(9.0, 26.0) + pane * 40.0, 4) + 0.06 * noise2(q * 70.0 + pane * 9.0);
+    float along = q.x * 0.55 + q.y, across = q.x - q.y * 0.35;                       // daylight slanting down from one side
+    float beam = noise2(float2(across * 4.0 + 3.0, t * 0.05)) * 0.6 + noise2(float2(across * 9.0, t * 0.07 + 5.0)) * 0.4;
+    c *= 0.56 + 0.30 * smoothstep(-H, H, along) + 0.34 * smoothstep(0.42, 0.85, beam);
+    c *= 0.70 + 0.30 * smoothstep(0.0, 0.032, lead);                               // thicker, darker glass by the lead
     float3 metal = w.shade.rgb * (0.75 + 0.9 * smoothstep(0.0045, 0.0010, abs(lead - 0.0018)));
-    return mix(c, metal, bar);
+    return mix(c, metal, smoothstep(0.0062, 0.0042, lead));
 }
 #endif

@@ -97,8 +97,7 @@ static inline float3 sceneDunes(float2 q, float H, float t, float2 tilt, thread 
     float h = q.y / H;
     float3 c = mix(w.low.rgb, w.mid.rgb, smoothstep(0.05, 0.55, h));
     c = mix(c, w.top.rgb, smoothstep(0.42, 1.15, h));
-    float sun = length(q - float2(0.0, H * 0.31));
-    c = mix(c, w.sun.rgb, smoothstep(0.252, 0.247, sun) * mix(0.35, 0.90, smoothstep(0.05, 0.42, h))); c += w.sun.rgb * 0.16 * exp(-max(sun - 0.25, 0.0) * 5.0);
+    c += w.sun.rgb * 0.15 * exp(-length((q - float2(-0.18, H * 0.10)) * float2(1.0, 1.7)) * 2.8);
     for (int i = 0; i < 6; i++) {
         float k = i, near_ = k / 5.0;
         float x = q.x + tilt.x * 0.016 * k, base = H * (0.10 - 0.225 * k + 0.012 * k * k);
@@ -179,7 +178,7 @@ static inline float3 scenePaper(float2 q, float H, float t, float2 tilt, thread 
             float2 p = j == 0 ? s : lo; float a = atan2(p.y, p.x), r = length(p);
             float2 way = p / max(r, 0.0001);
             float wave = 0.085 * (noise2(way * 1.9 + k * 6.1 + t * 0.012) - 0.5) * (1.0 + k) * 0.62 + 0.020 * sin(a * 7.0 + k * 1.7) * (0.6 + 0.2 * k);
-            float e = r - (0.300 + 0.108 * k + wave);
+            float e = r - (0.520 + 0.098 * k + wave);
             if (j == 0) edge = e; else cast = e;
         }
         c *= 1.0 - 0.34 * smoothstep(-0.050, 0.010, cast) * (1.0 - smoothstep(0.0, 0.004, edge));

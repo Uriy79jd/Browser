@@ -20,13 +20,6 @@ struct World: Identifiable, Equatable {
     enum Kind: String, CaseIterable { case sky = "Skies", place = "Places", plain = "Simple" }
     var kind: Kind { scene == 0 ? .sky : scene == 1 ? .plain : .place }
 
-    /// There is a sun, moon or lit hollow where Marvin floats, and it becomes his head.
-    var disc: Bool { scene == 0 ? weather[1] > 0 : [4, 6, 7, 9, 10, 12].contains(scene) }
-    var discAt: Double { ["dunes": 0.328, "paper": 0.38, "peaks": 0.35, "meadow": 0.36, "snowfall": 0.35, "glass": 0.37][id] ?? (disc ? 0.344 : 0.36) }
-    /// Marvin's colour on something bright, and out in the open.
-    var deep: Color { Color(dark ? sky[5] : ink) }
-    var face: Color { disc ? deep : Color(ink) }
-
     static func == (a: World, b: World) -> Bool { a.id == b.id }
 
     var colors: WorldColors {
@@ -37,19 +30,19 @@ struct World: Identifiable, Equatable {
 
     static let all: [World] = [
         World(id: "dawn", name: "Dawn", line: "Golden clouds, first light", dark: false, ink: 0x3A2440, accent: 0xB4502F, onAccent: 0xFFFFFF,
-              sky: [0x7E9BD0, 0xF4BE9E, 0xFFE0A6, 0xFFF0C4, 0xFFE7C6, 0xBC8297, 0xFFD98A], weather: [0.045, 0.265, 0, 0, 1.0, 0, 1.0, 0.47], root: 50, scale: [0, 2, 4, 7, 9]),
+              sky: [0x7E9BD0, 0xF4BE9E, 0xFFE0A6, 0xFFF0C4, 0xFFE7C6, 0xBC8297, 0xFFD98A], weather: [0.045, 0, 0, 0, 1.0, 0, 1.0, 0.47], root: 50, scale: [0, 2, 4, 7, 9]),
         World(id: "day", name: "Noon", line: "High, clear and blue", dark: false, ink: 0x0E2C4C, accent: 0x1661B8, onAccent: 0xFFFFFF,
-              sky: [0x3C8BDA, 0x86C5F2, 0xE4F5FB, 0xFFFFFF, 0xFFFFFF, 0x88AEDB, 0xBDEBFF], weather: [0.33, 0.235, 0, 0, 1.1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9]),
+              sky: [0x3C8BDA, 0x86C5F2, 0xE4F5FB, 0xFFFFFF, 0xFFFFFF, 0x88AEDB, 0xBDEBFF], weather: [0.33, 0, 0, 0, 1.1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9]),
         World(id: "dusk", name: "Dusk", line: "The sun going down pink", dark: true, ink: 0xFFF0EA, accent: 0xFFBE8C, onAccent: 0x3A1D4A,
-              sky: [0x2C2A63, 0xA4568F, 0xFFA27C, 0xFFD3A0, 0xFFBFA6, 0x553A7C, 0xFF9EC4], weather: [0.08, 0.265, 0.35, 0, 1.0, 0, 1.0, 0.47], root: 48, scale: [0, 2, 4, 7, 9]),
+              sky: [0x2C2A63, 0xA4568F, 0xFFA27C, 0xFFD3A0, 0xFFBFA6, 0x553A7C, 0xFF9EC4], weather: [0.08, 0, 0.35, 0, 1.0, 0, 1.0, 0.47], root: 48, scale: [0, 2, 4, 7, 9]),
         World(id: "night", name: "Aurora", line: "Stars, and green light moving", dark: true, ink: 0xEAF3FF, accent: 0x7FF2CF, onAccent: 0x07203A,
-              sky: [0x060A20, 0x142452, 0x3A5C99, 0xDCE9FF, 0x86A8E0, 0x111A3C, 0x4FF0C0], weather: [0.36, 0.25, 1.0, 0.85, 0.95, 0, 0.5, 0.47], root: 52, scale: [0, 3, 5, 7, 10]),
+              sky: [0x060A20, 0x142452, 0x3A5C99, 0xDCE9FF, 0x86A8E0, 0x111A3C, 0x4FF0C0], weather: [0.36, 0, 1.0, 0.85, 0.95, 0, 0.5, 0.47], root: 52, scale: [0, 3, 5, 7, 10]),
         World(id: "pearl", name: "Pearl", line: "White, quiet, almost nothing", dark: false, ink: 0x2B3048, accent: 0x5A57B8, onAccent: 0xFFFFFF,
               sky: [0xD6E0F1, 0xF1EDF5, 0xFFF7EE, 0xFFFFFF, 0xFFFFFF, 0xC2CAE2, 0xE4D4F4], weather: [0.24, 0, 0, 0, 0.9, 0, 0.8, 0.47], root: 53, scale: [0, 2, 4, 7, 9]),
         World(id: "rain", name: "Rain", line: "Soft green, steady rain", dark: true, ink: 0xF1FBF5, accent: 0xDDF7E6, onAccent: 0x17363E,
               sky: [0x2B4650, 0x5D8486, 0xBCD3C8, 0xEFFAF0, 0xCFE2D8, 0x375760, 0xE6FFF6], weather: [0.3, 0, 0, 0, 1.15, 1, 0.6, 0.47], root: 45, scale: [0, 3, 5, 7, 10]),
         World(id: "ember", name: "Ember", line: "Dark sky, clouds on fire", dark: true, ink: 0xFFEFE2, accent: 0xFFB070, onAccent: 0x2A1522,
-              sky: [0x140C17, 0x46202B, 0xDC6231, 0xFFC07A, 0xF59A62, 0x2A1522, 0xFF8A4A], weather: [0.05, 0.265, 0.25, 0, 1.15, 0, 1.0, 0.47], root: 47, scale: [0, 3, 5, 7, 10]),
+              sky: [0x140C17, 0x46202B, 0xDC6231, 0xFFC07A, 0xF59A62, 0x2A1522, 0xFF8A4A], weather: [0.05, 0, 0.25, 0, 1.15, 0, 1.0, 0.47], root: 47, scale: [0, 3, 5, 7, 10]),
         World(id: "grove", name: "Grove", line: "A misty wood, light coming through", dark: true, ink: 0xF5FBEC, accent: 0xEAF3A8, onAccent: 0x16302A,
               sky: [0x1E3B34, 0x5F8D74, 0xCFE0B4, 0xFFF3C2, 0xA8C79A, 0x10241F, 0xF3F6A8], weather: [0.3, 0, 0, 0, 1, 0, 0.8, 0.47], root: 48, scale: [0, 3, 5, 7, 10], scene: 2),
         World(id: "reef", name: "Reef", line: "Under the sea, looking up", dark: true, ink: 0xEFFDFF, accent: 0x9BF0E1, onAccent: 0x062B3D,
@@ -65,7 +58,7 @@ struct World: Identifiable, Equatable {
         World(id: "ink", name: "Ink", line: "Nearly black, easy on the eyes", dark: true, ink: 0xF1F0F6, accent: 0xC4BFFF, onAccent: 0x17181F,
               sky: [0x17181F, 0x232034, 0x0D0E13, 0x565C80, 0x1F2B3E, 0x0A0B10, 0x2E2138], weather: [0.3, 0, 0, 0, 1, 0, 0.4, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
         World(id: "cotton", name: "Cotton", line: "Candy clouds, soft as sugar", dark: false, ink: 0x35275A, accent: 0x7A3F9E, onAccent: 0xFFFFFF,
-              sky: [0x8FA9E6, 0xE9B6E0, 0xFFE3E6, 0xFFF6EE, 0xFFE6F2, 0xA58FD2, 0xBFF0E6], weather: [0.10, 0.25, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
+              sky: [0x8FA9E6, 0xE9B6E0, 0xFFE3E6, 0xFFF6EE, 0xFFE6F2, 0xA58FD2, 0xBFF0E6], weather: [0.10, 0, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
         World(id: "storm", name: "Storm", line: "Heavy cloud, light rain", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
               sky: [0x1B2230, 0x3E4C5E, 0x8C98A0, 0xE9EEF2, 0xA9B4BE, 0x1C2430, 0xBFD6F5], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
         World(id: "peaks", name: "Peaks", line: "Snowy mountains on still water", dark: true, ink: 0xF4F7FF, accent: 0xFFD9C4, onAccent: 0x1C2B55,

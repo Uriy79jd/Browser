@@ -43,18 +43,17 @@ photos)
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null
     sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null
   }
-  shot 0-warm 20 -demo home
-  for w in ${WORLDS:-dawn cotton storm peaks orbit meadow snowfall blossom glass mint plum}; do shot "1-home-$w" 6 -demo home -world $w; done
-  for v in ${VEILS:-5 6 7 8 9 10}; do shot "2-veil-$v" 6 -demo veil -world dawn -veilstyle $v -hold YES; done
-  shot 3-page 14 -demo page -world dawn
-  shot 3-page-dark 13 -demo page -world night -page 'https://html.duckduckgo.com/html/?q=clouds&kae=d'
-  shot 3-page-apple 13 -demo page -world reef -page https://www.apple.com
-  shot 3-failed 9 -demo page -world grove -page https://nothing.invalid
-  shot 4-search 14 -demo search -world dawn
-  shot 5-tabs 48 -demo tabs -world dusk
-  shot 6-customize 7 -demo customize -world dawn
-  shot 9-ask 22 -demo ask -world dawn
-  shot 9-menu 13 -demo menu -world night
+  shot 0-warm 25 -demo home
+  shot 5-tabs 50 -demo tabs -world plum
+  shot 1-home-dusk 9 -demo home -world dusk
+  shot 2-veil-7 9 -demo veil -world plum -veilstyle 7 -hold YES
+  shot 2-veil-8 9 -demo veil -world dawn -veilstyle 8 -hold YES
+  cp shots/*.png "$OUT/"; send first
+  shot 3-page 16 -demo page -world dawn
+  shot 4-search 16 -demo search -world night
+  shot 6-customize 12 -demo customize -world night
+  shot 9-ask 24 -demo ask -world dawn
+  for w in dawn day night ember cotton dunes paper peaks meadow snowfall glass; do shot "1-home-$w" 8 -demo home -world $w; done
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;

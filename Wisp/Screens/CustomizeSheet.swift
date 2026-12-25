@@ -148,10 +148,10 @@ struct CustomizeSheet: View {
 
     private var marvin: some View {
         part(style.marvin) {
-            MarvinView(brain: twin, color: style.chosen ?? style.world.face).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
+            MarvinView(brain: twin, color: style.chosen ?? Color(style.world.ink)).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
                 .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 350) * 2 - 1, y: 1 - (p.y / 220) * 2)) }
                 .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                .background { GeometryReader { g in let h = g.size.width * 4 / 3; Image("world-" + style.world.id).resizable().frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }      // the sun lines up behind him
+                .background { GeometryReader { g in let h = g.size.width * 4 / 3; Image("world-" + style.world.id).resizable().frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }
                 .clipShape(.rect(cornerRadius: 28, style: .continuous))
             slider("Line", "scribble.variable", Binding(get: { (style.line - 0.65) / 0.85 }, set: { style.line = 0.65 + $0 * 0.85 }))
             HStack(spacing: 0) {

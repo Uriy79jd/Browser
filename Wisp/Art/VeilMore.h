@@ -78,7 +78,7 @@ static inline float4 veilAurora(float2 q, float R, thread const VeilUniforms &u)
 // 8. The sun comes up over the hills as the page comes in.
 static inline float4 veilSunrise(float2 q, float R, thread const VeilUniforms &u) {
     WorldColors w = u.world; float3 light = mix(w.sun.rgb, u.tint.rgb, 0.18);
-    float rise = u.progress * u.progress * (3.0 - 2.0 * u.progress), up = -0.34 + 0.44 * rise + 0.5 * u.reveal;
+    float rise = u.progress * u.progress * (3.0 - 2.0 * u.progress), up = -0.44 + 0.30 * rise + 0.55 * u.reveal;
     float h = q.y * 0.60 + 0.42;
     float3 dusk = mix(mix(w.shade.rgb, w.mid.rgb, smoothstep(0.75, 0.1, h)), w.shade.rgb * 0.6, smoothstep(0.4, 1.2, h));
     float3 day = mix(mix(w.low.rgb, w.mid.rgb, smoothstep(0.25, 0.75, h)), w.top.rgb, smoothstep(0.6, 1.2, h));
@@ -95,7 +95,7 @@ static inline float4 veilSunrise(float2 q, float R, thread const VeilUniforms &u
     float drop = u.reveal * u.reveal * 1.4;
     for (int i = 0; i < 5; i++) {
         float k = i, near_ = k / 4.0;
-        float line = -0.20 - 0.155 * k - drop * (0.6 + 0.35 * k) + (0.085 - 0.006 * k) * sin(q.x * (3.2 + 0.7 * k) + k * 2.4 + u.seed * 6.0) + 0.028 * sin(q.x * (7.0 + k) + k);
+        float line = -0.30 - 0.140 * k - drop * (0.6 + 0.35 * k) + (0.085 - 0.006 * k) * sin(q.x * (3.2 + 0.7 * k) + k * 2.4 + u.seed * 6.0) + 0.028 * sin(q.x * (7.0 + k) + k);
         float e = line - q.y;
         float3 tone = mix(mix(w.mid.rgb, w.low.rgb, 0.45 * rise), w.shade.rgb * (0.95 - 0.35 * near_), 0.30 + 0.62 * near_);
         tone = mix(tone, light, 0.42 * exp(-max(e, 0.0) * 26.0) * rise * (1.0 - 0.5 * near_) + 0.10 * rise * exp(-d * 2.0));
