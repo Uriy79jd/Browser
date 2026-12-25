@@ -20,6 +20,13 @@ struct World: Identifiable, Equatable {
     enum Kind: String, CaseIterable { case sky = "Skies", place = "Places", plain = "Simple" }
     var kind: Kind { scene == 0 ? .sky : scene == 1 ? .plain : .place }
 
+    /// There is a sun, moon or lit hollow where Marvin floats, and it becomes his head.
+    var disc: Bool { scene == 0 ? weather[1] > 0 : [4, 6, 7, 9, 10, 12].contains(scene) }
+    var discAt: Double { ["dunes": 0.328, "paper": 0.38, "peaks": 0.35, "meadow": 0.36, "snowfall": 0.35, "glass": 0.37][id] ?? (disc ? 0.344 : 0.36) }
+    /// Marvin's colour on something bright, and out in the open.
+    var deep: Color { Color(dark ? sky[5] : ink) }
+    var face: Color { disc ? deep : Color(ink) }
+
     static func == (a: World, b: World) -> Bool { a.id == b.id }
 
     var colors: WorldColors {
@@ -122,16 +129,11 @@ enum VeilStyle: Int, CaseIterable, Identifiable {
     var name: String { ["Clouds", "Ripples", "Stars", "Silk", "Bloom", "Honeycomb", "Ink", "Aurora", "Sunrise", "Petals", "Bubbles"][rawValue] }
 }
 
-enum Outfit: Int, CaseIterable, Identifiable {
-    case none, scarf, beanie, flower, glasses
+/// A little something on top of the lines.
+enum Extra: Int, CaseIterable, Identifiable {
+    case none, glasses, cheeks, freckles, brows
     var id: Int { rawValue }
-    var name: String { ["Just Marvin", "Scarf", "Beanie", "Flower", "Glasses"][rawValue] }
-}
-
-struct Shell: Identifiable {
-    var id: String, shell: UInt32, trim: UInt32
-    static let all = [Shell(id: "Pearl", shell: 0xFBF3EA, trim: 0xD9A968), Shell(id: "Mint", shell: 0xBFE3D3, trim: 0xE0B070), Shell(id: "Sky", shell: 0xBAD5F2, trim: 0xD6DCE8),
-                      Shell(id: "Rose", shell: 0xF6C6CB, trim: 0xE3B07A), Shell(id: "Honey", shell: 0xF7CF7E, trim: 0xB98249), Shell(id: "Graphite", shell: 0x43475E, trim: 0xC9CEDD)]
+    var name: String { ["Just lines", "Glasses", "Rosy cheeks", "Freckles", "Eyebrows"][rawValue] }
 }
 
 /// Everything you can change about Wisp.
@@ -159,8 +161,9 @@ final class Style {
     var motion: Double { didSet { d.set(motion, forKey: "motion") } }
 
     var marvin: String { didSet { d.set(marvin, forKey: "marvin") } }                 // his name
-    var shell: Int { didSet { d.set(shell, forKey: "shell") } }
-    var outfit: Outfit { didSet { d.set(outfit.rawValue, forKey: "outfit") } }
+    var mark: Int { didSet { d.set(mark, forKey: "mark") } }                          // his colour. 0 follows the theme
+    var line: Double { didSet { d.set(line, forKey: "line") } }                       // how thick he is drawn
+    var extra: Extra { didSet { d.set(extra.rawValue, forKey: "extra") } }
     var marvinOnPages: Bool { didSet { d.set(marvinOnPages, forKey: "onPages") } }
     var marvinSounds: Bool { didSet { d.set(marvinSounds, forKey: "marvinSounds") } }
     var marvinOffers: Bool { didSet { d.set(marvinOffers, forKey: "offers") } }         // may speak up about a page
@@ -180,7 +183,7 @@ final class Style {
 
     private init() {
         d.register(defaults: ["world": "dawn", "light": "day", "dark": "night", "veilOn": true, "sounds": true, "volume": 0.8, "typing": true, "haptics": true, "motion": 1.0, "marvin": "Marvin",
-                              "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30])
+                              "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30])
         let id = d.string(forKey: "world") ?? "dawn"
         worldID = id
         world = .named(id)
@@ -193,8 +196,7 @@ final class Style {
         sounds = d.bool(forKey: "sounds"); volume = d.double(forKey: "volume"); glassy = d.bool(forKey: "glassy")
         typing = d.bool(forKey: "typing"); haptics = d.bool(forKey: "haptics"); motion = d.double(forKey: "motion")
         marvin = d.string(forKey: "marvin") ?? "Marvin"
-        shell = d.integer(forKey: "shell")
-        outfit = Outfit(rawValue: d.integer(forKey: "outfit")) ?? .none
+        mark = d.integer(forKey: "mark"); line = d.double(forKey: "line"); extra = Extra(rawValue: d.integer(forKey: "extra")) ?? .none
         marvinOnPages = d.bool(forKey: "onPages"); person = d.string(forKey: "person") ?? ""; marvinSounds = d.bool(forKey: "marvinSounds"); marvinOffers = d.bool(forKey: "offers")
         showFavorites = d.bool(forKey: "favs"); readyToType = d.bool(forKey: "ready")
         engine = Engine(rawValue: d.string(forKey: "engine") ?? "") ?? .google
@@ -216,7 +218,7 @@ final class Style {
     }
 
     static let glows: [UInt32] = [0, 0xFFC861, 0xFF9A6B, 0xFF8FB1, 0xB79CFF, 0x7CC4FF, 0x7DF0C8]
-    /// Marvin's inner light, and the colour of loading.
+    /// The colour of loading.
     var light: UInt32 {
         if glow > 0, glow < Self.glows.count { return Self.glows[glow] }
         return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF,
@@ -230,7 +232,9 @@ final class Style {
     var soft: Color { ink.opacity(0.74) }
     var accent: Color { Color(native ? world.accent : world.otherAccent) }
     var onAccent: Color { native ? Color(world.onAccent) : dark ? Color(0x1B1A24) : .white }
-    var shellColors: Shell { Shell.all[min(max(shell, 0), Shell.all.count - 1)] }
+    static let marks: [UInt32] = [0, 0xF2604F, 0xF29F0C, 0x2BAE76, 0x3D86F5, 0x8A67F2, 0xF0579B]
+    /// The colour you picked for Marvin, or nil to let him match what he is standing on.
+    var chosen: Color? { mark > 0 && mark < Self.marks.count ? Color(Self.marks[mark]) : nil }
 }
 
 extension View {

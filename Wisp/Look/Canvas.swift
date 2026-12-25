@@ -6,7 +6,7 @@ final class Art: @unchecked Sendable {
     static let shared = Art()
     let device: MTLDevice?
     let queue: MTLCommandQueue?
-    let cloud, sky, scene, droid, veil: MTLRenderPipelineState?
+    let cloud, sky, scene, veil: MTLRenderPipelineState?
 
     private init() {
         let gpu = MTLCreateSystemDefaultDevice()
@@ -35,7 +35,6 @@ final class Art: @unchecked Sendable {
         cloud = pipe("cloudPass", .rgba16Float, blend: true)
         sky = pipe("skyPass", .bgra8Unorm, over: true)
         scene = pipe("scenePass", .bgra8Unorm, over: true)
-        droid = pipe("droidPass", .bgra8Unorm)
         veil = pipe("veilPass", .bgra8Unorm)
     }
 }
@@ -144,37 +143,13 @@ final class SkyCanvas: Canvas3 {
     }
 }
 
-/// Still pictures of Marvin as he looks today: his face for buttons and lists, and all of him for the card of a new tab.
+/// Marvin's face as a picture, for system menus.
 @MainActor
 enum Portrait {
-    private static var kept: [String: UIImage] = [:]
-    static var face: UIImage { picture("face", 144) { $0.portrait() } }
-    static func figure(hiding: Bool) -> UIImage { picture(hiding ? "hiding" : "figure", 480) { $0.figure(hiding: hiding) } }
-
-    private static func picture(_ kind: String, _ n: Int, _ pose: (Marvin) -> DroidUniforms) -> UIImage {
-        let s = Style.shared, key = "\(kind)-\(s.shell)-\(s.outfit.rawValue)-\(s.glow)-\(s.world.id)"
-        if let i = kept[key] { return i }
-        guard let device = Art.shared.device, let pipe = Art.shared.droid, let buffer = Art.shared.queue?.makeCommandBuffer() else { return UIImage() }
-        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: n, height: n, mipmapped: false)
-        d.usage = [.renderTarget, .shaderRead]; d.storageMode = .shared
-        guard let t = device.makeTexture(descriptor: d) else { return UIImage() }
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = t; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
-        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-        guard let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return UIImage() }
-        var u = pose(Marvin())
-        u.size = SIMD2(Float(n), Float(n))
-        enc.setRenderPipelineState(pipe)
-        enc.setFragmentBytes(&u, length: MemoryLayout<DroidUniforms>.stride, index: 0)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        enc.endEncoding(); buffer.commit(); buffer.waitUntilCompleted()
-        var px = [UInt8](repeating: 0, count: n * n * 4)
-        t.getBytes(&px, bytesPerRow: n * 4, from: MTLRegionMake2D(0, 0, n, n), mipmapLevel: 0)
-        guard let p = CGDataProvider(data: Data(px) as CFData), let c = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: n * 4, space: CGColorSpaceCreateDeviceRGB(),
-              bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent) else { return UIImage() }
-        let i = UIImage(cgImage: c, scale: 3, orientation: .up)
-        kept[key] = i
-        return i
+    static var face: UIImage {
+        let r = ImageRenderer(content: MarvinStill(weight: 1.15).frame(width: 42, height: 42).foregroundStyle(.black).scaleEffect(1.35).frame(width: 30, height: 30))
+        r.scale = 3
+        return (r.uiImage ?? UIImage(systemName: "face.smiling")!).withRenderingMode(.alwaysTemplate)
     }
 }
 
@@ -252,35 +227,5 @@ struct VeilView: UIViewRepresentable {
     }
     func updateUIView(_ v: VeilCanvas, context: Context) {
         v.world = world; v.style = style; v.tint = tint; v.progress = progress; v.opening = opening
-    }
-}
-
-final class MarvinCanvas: Canvas3 {
-    var brain: Marvin?
-    var still = false
-    override func draw(in view: MTKView) {
-        let dt = tick()
-        guard drawableSize.width > 8, let brain, let pipe = Art.shared.droid, let buffer = Art.shared.queue?.makeCommandBuffer(),
-              let out = currentRenderPassDescriptor, let drawable = currentDrawable, let enc = buffer.makeRenderCommandEncoder(descriptor: out) else { return }
-        var u = brain.frame(dt, still: still)
-        pace(brain.busy ? 60 : 30)
-        u.size = SIMD2(Float(drawable.texture.width), Float(drawable.texture.height))
-        enc.setRenderPipelineState(pipe)
-        enc.setFragmentBytes(&u, length: MemoryLayout<DroidUniforms>.stride, index: 0)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        enc.endEncoding()
-        buffer.present(drawable); buffer.commit()
-    }
-}
-
-struct MarvinView: UIViewRepresentable {
-    var brain: Marvin
-    var density: CGFloat = 3
-    var paused = false
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    func makeUIView(context: Context) -> MarvinCanvas { let v = MarvinCanvas(clear: true, fps: 60); v.brain = brain; return v }
-    func updateUIView(_ v: MarvinCanvas, context: Context) {
-        v.density = density; v.still = reduce
-        if v.isPaused != paused { v.isPaused = paused; v.last = CACurrentMediaTime() }
     }
 }

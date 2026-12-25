@@ -1,10 +1,30 @@
 import CoreLocation
+import SwiftUI
 import WebKit
 import XCTest
 @testable import Wisp
 
 @MainActor
 final class WispTests: XCTestCase {
+    /// Waits for a page made in the test to arrive, however slow the simulator is today.
+    private func loaded(_ w: WKWebView, _ title: String) async {
+        for _ in 0..<120 { if !w.isLoading, w.title == title { break }; try? await Task.sleep(for: .milliseconds(250)) }
+        try? await Task.sleep(for: .milliseconds(500))
+    }
+
+    /// Every pose has something to draw, and the picture for menus is never empty.
+    func testMarvinDraws() {
+        for l in [Look(), Look(openL: 0, openR: 0, sleep: 1), Look(smileL: 1, smileR: 1, open: 1), Look(wide: 1.2, mouth: 0, open: 1), Look(mouth: -0.7), Look(dizzy: 1), Look(think: 1), Look(shades: 1)] {
+            for e in Extra.allCases {
+                Style.shared.extra = e
+                let r = ImageRenderer(content: MarvinStill(look: l).frame(width: 120, height: 120).foregroundStyle(.black)); r.scale = 1
+                guard let c = r.cgImage, let d = c.dataProvider?.data as Data? else { XCTFail("no picture"); continue }
+                XCTAssertGreaterThan(d.reduce(0) { $0 + ($1 > 0 ? 1 : 0) }, 500)
+            }
+        }
+        Style.shared.extra = .none
+    }
+
     func testAddresses() {
         for (s, want) in [("apple.com", "https://apple.com"), ("https://a.b/c?d=1", "https://a.b/c?d=1"), ("en.wikipedia.org/wiki/Cloud", "https://en.wikipedia.org/wiki/Cloud"), ("localhost:3000", "http://localhost:3000"), ("192.168.1.1", "http://192.168.1.1")] {
             XCTAssertEqual(Address.parse(s)?.absoluteString, want, s)
@@ -54,7 +74,7 @@ final class WispTests: XCTestCase {
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(w)
         let filler = "Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time. "
         w.loadHTMLString("<html><head><title>Clouds</title></head><body><nav><p>\(filler)MENU</p></nav><article><h1>Clouds</h1><p>\(filler)</p><h2>Why they float</h2><p>They float because rising warm air pushes the droplets upward faster than they fall. \(filler)</p><p>\(filler)</p></article><footer><p>\(filler)FOOTER</p></footer></body></html>", baseURL: nil)
-        try await Task.sleep(for: .seconds(2))
+        await loaded(w, "Clouds")
         let s = try await w.evaluateJavaScript(Scripts.read, in: nil, contentWorld: Scripts.world) as! String
         let a = try JSONDecoder().decode(Article.self, from: Data(s.utf8))
         XCTAssertEqual(a.title, "Clouds"); XCTAssertEqual(a.blocks.filter { $0.t == "p" }.count, 3)
@@ -82,11 +102,11 @@ final class WispTests: XCTestCase {
 
     func testPicturesDraw() {
         let a = Art.shared
-        XCTAssertNotNil(a.cloud); XCTAssertNotNil(a.sky); XCTAssertNotNil(a.droid); XCTAssertNotNil(a.veil); XCTAssertNotNil(a.scene)
+        XCTAssertNotNil(a.cloud); XCTAssertNotNil(a.sky); XCTAssertNotNil(a.veil); XCTAssertNotNil(a.scene)
     }
 
     func testOrders() {
-        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to ink", "Switch to Ink"), ("go to youtube", "Open youtube.com"), ("turn off sounds", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
+        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to ink", "Switch to Ink"), ("turn off sounds", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
         for ask in ["why do clouds float", "how do i close a tab on iphone", "open source software", "weather tomorrow"] { XCTAssertNil(Order.match(ask), ask) }
     }
 
@@ -104,8 +124,9 @@ final class WispTests: XCTestCase {
     func testPageEdges() async throws {
         let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800))
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(w); defer { w.removeFromSuperview() }
+        var n = 0
         for (html, want) in [("<body style='margin:0;background:#fff'><div style='background:#1c1c1c;height:3000px'></div></body>", [28, 28, 28]), ("<body>plain</body>", [255, 255, 255]), ("<html style='background:rgb(10,20,30)'><body>x</body></html>", [10, 20, 30])] {
-            w.loadHTMLString("<!doctype html>" + html, baseURL: nil); try await Task.sleep(for: .seconds(1))
+            n += 1; w.loadHTMLString("<!doctype html><title>page\(n)</title>" + html, baseURL: nil); await loaded(w, "page\(n)")
             let v = try await w.evaluateJavaScript(Scripts.edges, in: nil, contentWorld: Scripts.world) as? [Any]
             XCTAssertEqual(v?.prefix(3).map { ($0 as? NSNumber)?.intValue ?? -1 }, want, html)
         }

@@ -33,18 +33,4 @@ typedef struct {
     vector_float4 tint;             // the site's own colour
 } VeilUniforms;
 
-typedef struct {
-    vector_float4 shell, trim, light;   // body, metal, inner light
-    vector_float4 skyTop, skyLow, sun;  // what he reflects
-    vector_float2 size;
-    float time, zoom;
-    float yaw, pitch, roll, squash;
-    float eyeL, eyeR, smileEyes, wide;  // how open, how arched, how surprised
-    vector_float2 gaze;
-    float mouth, mouthOpen;
-    float blush, power, earL, earR;
-    float armL, armR, antX, antY;
-    float outfit, shades, dizzy, think;
-    float bob, halo, night, pad;
-} DroidUniforms;
 #endif

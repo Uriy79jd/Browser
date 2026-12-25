@@ -128,6 +128,14 @@ struct CustomizeSheet: View {
                     }
                 }.padding(.horizontal, 20).frame(height: 202)
             }.scrollIndicators(.hidden).padding(.horizontal, -20)
+            HStack(spacing: 0) {
+                ForEach(Array(Style.glows.enumerated()), id: \.offset) { i, g in
+                    Button { style.glow = i; Sounds.shared.pluck(0.5 + Double(i) * 0.06) } label: {
+                        ZStack { if i == 0 { Image(systemName: "circle.lefthalf.filled").font(.system(size: 17, weight: .medium)).frame(width: 34, height: 34).background(.quaternary, in: .circle) } else { Circle().fill(Color(g)).frame(width: 34, height: 34) } }
+                            .overlay { Circle().strokeBorder(style.accent, lineWidth: style.glow == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 52).contentShape(.rect)
+                    }.buttonStyle(Press()).accessibilityLabel(i == 0 ? "Loading color from the theme" : "Loading color \(i)").accessibilityAddTraits(style.glow == i ? .isSelected : [])
+                }
+            }
             box {
                 toggle("Play when opening a page", $style.veilOn)
                 if style.veilOn { toggle("A different one each time", $style.veilMix) }
@@ -140,44 +148,32 @@ struct CustomizeSheet: View {
 
     private var marvin: some View {
         part(style.marvin) {
-            HStack {
-                Spacer()
-                MarvinView(brain: twin).frame(width: 230, height: 230).contentShape(.circle)
-                    .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 230) * 2 - 1, y: 1 - (p.y / 230) * 2)) }
-                    .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                Spacer()
-            }
-            .background { Image("world-" + style.world.id).resizable().scaledToFill().frame(height: 230).clipShape(.rect(cornerRadius: 28, style: .continuous)) }
-            .clipShape(.rect(cornerRadius: 28, style: .continuous))
+            MarvinView(brain: twin, color: style.chosen ?? style.world.face).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
+                .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 350) * 2 - 1, y: 1 - (p.y / 220) * 2)) }
+                .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
+                .background { GeometryReader { g in let h = g.size.width * 4 / 3; Image("world-" + style.world.id).resizable().frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }      // the sun lines up behind him
+                .clipShape(.rect(cornerRadius: 28, style: .continuous))
+            slider("Line", "scribble.variable", Binding(get: { (style.line - 0.65) / 0.85 }, set: { style.line = 0.65 + $0 * 0.85 }))
             HStack(spacing: 0) {
-                ForEach(Array(Shell.all.enumerated()), id: \.element.id) { i, s in
-                    Button { style.shell = i; Sounds.shared.pluck(0.35 + Double(i) * 0.09); twin.play(.spin) } label: {
-                        Circle().fill(LinearGradient(colors: [Color(s.shell), Color(s.shell).mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom)).frame(width: 42, height: 42)
-                            .overlay { Circle().strokeBorder(Color(s.trim), lineWidth: 3) }.overlay { Circle().strokeBorder(style.accent, lineWidth: style.shell == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 58).contentShape(.rect)
-                    }.buttonStyle(Press()).accessibilityLabel("\(s.id) shell").accessibilityAddTraits(style.shell == i ? .isSelected : [])
+                ForEach(Array(Style.marks.enumerated()), id: \.offset) { i, c in
+                    Button { style.mark = i; Sounds.shared.pluck(0.35 + Double(i) * 0.09); twin.play(.spin) } label: {
+                        ZStack {
+                            if i == 0 { Image(systemName: "circle.lefthalf.filled").font(.system(size: 18, weight: .medium)).frame(width: 36, height: 36).background(.quaternary, in: .circle) } else { Circle().fill(Color(c)).frame(width: 36, height: 36) }
+                        }
+                        .overlay { Circle().strokeBorder(style.accent, lineWidth: style.mark == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 54).contentShape(.rect)
+                    }.buttonStyle(Press()).accessibilityLabel(i == 0 ? "Match the theme" : "Color \(i)").accessibilityAddTraits(style.mark == i ? .isSelected : [])
                 }
             }
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
-                    ForEach(Outfit.allCases) { o in
-                        Button { style.outfit = o; Sounds.shared.keep(); twin.play(o == .none ? .hop : .cheer) } label: {
-                            Text(o.name).label(15, .semibold).foregroundStyle(style.outfit == o ? AnyShapeStyle(style.onAccent) : AnyShapeStyle(.primary)).padding(.horizontal, 17).frame(height: 44)
-                                .background(style.outfit == o ? AnyShapeStyle(style.accent) : AnyShapeStyle(.quaternary.opacity(0.7)), in: .capsule).contentShape(.capsule)
-                        }.buttonStyle(Press()).accessibilityAddTraits(style.outfit == o ? .isSelected : [])
+                    ForEach(Extra.allCases) { o in
+                        Button { style.extra = o; Sounds.shared.keep(); twin.play(o == .none ? .hop : .cheer) } label: {
+                            Text(o.name).label(15, .semibold).foregroundStyle(style.extra == o ? AnyShapeStyle(style.onAccent) : AnyShapeStyle(.primary)).padding(.horizontal, 17).frame(height: 44)
+                                .background(style.extra == o ? AnyShapeStyle(style.accent) : AnyShapeStyle(.quaternary.opacity(0.7)), in: .capsule).contentShape(.capsule)
+                        }.buttonStyle(Press()).accessibilityAddTraits(style.extra == o ? .isSelected : [])
                     }
                 }.padding(.horizontal, 20)
             }.scrollIndicators(.hidden).padding(.horizontal, -20)
-            HStack(spacing: 0) {
-                ForEach(Array(Style.glows.enumerated()), id: \.offset) { i, g in
-                    Button { style.glow = i; Sounds.shared.pluck(0.5 + Double(i) * 0.06); twin.play(.ding) } label: {
-                        ZStack {
-                            if i == 0 { Image(systemName: "cloud.sun").font(.system(size: 17, weight: .medium)).frame(width: 36, height: 36).background(.quaternary, in: .circle) }
-                            else { Circle().fill(Color(g)).frame(width: 36, height: 36).shadow(color: Color(g).opacity(0.7), radius: 7) }
-                        }
-                        .overlay { Circle().strokeBorder(style.accent, lineWidth: style.glow == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 54).contentShape(.rect)
-                    }.buttonStyle(Press()).accessibilityLabel(i == 0 ? "Light from the sky" : "Light \(i)").accessibilityAddTraits(style.glow == i ? .isSelected : [])
-                }
-            }
             box {
                 HStack { Text("Name").label(17); TextField("Marvin", text: $style.marvin).label(17).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { if style.marvin.trimmingCharacters(in: .whitespaces).isEmpty { style.marvin = "Marvin" }; twin.play(.wave) } }.frame(minHeight: 50)
                 toggle("Sits in the bar on websites", $style.marvinOnPages)

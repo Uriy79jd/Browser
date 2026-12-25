@@ -9,7 +9,6 @@ struct Bar: View {
     @State private var drag: CGFloat = 0
     @FocusState private var typing: Bool
     @State private var began = Date.distantPast
-    @Namespace private var space
     private var style: Style { .shared }
 
     var body: some View {
@@ -27,25 +26,21 @@ struct Bar: View {
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { panelTop = $0 }
                         .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                 }
-                GlassEffectContainer(spacing: 4) {
-                    HStack(spacing: 10) {
-                        if !home, !searching, !small {
-                            Orb(icon: "chevron.left", label: "Back", size: 52) { back(tab) }
-                                .contextMenu { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } }
-                                .pageGlass(.circle).glassEffectID("back", in: space)
-                        }
-                        address(tab, small: small)
-                        if !searching, !small {
-                            Orb(icon: "square.on.square", label: "Tabs, \(browser.tabs(private: browser.isPrivate).count) open", size: 52, badge: "\(browser.tabs(private: browser.isPrivate).count)", action: openGrid)
-                                .pageGlass(.circle, home ? 0 : 0.32).glassEffectID("tabs", in: space)
-                            // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
-                            Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: 52) { seated ? open() : menu() }
-                                .foregroundStyle(seated ? AnyShapeStyle(.clear) : AnyShapeStyle(.primary))
-                                .contextMenu { if seated { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
-                                .pageGlass(.circle, home ? 0 : 0.32).glassEffectID("menu", in: space)
-                                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.seat = $0 }
-                                .accessibilityIdentifier("seat")
-                        }
+                let away = small || searching, size: CGFloat = small ? 30 : 52, open = browser.tabs(private: browser.isPrivate).count, solid: Double = home ? 0 : small ? 0.55 : 0.32
+                GlassEffectContainer(spacing: 9) {      // glass this close together flows into one piece
+                    HStack(spacing: 0) {
+                        Orb(icon: "chevron.left", label: "Back", size: size, faded: home || away) { back(tab) }
+                            .contextMenu { if !home, !away { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
+                            .pageGlass(.circle, solid).melted(home || away, size, .trailing)
+                        address(tab, small: small).zIndex(1)
+                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away, action: openGrid)
+                            .pageGlass(.circle, solid).melted(away, size, .leading)
+                        // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
+                        Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, faded: away || seated) { seated ? self.open() : menu() }
+                            .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
+                            .pageGlass(.circle, solid)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51 { browser.seat = $0 } }
+                            .accessibilityIdentifier("seat").melted(away, size, .leading)
                     }
                 }
                 .padding(.horizontal, 14)
@@ -53,7 +48,7 @@ struct Bar: View {
             .padding(.bottom, searching ? 10 : 2)
         }
         .springs(.spring(duration: 0.5, bounce: 0.22), on: searching)
-        .springs(.spring(duration: 0.5, bounce: 0.22), on: small)
+        .springs(.spring(duration: 0.55, bounce: 0.26), on: small)
         .springs(.spring(duration: 0.5, bounce: 0.22), on: home)
         .ignoresSafeArea(searching ? [] : .keyboard, edges: .bottom)
         .onChange(of: searching) { _, on in
@@ -107,7 +102,7 @@ struct Bar: View {
                             Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).minimumScaleFactor(0.82).truncationMode(.middle)
                         }
                     }
-                    .padding(.leading, small ? 18 : home ? 20 : 16).padding(.trailing, small ? 18 : home ? 20 : 38)
+                    .padding(.leading, small ? 16 : home ? 20 : 16).padding(.trailing, small ? (seated ? 42 : 16) : home ? 20 : 38)
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .contentShape(.capsule)
@@ -128,7 +123,6 @@ struct Bar: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if small { browser.pill = $0 } }
         .pageGlass(.capsule, home ? 0 : small ? 0.55 : 0.32)
         .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil, color: Color(style.light)) }
-        .glassEffectID("address", in: space)
     }
 
     /// Sideways slides between tabs, up opens them all.
@@ -257,4 +251,9 @@ struct Matches: View {
         }
         .transition(.opacity)
     }
+}
+
+private extension View {
+    /// Tucks a round button inside the end of the capsule next to it, where its glass becomes part of the capsule's.
+    func melted(_ on: Bool, _ size: CGFloat, _ edge: Edge.Set) -> some View { padding(edge, on ? -size : 10).allowsHitTesting(!on).accessibilityHidden(on) }
 }

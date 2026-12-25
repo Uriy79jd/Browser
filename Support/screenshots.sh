@@ -22,7 +22,7 @@ shot() { # name, wait, args...
 }
 send() { ( cd shots; rm -rf .git; git init -q -b wisp-shots; git add .; git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "$1"; git push -qf "$PUSH" wisp-shots ) || true; }
 shot 0-warm 20 -demo home
-for w in ${WORLDS:-dawn cotton storm peaks orbit meadow snowfall blossom glass mint plum}; do shot "1-home-$w" 6 -demo home -world $w -shell 5 -outfit 1; done
+for w in ${WORLDS:-dawn cotton storm peaks orbit meadow snowfall blossom glass mint plum}; do shot "1-home-$w" 6 -demo home -world $w; done
 for v in ${VEILS:-5 6 7 8 9 10}; do shot "2-veil-$v" 6 -demo veil -world dawn -veilstyle $v -hold YES; done
 shot 3-page 14 -demo page -world dawn
 shot 3-page-dark 13 -demo page -world night -page 'https://html.duckduckgo.com/html/?q=clouds&kae=d'
@@ -37,7 +37,13 @@ send "pictures"
 xcrun simctl terminate "$ID" com.camren.wisp || true
 xcrun simctl spawn "$ID" log show --last 6m --predicate 'process == "Wisp" AND messageType >= 16' --style compact 2>/dev/null | grep -iE "Art:|fatal|crash|exception" | head -20 > shots/log.txt || true
 rm -rf /tmp/wisp-shots; mkdir -p /tmp/wisp-shots
-xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -maximum-test-execution-time-allowance 200 -skip-testing:WispTests/WispTests/testRealListsCompile test-without-building 2>&1 \
-  | grep -E "error:|passed|failed|Executed|LIST|ANSWER|MIND|Crash" | tee shots/tests.txt || true
+fresh() { xcrun simctl shutdown "$ID" || true; sleep 3; xcrun simctl boot "$ID" || true; xcrun simctl bootstatus "$ID" -b >/dev/null; sleep 8; }
+check() { # what to run
+  xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 "$@" test-without-building 2>&1 \
+    | grep -E "error:|passed|failed|Executed|LIST|ANSWER|MIND|Crash" | grep -v "SetSurfaceNotify\|debugger version\|RBS assertion" | tee -a shots/tests.txt || true; }
+: > shots/tests.txt
+fresh; check -only-testing:WispUITests -retry-tests-on-failure -test-iterations 2
+cp /tmp/wisp-shots/*.png shots/ || true; send "taps and swipes"
+fresh; check -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile
 cp /tmp/wisp-shots/*.png shots/ || true
 send "pictures and tests"

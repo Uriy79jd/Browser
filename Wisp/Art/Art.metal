@@ -4,7 +4,6 @@ using namespace metal;
 #include "Noise.h"
 #include "SkyCore.h"
 #include "SceneCore.h"
-#include "DroidCore.h"
 #include "VeilCore.h"
 
 struct Screen { float4 position [[position]]; };
@@ -29,11 +28,6 @@ fragment float4 skyPass(Screen in [[stage_in]], constant SkyUniforms &u [[buffer
 fragment float4 scenePass(Screen in [[stage_in]], constant SkyUniforms &u [[buffer(0)]]) {
     SkyUniforms s = u;
     return float4(sceneRender(in.position.xy, s), s.fade);
-}
-
-fragment float4 droidPass(Screen in [[stage_in]], constant DroidUniforms &u [[buffer(0)]]) {
-    DroidUniforms d = u;
-    return droidRender(in.position.xy, d);
 }
 
 fragment float4 veilPass(Screen in [[stage_in]], constant VeilUniforms &u [[buffer(0)]], constant int &style [[buffer(1)]]) {

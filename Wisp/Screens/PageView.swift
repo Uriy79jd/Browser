@@ -11,7 +11,7 @@ struct PageView: View {
             WebHost(tab: tab, insets: UIEdgeInsets(top: safe.top, left: 0, bottom: max(safe.bottom - 8, 10) + 66, right: 0))
             // The strip under the clock, in the page's own colour.
             edge.frame(height: safe.top).allowsHitTesting(false)
-            PullLight(pull: tab.pull, busy: tab.refreshing).padding(.top, safe.top + 14)
+            IslandDrop(pull: tab.pull, busy: tab.refreshing, top: safe.top)
             if let f = tab.failure { FailureView(tab: tab, failure: f, safe: safe).transition(.opacity) }
         }
         .animation(.easeInOut(duration: 0.3), value: tab.failure)
@@ -35,36 +35,50 @@ struct WebHost: UIViewRepresentable {
     }
 }
 
-/// Dots of light that gather into an arc as you pull the page down.
-struct PullLight: View {
-    var pull: Double
-    var busy = false            // the page is loading again: the lights go round
+/// Pull a page down and a drop of black swells out of the Dynamic Island, breaks free, and spins while the page loads again. Then it slips back in.
+struct IslandDrop: View {
+    var pull: Double, busy: Bool, top: CGFloat
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 60, paused: !busy)) { tl in ring(busy ? max(pull, 1) : pull, busy ? tl.date.timeIntervalSinceReferenceDate * 5 : 0) }
-            .opacity(busy ? 1 : pull > 0.05 ? min(1, pull * 1.6) : 0)
-            .offset(y: busy ? 6 : min(pull, 1.6) * 26 - 20)
-            .animation(.spring(duration: 0.4, bounce: 0.25), value: busy)
-            .allowsHitTesting(false).accessibilityHidden(true)
+        Drop(k: busy ? 1 : min(max(pull, 0), 1), spin: busy, ready: busy || pull >= 1, top: top, light: Color(Style.shared.light))
+            .animation(busy || pull <= 0 ? .spring(duration: 0.6, bounce: 0.34) : .interactiveSpring(duration: 0.16), value: busy ? 1 : min(max(pull, 0), 1))
+            .frame(width: 260, height: top + 130).allowsHitTesting(false).accessibilityHidden(true)
     }
-    private func ring(_ pull: Double, _ turn: Double) -> some View {
-        let on = min(pull, 1)
-        return Canvas { g, s in
-            let c = CGPoint(x: s.width / 2, y: s.height / 2)
-            for i in 0..<12 {
-                let k = Double(i) / 12, lit = max(0, min(1, on * 12 - Double(i)))
-                guard lit > 0 else { continue }
-                let a: Double = k * 2 * Double.pi - Double.pi / 2 + min(pull, 2) * 0.8, r: Double = 15 + (1 - lit) * 12
-                var d: Double = pull >= 1 ? 3.4 : 2.4 * lit
-                if turn > 0 { let near = 0.5 + 0.5 * cos(a - turn); d = 1.4 + 2.6 * near * near }
-                let p = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
-                g.fill(Path(ellipseIn: CGRect(x: p.x - d * 2.4, y: p.y - d * 2.4, width: d * 4.8, height: d * 4.8)), with: .color(Style.shared.accent.opacity(0.22 * lit)))
-                g.fill(Path(ellipseIn: CGRect(x: p.x - d, y: p.y - d, width: d * 2, height: d * 2)), with: .color(Style.shared.accent.opacity(lit)))
+    private struct Drop: View, Animatable {
+        var k: Double, spin: Bool, ready: Bool, top: CGFloat, light: Color
+        var animatableData: Double { get { k } set { k = newValue } }
+        var body: some View {
+            TimelineView(.animation(minimumInterval: 1 / 60, paused: !spin)) { tl in
+                ZStack {
+                    Canvas { g, s in
+                        guard k > 0.012 else { return }
+                        // Blurred together and then sharpened, two shapes near each other join like liquid.
+                        g.addFilter(.alphaThreshold(min: 0.5, color: .black)); g.addFilter(.blur(radius: 8))
+                        g.drawLayer { l in
+                            let y = island, w = 121 + 5 * sin(min(k, 1) * .pi)
+                            l.fill(Path(roundedRect: CGRect(x: s.width / 2 - w / 2, y: y - 18, width: w, height: 36), cornerRadius: 18, style: .continuous), with: .color(.black))
+                            let r = radius + 1.5, c = CGPoint(x: s.width / 2, y: drop)
+                            l.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r * (1 + stretch), width: r * 2, height: r * 2 * (1 + stretch))), with: .color(.black))
+                        }
+                    }
+                    Canvas { g, s in
+                        guard k > 0.25 else { return }
+                        let t = tl.date.timeIntervalSinceReferenceDate, c = CGPoint(x: s.width / 2, y: drop), show = min(1, (k - 0.25) / 0.35)
+                        for i in 0..<8 {
+                            let n = Double(i) / 8, a = n * 2 * Double.pi - Double.pi / 2, lit = ready ? 1 : max(0, min(1, (k - 0.25) / 0.75 * 8 - Double(i)))
+                            var size = 1.7, glow = 0.25 + 0.75 * lit
+                            if spin { let near = 0.5 + 0.5 * cos(a - t * 6.5); size = 1.2 + 1.5 * near * near; glow = 0.30 + 0.70 * near }
+                            let q = CGPoint(x: c.x + cos(a) * 10.5 * show, y: c.y + sin(a) * 10.5 * show)
+                            g.fill(Path(ellipseIn: CGRect(x: q.x - size, y: q.y - size, width: size * 2, height: size * 2)), with: .color(light.opacity(glow * show)))
+                        }
+                    }
+                }
             }
         }
-        .frame(width: 64, height: 64)
-        .background(.regularMaterial, in: .circle)
-        .scaleEffect(pull >= 1 ? 1.12 : 0.7 + 0.3 * on)
-        .animation(.spring(duration: 0.3, bounce: 0.5), value: pull >= 1)
+        /// The middle of the island. Phones without one get the drop from the top edge.
+        private var island: CGFloat { top > 50 ? top - 29.5 : -22 }
+        private var drop: CGFloat { island + CGFloat(k) * (top > 50 ? 66 : 78) }
+        private var radius: CGFloat { 9 + 13 * CGFloat(min(k, 1.08)) }
+        private var stretch: CGFloat { 0.16 * sin(CGFloat(min(max(k, 0), 1)) * .pi) }
     }
 }
 
@@ -87,7 +101,7 @@ struct FailureView: View {
                 }
                 .padding(.top, 10)
             }
-            .padding(.horizontal, 34).padding(.bottom, 60).shadow(color: s.world.dark ? .black.opacity(0.45) : .clear, radius: 8)
+            .padding(.horizontal, 34).padding(.top, UIScreen.main.bounds.height * 0.30).shadow(color: s.world.dark ? .black.opacity(0.45) : .clear, radius: 8)
         }
         .foregroundStyle(s.ink)
     }

@@ -17,7 +17,7 @@ struct WelcomeView: View {
             if step == 0 { Color.clear.contentShape(.rect).ignoresSafeArea().onTapGesture { wake() }.accessibilityIdentifier("wake").accessibilityLabel("Wake \(style.marvin)").accessibilityAddTraits(.isButton) }
             VStack(spacing: 10) {
                 Group {
-                    if step == 0 { heading("Someone is asleep up here", "Tap to wake him.") }
+                    if step == 0 { heading("Someone is asleep here", "Tap to wake him.") }
                     else if step == 1 { heading("This is \(style.marvin)", "He sits in the bar while you browse. Tap him to ask about a page, or tell him what to do.") }
                     else if step == 2 { heading("What should he call you?", "It stays on this phone.") }
                     else { heading(name.isEmpty ? "Choose a theme" : "Choose a theme, \(name)", "You can change it whenever you like.") }

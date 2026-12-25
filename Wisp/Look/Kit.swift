@@ -30,6 +30,7 @@ struct Orb: View {
     var icon: String, label: String
     var size: CGFloat = 54
     var badge: String? = nil
+    var faded = false           // the icon is gone but the glass stays, while it melts into something else
     var action: () -> Void
     var body: some View {
         Button(action: action) {
@@ -38,7 +39,7 @@ struct Orb: View {
                     .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(lineWidth: 1.7)) }
                 else { Image(systemName: icon).font(.system(size: size * 0.35, weight: .medium)).contentTransition(.symbolEffect(.replace)) }
             }
-            .foregroundStyle(.primary)
+            .foregroundStyle(.primary).fixedSize().opacity(faded ? 0 : 1).scaleEffect(faded ? 0.4 : 1).blur(radius: faded ? 5 : 0)
             .frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(Press()).accessibilityLabel(label)
@@ -154,10 +155,10 @@ struct ThoughtView: View {
     }
 }
 
-/// Marvin's face at button size.
+/// Marvin's face at button size, in the colour of the text around it.
 struct Face: View {
     var size: CGFloat = 26
-    var body: some View { Image(uiImage: Portrait.face).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size).accessibilityHidden(true) }
+    var body: some View { MarvinStill(weight: 1.2).frame(width: size * 1.36, height: size * 1.36).frame(width: size, height: size) }
 }
 
 struct ShareSheet: UIViewControllerRepresentable {

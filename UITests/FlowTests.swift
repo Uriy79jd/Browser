@@ -45,6 +45,7 @@ final class FlowTests: XCTestCase {
         f.typeText("\n"); usleep(900_000); save("t9-veil")
         sleep(8); save("t10-page")
         app.webViews.firstMatch.swipeUp(); sleep(3); save("t11-scrolled")
+        XCTAssertFalse(app.buttons["Back"].exists, "the buttons have melted into the address"); XCTAssertLessThan(any(app, "address").frame.width, 260)
         app.webViews.firstMatch.swipeDown(); sleep(2)
         any(app, "seat").tap()
         let ask = any(app, "ask"); XCTAssertTrue(ask.waitForExistence(timeout: 8)); sleep(2); save("t12-panel")
@@ -117,7 +118,7 @@ final class FlowTests: XCTestCase {
 
     /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.
     func testLastTabAndKeyboard() {
-        let app = launch("-demo", "home", "-ready", "YES", "-outfit", "1", "-shell", "5", "-world", "reef")
+        let app = launch("-demo", "home", "-ready", "YES", "-world", "reef")
         let tabs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch
         XCTAssertTrue(tabs.waitForExistence(timeout: 30)); sleep(1)
         let level = tabs.frame

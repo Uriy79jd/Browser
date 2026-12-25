@@ -54,6 +54,8 @@ final class WebTab: NSObject, Identifiable {
     @ObservationIgnored private var aheadTitle = ""
     @ObservationIgnored private var folding = false
     @ObservationIgnored private var armed = false
+    @ObservationIgnored private var fromTop = false
+    @ObservationIgnored private var rest: CGFloat?       // where the page sits when it is at its top
     @ObservationIgnored private var refresh = 0
     var article: Article?
     var playing = false             // sound or video is running
@@ -128,7 +130,7 @@ final class WebTab: NSObject, Identifiable {
     }
     func close() { watches = []; web?.stopLoading(); web?.removeFromSuperview(); web = nil }
 
-    func setInsets(_ i: UIEdgeInsets) { insets = i; if let web, web.obscuredContentInsets != i { web.obscuredContentInsets = i } }
+    func setInsets(_ i: UIEdgeInsets) { if insets != i { rest = nil }; insets = i; if let web, web.obscuredContentInsets != i { web.obscuredContentInsets = i } }
 
     private func watch(_ w: WKWebView) {
         watches = [
@@ -174,19 +176,11 @@ final class WebTab: NSObject, Identifiable {
     }
 
     private func scrolled(_ s: UIScrollView) {
-        let y = s.contentOffset.y + s.adjustedContentInset.top, d = y - lastY
+        let y = s.contentOffset.y - (rest ?? -s.adjustedContentInset.top), d = y - lastY
         lastY = y
         if abs(d) > 0.5, -looked.timeIntervalSinceNow > 0.22 { looked = .now; look(after: 0.12) }
-        if y < 0, s.isTracking || pull > 0 {
-            let p = -y / 62
-            if s.isTracking {
-                let n = Int(min(p, 1) * 6)
-                if n != plucked { if n > plucked { Sounds.shared.pluck(0.35 + Double(n) * 0.075, volume: 0.24); Haptics.shared.tick() }; plucked = n }
-            }
-            // Once it is far enough it stays ready, unless you clearly push it back up.
-            if s.isTracking { if p >= 1, !armed { armed = true; Haptics.shared.double() } else if p < 0.45 { armed = false } }
-            pull = armed ? max(p, 1) : min(p, 0.99)
-        } else if pull != 0 { pull = 0; plucked = 0 }
+        // Reaching the top in the middle of a drag counts too.
+        if s.isTracking, !fromTop, y < -4 { haul(-y / 58) } else if !s.isTracking, pull != 0 { pull = 0; plucked = 0 }
         if abs(d) > 1.5, s.isTracking || s.isDecelerating { Marvin.shared.lookAlong(d) }
         guard s.isTracking || s.isDecelerating, s.contentSize.height > s.bounds.height * 1.4 else { if y < 40 { Browser.shared.collapsed = false }; return }
         if y < 60 { travel = 0; Browser.shared.collapsed = false; return }
@@ -194,13 +188,36 @@ final class WebTab: NSObject, Identifiable {
         travel += d
         if travel > 46, y + s.bounds.height < s.contentSize.height + 40 { Browser.shared.collapsed = true } else if travel < -34 { Browser.shared.collapsed = false }
     }
+    /// Pulling down from the top of a page. It follows your finger rather than the page, because some sites don't stretch or don't rest where you would expect.
     @objc private func panned(_ g: UIPanGestureRecognizer) {
+        guard let s = web?.scrollView else { return }
         switch g.state {
-        case .began: armed = false
-        case .ended: if armed { armed = false; Sounds.shared.phrase([9, 12, 14], glass: true, volume: 0.3, gap: 0.07); reload() }
-        case .cancelled, .failed: armed = false
+        case .began:
+            armed = false; plucked = 0
+            let at = s.contentOffset.y, settled = !s.isDecelerating
+            fromTop = at - (rest ?? -s.adjustedContentInset.top) <= 2
+            Task {      // the page has the last word on whether this is its top
+                guard let top = try? await web?.evaluateJavaScript("Math.max(window.visualViewport ? visualViewport.pageTop : 0, window.scrollY)") as? Double else { return }
+                fromTop = top <= 1.5
+                if fromTop, settled { rest = at }
+            }
+        case .changed:
+            let t = g.translation(in: g.view)
+            if fromTop, g.numberOfTouches < 2, t.y > 0, t.y > abs(t.x) * 1.1 || pull > 0 { haul((t.y - 14) / 104) } else if fromTop, pull != 0 { haul(0) }
+        case .ended:
+            let go = armed
+            armed = false; pull = 0; plucked = 0
+            if go { Sounds.shared.phrase([9, 12, 14], glass: true, volume: 0.3, gap: 0.07); reload() }
+        case .cancelled, .failed: armed = false; pull = 0; plucked = 0
         default: break
         }
+    }
+    private func haul(_ p: Double) {
+        let n = Int(max(0, min(p, 1)) * 6)
+        if n != plucked { if n > plucked { Sounds.shared.pluck(0.35 + Double(n) * 0.075, volume: 0.24); Haptics.shared.tick() }; plucked = n }
+        // Once it is far enough it stays ready, unless you clearly push it back up.
+        if p >= 1, !armed { armed = true; Haptics.shared.double() } else if p < 0.5 { armed = false }
+        pull = armed ? max(p, 1) : max(0, min(p, 0.99))
     }
 
     // MARK: Going places

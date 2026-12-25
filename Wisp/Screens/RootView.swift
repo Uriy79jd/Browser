@@ -121,50 +121,48 @@ struct RootView: View {
 
     // MARK: Marvin's places
 
-    /// Where he is. `cut` is the line he stands behind: everything above it shows, and below it only a half circle of `cup` does.
-    private struct Spot: Equatable { var x, y, size: CGFloat; var shown = true; var cut: CGFloat?; var cup: CGFloat = 0; var cloud = Cloud.none }
-    /// Where his thoughts float, seen from his head.
-    private enum Cloud { case none, below, left, right, above }
-    private static let canvas: CGFloat = 320
+    private struct Spot: Equatable { var x, y, size: CGFloat; var shown = true; var ground = Ground.open; var tucked = false; var cloud = Cloud.none; var weight = 1.0 }
+    /// What he is drawn on: the theme itself, glass or a page, or a light of his own while a page loads.
+    private enum Ground { case open, glass, lamp }
+    /// Where his thoughts float, seen from him.
+    private enum Cloud { case none, below, left, above, over }
 
     private var spot: Spot {
-        let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h
-        if !style.welcomed, naming { return Spot(x: w / 2, y: h * 0.325, size: big * 0.62) }
-        if !style.welcomed { return Spot(x: w / 2, y: h * (wide ? 0.5 : 0.415), size: big * 0.94) }
-        if browser.briefing != nil { return Spot(x: w - 62, y: safe.top + 44, size: 118) }
+        let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : style.world.discAt)
+        if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
+        if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, ground: .glass, weight: 1.1) }
         if browser.grid { return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: h + 70, size: 96, shown: false) }        // the cards have the screen to themselves
-        if browser.asking { return Spot(x: 66, y: max(askTop, safe.top + 60) - 24, size: 150) }
-        if browser.searching { return Spot(x: w - 74, y: max(safe.top + 54, panelTop - 42), size: 132, cloud: .left) }
-        if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: h / 2 - 0.04 * w + min(210, h * 0.5) * 0.13, size: min(210, h * 0.5)) }
-        if browser.atStart { return Spot(x: wide ? w * 0.5 : w / 2, y: h * (wide ? 0.46 : 0.37), size: wide ? h * 0.62 : big, cloud: .below) }
-        if browser.current.failure != nil { return Spot(x: w / 2, y: safe.top + h * 0.17, size: min(w * 0.56, h * 0.3)) }
-        let bar = h - max(safe.bottom, 12) - 28
+        if browser.asking { return Spot(x: 62, y: max(askTop, safe.top) + 42, size: 92, ground: .glass, weight: 1.15) }
+        if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, ground: .glass, cloud: .left, weight: 1.1) }
+        if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: h * 0.46, size: min(300, h * 0.5), ground: .lamp) }
+        if browser.atStart { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, cloud: .below) }
+        if browser.current.failure != nil { return Spot(x: w / 2, y: at, size: big * 0.86) }
         if !style.marvinOnPages { return Spot(x: w - 40, y: h + 90, size: 80, shown: false) }
-        if browser.collapsed {      // peeking over the small bar
-            let top = browser.pill == .zero ? h - max(safe.bottom, 12) - 32 : browser.pill.minY
-            return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.midX, y: top - 3, size: 82, cut: top + 1.5, cloud: .above)
-        }
-        let seat = browser.seat == .zero ? CGRect(x: w - 66, y: bar - 26, width: 52, height: 52) : browser.seat
-        return Spot(x: seat.midX, y: seat.midY + 2, size: 96, cut: seat.midY, cup: seat.width / 2 - 1.5, cloud: .above)
+        let seat = browser.seat == .zero ? CGRect(x: w - 66, y: h - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.seat
+        if browser.collapsed { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, ground: .glass, tucked: true, cloud: .over, weight: 1.25) }
+        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, ground: .glass, tucked: true, cloud: .above, weight: 1.15)
     }
 
-    /// In his seat, the button underneath takes the taps.
-    private var seated: Bool { spot.cup > 0 }
+    /// In the bar, the button underneath takes the taps.
+    private var seated: Bool { spot.tucked }
+    private func tone(_ g: Ground) -> Color { style.chosen ?? (g == .open ? style.world.face : g == .lamp ? style.world.deep : style.ink) }
     /// The controls take their colours from the page while one is showing, and from the sky otherwise.
     private var brightness: Bool? { !browser.isHome && !browser.grid && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
     /// A page is on its way and nothing is covering the wait.
     private var waiting: Bool { !browser.isHome && !browser.grid && browser.veil == nil && browser.current.loading && browser.current.progress < 0.9 }
 
     private var droid: some View {
-        let s = spot, k = s.size / Self.canvas, face = browser.isHome || browser.searching || browser.grid || !style.welcomed
+        let s = spot, face = browser.isHome || browser.searching || browser.grid || !style.welcomed, lamp = s.ground == .lamp
         return ZStack {
-            MarvinView(brain: marvin, density: max(1, min(2.6, 3.3 * k)), paused: !s.shown)
-                .frame(width: Self.canvas, height: Self.canvas).scaleEffect(k)
+            // While a page loads he carries his own light, so he shows up on any animation.
+            Circle().fill(RadialGradient(colors: [.white, Color(style.world.sky[3]), Color(style.world.sky[3]).mix(with: Color(style.light), by: 0.35)], center: .init(x: 0.42, y: 0.36), startRadius: 0, endRadius: 100))
+                .shadow(color: Color(style.light).opacity(0.75), radius: 34)
+                .frame(width: 168, height: 168).scaleEffect(lamp ? 1 : 0.2).opacity(lamp ? 1 : 0).position(x: s.x, y: s.y)
+            MarvinView(brain: marvin, color: tone(s.ground), weight: s.weight, paused: !s.shown)
                 .frame(width: s.size, height: s.size)
-                .mask { SeatMask(cut: s.cut.map { $0 - (s.y - s.size / 2) } ?? s.size * 1.4, cup: s.cup) }
-                .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.78, height: s.size * 0.86).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
+                .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
                     .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) }.accessibilityHidden(seated) }
-                .allowsHitTesting(!seated)
+                .allowsHitTesting(!seated && s.shown)
                 .offset(carry)
                 .position(x: s.x, y: s.y)
             if let t = marvin.thought, s.shown, s.cloud != .none, browser.sheet == nil { cloud(t, s) }
@@ -173,7 +171,7 @@ struct RootView: View {
         .springs(.spring(duration: 0.85, bounce: 0.24), on: s)
         .ignoresSafeArea()
         .ignoresSafeArea(.keyboard)
-        .onChange(of: s, initial: true) { a, b in marvin.tucked = b.cut != nil; marvin.push = CGSize(width: (b.x - a.x) * 2.6, height: (b.y - a.y) * 2.0) }
+        .onChange(of: s, initial: true) { a, b in marvin.tucked = b.tucked; marvin.push = CGSize(width: (b.x - a.x) * 2.6, height: (b.y - a.y) * 2.0) }
         .onChange(of: browser.searching) { _, on in marvin.pondering = on; if !on { marvin.forget() } }
         .onChange(of: waiting) { _, on in marvin.waiting = on }
         .onChange(of: browser.current.failure) { _, f in marvin.sad = f != nil; if f != nil { marvin.waiting = false; marvin.play(.shake) } }
@@ -182,23 +180,22 @@ struct RootView: View {
 
     /// A small cloud of glass, and two puffs that lead back to him.
     private func cloud(_ t: Marvin.Thought, _ s: Spot) -> some View {
-        let r = s.size, w = full.width, edge: CGFloat = 14
+        let r = s.size, w = full.width, edge: CGFloat = 14, over = s.cloud == .over
         let (at, puffs, side): (CGPoint, [CGPoint], Alignment) = switch s.cloud {
-        case .below: (CGPoint(x: s.x, y: s.y + r * 0.49), [CGPoint(x: s.x - 5, y: s.y + r * 0.49 - 32), CGPoint(x: s.x + 3, y: s.y + r * 0.49 - 44)], .center)
-        case .left: (CGPoint(x: s.x - r * 0.42, y: s.y - r * 0.32), [CGPoint(x: s.x - r * 0.35, y: s.y - r * 0.30), CGPoint(x: s.x - r * 0.28, y: s.y - r * 0.26)], .trailing)
-        case .right: (CGPoint(x: s.x + r * 0.50, y: s.y - r * 0.12), [CGPoint(x: s.x + r * 0.44, y: s.y - r * 0.10), CGPoint(x: s.x + r * 0.37, y: s.y - r * 0.06)], .leading)
-        default: (CGPoint(x: min(w - edge, s.x + 26), y: s.y - r * 0.5 - 42), [CGPoint(x: s.x - 4, y: s.y - r * 0.5 - 13), CGPoint(x: s.x + 2, y: s.y - r * 0.5 - 3)], .trailing)
+        case .below: (CGPoint(x: s.x, y: s.y + r * 0.42), [CGPoint(x: s.x - 5, y: s.y + r * 0.42 - 33), CGPoint(x: s.x + 3, y: s.y + r * 0.42 - 45)], .center)
+        case .left: (CGPoint(x: s.x - r * 0.40, y: s.y - r * 0.02), [CGPoint(x: s.x - r * 0.33, y: s.y + 1), CGPoint(x: s.x - r * 0.25, y: s.y + 3)], .trailing)
+        case .over: (CGPoint(x: w / 2, y: s.y - 58), [CGPoint(x: s.x - 8, y: s.y - 30), CGPoint(x: s.x - 3, y: s.y - 20)], .center)
+        default: (CGPoint(x: min(w - edge, s.x + 26), y: s.y - 66), [CGPoint(x: s.x - 5, y: s.y - 38), CGPoint(x: s.x + 1, y: s.y - 28)], .trailing)
         }
-        let peeking = s.cloud == .above && s.cup == 0       // over the middle of the screen, so centre it
         return ZStack {
             ForEach(0..<2, id: \.self) { i in
                 Circle().fill(.clear).frame(width: i == 0 ? 11 : 6, height: i == 0 ? 11 : 6).pageGlass(.circle, 0.5).position(puffs[i])
                     .transition(.scale.combined(with: .opacity).animation(.spring(duration: 0.4, bounce: 0.4).delay(i == 0 ? 0.08 : 0)))
             }
-            Color.clear.frame(width: 1, height: 1).overlay(alignment: peeking ? .center : side) {
+            Color.clear.frame(width: 1, height: 1).overlay(alignment: over ? .center : side) {
                 ThoughtView(thought: t) { marvin.act?() }.fixedSize()
             }
-            .position(peeking ? CGPoint(x: s.x, y: at.y) : at)
+            .position(at)
             .transition(.scale(scale: 0.4, anchor: UnitPoint(x: at.x / max(w, 1), y: (s.y - r * 0.2) / max(full.height, 1))).combined(with: .opacity))
         }
     }
@@ -207,7 +204,7 @@ struct RootView: View {
         DragGesture(minimumDistance: 0)
             .onChanged { g in
                 let d = g.translation
-                guard s.cut == nil, hypot(d.width, d.height) > 10 || carry != .zero else { return }
+                guard !s.tucked, hypot(d.width, d.height) > 10 || carry != .zero else { return }
                 let pull = 1 / (1 + hypot(d.width, d.height) / 190)
                 let next = CGSize(width: d.width * pull, height: d.height * pull)
                 marvin.push = CGSize(width: marvin.push.width + (next.width - carry.width) * 22, height: marvin.push.height + (next.height - carry.height) * 22)
@@ -222,14 +219,14 @@ struct RootView: View {
                     return
                 }
                 // The gesture's own space is the hit area; the middle is his middle.
-                tapped(CGPoint(x: (g.location.x / (s.size * 0.78)) * 2 - 1, y: 1 - (g.location.y / (s.size * 0.86)) * 2))
+                tapped(CGPoint(x: (g.location.x / (s.size * 0.66)) * 2 - 1, y: 1 - (g.location.y / (s.size * 0.80)) * 2))
             }
     }
     private func tapped(_ p: CGPoint) {
         if !style.welcomed { WelcomeView.poked(); return }
         if browser.veil != nil { marvin.play(.wave); Sounds.shared.say(.hello); return }
         if browser.isHome || browser.searching || browser.asking || browser.grid || browser.briefing != nil || browser.current.failure != nil {
-            if browser.isHome { let s = spot; Motes.shared.pop(CGPoint(x: s.x + p.x * s.size * 0.39, y: s.y - p.y * s.size * 0.43)) }
+            if browser.isHome { let s = spot; Motes.shared.pop(CGPoint(x: s.x + p.x * s.size * 0.33, y: s.y - p.y * s.size * 0.40)) }
             marvin.poke(p)
         } else {
             marvin.forget(); marvin.play(.hop); Sounds.shared.say(.hello); Haptics.shared.soft()
@@ -333,8 +330,8 @@ struct TabPeek: View {
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
                 Image("home-" + Style.shared.world.id).resizable().scaledToFill().frame(width: full.width, height: full.height).clipped()
-                Image(uiImage: Portrait.figure(hiding: tab?.isPrivate ?? Browser.shared.isPrivate)).resizable().interpolation(.high).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
-                    .position(x: full.width / 2, y: full.height * 0.37)
+                MarvinStill(look: Look(shades: (tab?.isPrivate ?? Browser.shared.isPrivate) ? 1 : 0)).foregroundStyle(Style.shared.chosen ?? Style.shared.world.face).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
+                    .position(x: full.width / 2, y: full.height * Style.shared.world.discAt)
             }
         }
         .frame(width: full.width, height: full.height)
@@ -366,16 +363,5 @@ struct ToastView: View {
         .transition(.move(edge: .top).combined(with: .opacity))
         .animation(.spring(duration: 0.5, bounce: 0.3), value: toast)
         .allowsHitTesting(false)
-    }
-}
-
-/// Hides what is below a line, apart from a half circle that fits the seat.
-struct SeatMask: Shape {
-    var cut: CGFloat, cup: CGFloat
-    var animatableData: AnimatablePair<CGFloat, CGFloat> { get { .init(cut, cup) } set { cut = newValue.first; cup = newValue.second } }
-    func path(in r: CGRect) -> Path {
-        var p = Path(CGRect(x: r.minX - 80, y: r.minY - 80, width: r.width + 160, height: cut + 80))
-        if cup > 0 { p.addEllipse(in: CGRect(x: r.midX - cup, y: r.minY + cut - cup, width: cup * 2, height: cup * 2)) }
-        return p
     }
 }

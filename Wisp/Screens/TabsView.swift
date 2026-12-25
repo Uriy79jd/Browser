@@ -158,7 +158,7 @@ struct TabCard: View {
     @ViewBuilder private var picture: some View {
         if tab.url == nil {
             Image("home-" + style.world.id).resizable().scaledToFill().overlay(alignment: .top) {      // Marvin as he looks today
-                Image(uiImage: Portrait.figure(hiding: tab.isPrivate)).resizable().interpolation(.high).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * 0.193)
+                MarvinStill(look: Look(shades: tab.isPrivate ? 1 : 0)).foregroundStyle(style.chosen ?? style.world.face).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * style.world.discAt - 0.15 - 0.46))
             }
         }
         else if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill() }
