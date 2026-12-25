@@ -43,9 +43,5 @@ jobs:
           gh release upload wisp Wisp.ipa Wisp-Xcode.zip --clobber
       - name: Screenshots
         if: ${{ contains(github.event.head_commit.message, '[shots]') }}
-        run: |
-          bash Support/screenshots.sh
-          cd shots
-          git init -q -b wisp-shots && git add .
-          git -c user.name=github-actions -c user.email=actions@users.noreply.github.com commit -qm "Screenshots of ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" wisp-shots
+        env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+        run: bash Support/screenshots.sh

@@ -49,6 +49,10 @@ final class WebTab: NSObject, Identifiable {
     var stopped = 0                 // adverts and trackers stopped on this page
     var pull = 0.0                  // how far the page is pulled past its top, 0...1 and beyond
     var refreshing = false          // loading the same page again
+    /// The page you left by going back to the new tab page. Going forward returns to it.
+    private(set) var ahead: URL?
+    @ObservationIgnored private var aheadTitle = ""
+    @ObservationIgnored private var folding = false
     @ObservationIgnored private var armed = false
     @ObservationIgnored private var refresh = 0
     var article: Article?
@@ -102,6 +106,7 @@ final class WebTab: NSObject, Identifiable {
         w.allowsLinkPreview = true
         w.scrollView.contentInsetAdjustmentBehavior = .always
         w.scrollView.keyboardDismissMode = .interactive
+        w.scrollView.bouncesZoom = false
         w.scrollView.alwaysBounceVertical = true        // short pages can be pulled too
         w.overrideUserInterfaceStyle = style.world.dark ? .dark : .light
         #if DEBUG
@@ -131,8 +136,8 @@ final class WebTab: NSObject, Identifiable {
             w.observe(\.isLoading) { [weak self] w, _ in MainActor.assumeIsolated { self?.loading = w.isLoading } },
             w.observe(\.canGoBack) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoBack = w.canGoBack } },
             w.observe(\.canGoForward) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoForward = w.canGoForward } },
-            w.observe(\.title) { [weak self] w, _ in MainActor.assumeIsolated { guard let self, let t = w.title, !t.isEmpty else { return }; self.title = t; if !self.isPrivate, self.committed, let u = w.url { Library.shared.visit(u, title: t) } } },
-            w.observe(\.url) { [weak self] w, _ in MainActor.assumeIsolated { if let u = w.url, u.scheme != "about" { self?.url = u; self?.article = nil } } },
+            w.observe(\.title) { [weak self] w, _ in MainActor.assumeIsolated { guard let self, self.ahead == nil, let t = w.title, !t.isEmpty else { return }; self.title = t; if !self.isPrivate, self.committed, let u = w.url { Library.shared.visit(u, title: t) } } },
+            w.observe(\.url) { [weak self] w, _ in MainActor.assumeIsolated { if let self, self.ahead == nil, let u = w.url, u.scheme != "about" { self.url = u; self.article = nil } } },
             w.observe(\.themeColor) { [weak self] w, _ in MainActor.assumeIsolated { self?.tint = w.themeColor?.hex } },
             w.observe(\.underPageBackgroundColor) { [weak self] _, _ in MainActor.assumeIsolated { self?.look() } },
             w.scrollView.observe(\.contentOffset) { [weak self] s, _ in MainActor.assumeIsolated { self?.scrolled(s) } },
@@ -151,11 +156,15 @@ final class WebTab: NSObject, Identifiable {
             withAnimation(.easeInOut(duration: 0.25)) { if edge != top { edge = top }; if light != bright { light = bright } }
         }
     }
-    /// Pinching a page that is already at its smallest folds it up into a summary.
+    /// Pinching a page that is already at its smallest shrinks it down to its card.
     @objc private func pinched(_ g: UIPinchGestureRecognizer) {
-        guard g.state == .ended, g.scale < 0.72, let s = web?.scrollView, s.zoomScale <= s.minimumZoomScale + 0.02 else { return }
-        Sounds.shared.phrase([12, 10, 7], glass: true, volume: 0.3, gap: 0.08); Haptics.shared.arrive()
-        Browser.shared.seed = .summary; Browser.shared.asking = true
+        guard let s = web?.scrollView else { return }
+        switch g.state {
+        case .began: folding = s.zoomScale <= s.minimumZoomScale + 0.02
+        case .changed: if folding { Browser.shared.squeezed(g.scale) }
+        case .ended: if folding { Browser.shared.letGo(g.scale) }; folding = false
+        default: if folding { Browser.shared.letGo(1) }; folding = false
+        }
     }
 
     private func progressed(_ p: Double) {
@@ -196,7 +205,21 @@ final class WebTab: NSObject, Identifiable {
 
     // MARK: Going places
 
+    /// Back to the new tab page, with this page kept behind it.
+    func park() {
+        guard let u = url else { return }
+        ahead = u; aheadTitle = title; url = nil; title = ""; pull = 0; refreshing = false; failure = nil; playing = false
+        web?.stopLoading(); web?.pauseAllMediaPlayback { }
+    }
+    func unpark() {
+        guard let u = ahead else { return }
+        url = u; title = aheadTitle; ahead = nil
+        let w = wake()
+        if w.url == nil { w.load(URLRequest(url: u)) }
+    }
+
     func load(_ u: URL) {
+        if ahead != nil { ahead = nil; close(); saved = nil }        // a new way forward starts a new trail
         failure = nil; url = u; title = ""; stopped = 0; article = nil; tint = nil; edge = nil; committed = false; progress = 0.05; saved = nil
         if let web { web.load(URLRequest(url: u)) } else { wake() }
     }
@@ -222,7 +245,7 @@ final class WebTab: NSObject, Identifiable {
 
     // MARK: Site settings
 
-    var host: String { Address.display(url) }
+    var host: String { Address.display(url ?? ahead) }
     func applyRules(for u: URL?) {
         guard let c = web?.configuration.userContentController else { return }
         c.removeAllContentRuleLists()

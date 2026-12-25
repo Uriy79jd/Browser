@@ -13,7 +13,7 @@ struct Bar: View {
     private var style: Style { .shared }
 
     var body: some View {
-        let tab = browser.current, searching = browser.searching, home = browser.isHome, small = browser.collapsed && !home && !searching
+        let tab = browser.current, searching = browser.searching, home = browser.atStart, small = browser.collapsed && !home && !searching
         ZStack(alignment: .bottom) {
             if searching {
                 Rectangle().fill(.ultraThinMaterial).opacity(home ? 0.35 : 0.94).ignoresSafeArea()
@@ -52,9 +52,9 @@ struct Bar: View {
             }
             .padding(.bottom, searching ? 10 : 2)
         }
-        .animation(.spring(duration: 0.5, bounce: 0.22), value: searching)
-        .animation(.spring(duration: 0.5, bounce: 0.22), value: small)
-        .animation(.spring(duration: 0.5, bounce: 0.22), value: home)
+        .springs(.spring(duration: 0.5, bounce: 0.22), on: searching)
+        .springs(.spring(duration: 0.5, bounce: 0.22), on: small)
+        .springs(.spring(duration: 0.5, bounce: 0.22), on: home)
         .ignoresSafeArea(searching ? [] : .keyboard, edges: .bottom)
         .onChange(of: searching) { _, on in
             if on { Sounds.shared.open(); Haptics.shared.soft(); focus() } else { typing = false; words = [] }
@@ -81,7 +81,7 @@ struct Bar: View {
     private func open() { Haptics.shared.soft(); Sounds.shared.say(.hello); Marvin.shared.forget(); Marvin.shared.play(.hop); browser.asking = true }
 
     private func address(_ tab: WebTab, small: Bool) -> some View {
-        let searching = browser.searching, home = browser.isHome
+        let searching = browser.searching, home = browser.atStart
         return ZStack {
             if searching {
                 HStack(spacing: 12) {
@@ -133,18 +133,18 @@ struct Bar: View {
         .glassEffectID("address", in: space)
     }
 
-    /// Sideways moves between tabs, up opens them all.
+    /// Sideways slides between tabs, up opens them all.
     private func swipe(_ home: Bool) -> some Gesture {
-        DragGesture(minimumDistance: 14)
-            .onChanged { drag = abs($0.translation.width) > abs($0.translation.height) ? $0.translation.width : 0 }
+        DragGesture(minimumDistance: 10)
+            .onChanged { g in
+                let x = g.translation.width, y = g.translation.height
+                guard browser.sliding != 0 || abs(x) > abs(y) else { return }
+                drag = x; browser.slide(x)
+            }
             .onEnded { g in
                 let x = g.translation.width, y = g.translation.height
                 withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
-                if y < -40, abs(y) > abs(x) { openGrid() }
-                else if abs(x) > 56 {
-                    if browser.step(x < 0 ? 1 : -1) { Sounds.shared.phrase(x < 0 ? [8, 10] : [10, 8], volume: 0.28, gap: 0.06); Haptics.shared.tick() }
-                    else if x < 0, !home { browser.new(private: browser.isPrivate) } else { Haptics.shared.soft() }
-                }
+                if y < -40, abs(y) > abs(x), browser.sliding == 0 { browser.side = 0; openGrid() } else { browser.letSlide(x, g.predictedEndTranslation.width) }
             }
     }
 
@@ -173,11 +173,7 @@ struct Bar: View {
         browser.draft = ""
     }
     private func back(_ tab: WebTab) {
-        Sounds.shared.phrase([9, 7], volume: 0.26, gap: 0.06); Haptics.shared.tick()
-        if tab.canGoBack || tab.failure != nil { tab.back() } else {      // nowhere left to go back to: return to the sky
-            let blank = WebTab(isPrivate: tab.isPrivate)
-            browser.insert(blank, after: tab, show: true); browser.close(tab); browser.select(blank)
-        }
+        if tab.canGoBack || tab.failure != nil { Sounds.shared.phrase([9, 7], volume: 0.26, gap: 0.06); Haptics.shared.tick(); tab.back() } else { browser.toStart() }
     }
 }
 

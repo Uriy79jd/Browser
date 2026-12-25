@@ -10,6 +10,8 @@ extension View {
     /// Glass that sits over web pages, a little more solid so text stays readable on anything.
     func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32) -> some View { glassEffect(.regular.tint(Color(uiColor: .systemBackground).opacity(solid)).interactive(), in: shape) }
     func glass<S: Shape>(_ shape: S, tint: Color? = nil) -> some View { glassEffect(tint.map { .regular.tint($0).interactive() } ?? .regular.interactive(), in: shape) }
+    /// Animates a change even when the rest of the screen is being swapped without one.
+    func springs<V: Equatable>(_ a: Animation, on v: V) -> some View { transaction(value: v) { $0.disablesAnimations = false; $0.animation = a } }
     /// Slides in from below, one after another.
     func arrive(_ order: Int, _ on: Bool) -> some View {
         opacity(on ? 1 : 0).offset(y: on ? 0 : 24).blur(radius: on ? 0 : 6)

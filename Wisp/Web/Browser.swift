@@ -50,6 +50,79 @@ final class Browser {
         if !tabs.contains(where: { $0.id == currentID }) { currentID = tabs[0].id }
     }
 
+    // MARK: Moving with your fingers
+
+    @ObservationIgnored var width: CGFloat = 393
+    /// How far the page has slid off to the right, showing the new tab page behind it. Negative while it slides back on.
+    var edge: CGFloat = 0
+    var turning = false
+    /// How far along the bar you have swiped toward a neighbouring tab, and which way: 1 is the next one.
+    var side: CGFloat = 0
+    var sliding = 0
+    var cover: WebTab?                  // the neighbour's picture, until the real page has drawn
+    /// How far the page is pinched down toward its card, 0...1.
+    var squeeze: CGFloat = 0
+    var shrink: CGFloat { 1 - 0.32 * squeeze }
+
+    private func quietly(_ f: () -> Void) { var t = Transaction(); t.disablesAnimations = true; withTransaction(t, f) }
+    private static let glide = Animation.spring(duration: 0.42, bounce: 0)
+
+    func toStart() {
+        let t = current
+        guard t.url != nil else { return }
+        turning = true
+        withAnimation(Self.glide) { edge = 1 } completion: { [weak self] in
+            guard let self else { return }
+            quietly { if self.currentID == t.id { t.park() }; self.edge = 0; self.turning = false }
+        }
+        Sounds.shared.phrase([9, 7], volume: 0.26, gap: 0.06); Haptics.shared.tick()
+    }
+    func toPage() {
+        let t = current
+        guard t.ahead != nil else { return }
+        turning = true; Marvin.shared.forget()
+        withAnimation(Self.glide) { edge = -1 } completion: { [weak self] in
+            guard let self else { return }
+            quietly { if self.currentID == t.id { t.unpark() }; self.edge = 0; self.turning = false }
+        }
+        Sounds.shared.phrase([7, 9], volume: 0.26, gap: 0.06); Haptics.shared.tick()
+    }
+    /// Which of the two is mostly on screen, so the bar and Marvin can change places on the way.
+    var atStart: Bool { isHome ? edge > -0.5 : edge > 0.5 }
+    func stay() { withAnimation(Self.glide) { edge = 0 } completion: { [weak self] in self?.turning = false } }
+
+    func neighbour(_ way: Int) -> WebTab? {
+        let same = tabs(private: isPrivate)
+        guard let i = same.firstIndex(where: { $0.id == currentID }), same.indices.contains(i + way) else { return nil }
+        return same[i + way]
+    }
+    /// Sliding along the bar. Past the last page there is a new tab.
+    func slide(_ x: CGFloat) {
+        let raw = x / max(width, 1) * 1.3, way = raw < 0 ? 1 : -1, open = neighbour(way) != nil || (way == 1 && !isHome)
+        if sliding == 0, !isHome { let t = current; Task { await t.capture() } }
+        sliding = open ? way : 0
+        side = open ? max(-1, min(1, raw)) : raw * 0.16
+    }
+    func letSlide(_ x: CGFloat, _ flick: CGFloat) {
+        guard sliding != 0, (x < 0) == (sliding == 1), abs(x) > 84 || abs(flick) > 170 && (flick < 0) == (x < 0) else {
+            withAnimation(Self.glide) { side = 0 } completion: { [weak self] in self?.sliding = 0 }
+            return
+        }
+        let way = sliding, next = neighbour(way), hidden = isPrivate
+        Sounds.shared.phrase(way == 1 ? [8, 10] : [10, 8], volume: 0.28, gap: 0.06); Haptics.shared.tick()
+        withAnimation(.spring(duration: 0.36, bounce: 0)) { side = CGFloat(-way) } completion: { [weak self] in
+            guard let self else { return }
+            let ready = next?.web != nil || next?.url == nil
+            quietly { if let next { self.cover = next.url == nil ? nil : next; self.select(next) } else { self.new(private: hidden) }; self.side = 0; self.sliding = 0 }
+            Task { try? await Task.sleep(for: .seconds(ready ? 0.12 : 0.7)); withAnimation(.easeOut(duration: 0.24)) { self.cover = nil } }
+        }
+    }
+
+    func squeezed(_ scale: CGFloat) { squeeze = max(0, min(1, (1 - scale) * 1.5)) }
+    func letGo(_ scale: CGFloat) {
+        if scale < 0.84, !grid { NotificationCenter.default.post(name: .showTabs, object: nil) } else { withAnimation(.spring(duration: 0.4, bounce: 0.2)) { squeeze = 0 } }
+    }
+
     // MARK: Going to pages
 
     /// Opens whatever was typed: an address, or a search.
@@ -57,6 +130,13 @@ final class Browser {
         let s = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return }
         go(Address.parse(s) ?? Style.shared.engine.url(s))
+    }
+
+    /// A link from outside the app opens in a tab of its own.
+    func arrive(_ u: URL) {
+        sheet = nil; briefing = nil; grid = false
+        if !isHome || isPrivate { insert(WebTab(), after: nil, show: true) }
+        go(u)
     }
 
     func go(_ url: URL) {
@@ -127,7 +207,7 @@ final class Browser {
     func tabs(private p: Bool) -> [WebTab] { tabs.filter { $0.isPrivate == p } }
 
     func new(private p: Bool = false) {
-        if let blank = tabs.first(where: { $0.url == nil && $0.isPrivate == p }) { select(blank) } else { insert(WebTab(isPrivate: p), after: nil, show: true) }
+        if let blank = tabs.first(where: { $0.url == nil && $0.ahead == nil && $0.isPrivate == p }) { select(blank) } else { insert(WebTab(isPrivate: p), after: nil, show: true) }
         Sounds.shared.open(); Haptics.shared.soft()
         Marvin.shared.hiding = p
         Marvin.shared.play(p ? .nod : .hop)
@@ -170,18 +250,11 @@ final class Browser {
     /// Copies of a page that is already open, and empty tabs beyond the first.
     func clutter(private p: Bool) -> [WebTab] {
         var seen: Set<String> = [], extra: [WebTab] = []
-        for t in tabs(private: p).sorted(by: { ($0.id == currentID ? 1 : 0, $0.lastUsed) > ($1.id == currentID ? 1 : 0, $1.lastUsed) }) where !seen.insert(t.url?.absoluteString ?? "").inserted { extra.append(t) }
+        for t in tabs(private: p).sorted(by: { ($0.id == currentID ? 1 : 0, $0.lastUsed) > ($1.id == currentID ? 1 : 0, $1.lastUsed) }) where t.ahead == nil && !seen.insert(t.url?.absoluteString ?? "").inserted { extra.append(t) }
         return extra
     }
     func duplicate(_ t: WebTab) { insert(WebTab(url: t.url, title: t.title, isPrivate: t.isPrivate), after: t, show: true) }
 
-    /// Moves to the tab on one side, for swipes along the bar.
-    @discardableResult func step(_ by: Int) -> Bool {
-        let same = tabs(private: isPrivate)
-        guard let i = same.firstIndex(where: { $0.id == currentID }), same.indices.contains(i + by) else { return false }
-        select(same[i + by])
-        return true
-    }
     /// Keeps the last few pages live and lets the rest sleep.
     private func trim() {
         let live = tabs.filter { $0.web != nil && $0.id != currentID }.sorted { $0.lastUsed > $1.lastUsed }

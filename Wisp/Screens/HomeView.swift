@@ -50,10 +50,11 @@ struct HomeView: View {
 
     /// Marvin remembers where you were, and offers the way back.
     private func resume() {
-        guard style.marvinOffers, !browser.isPrivate, let v = Library.shared.visits.first(where: { v in !browser.tabs.contains { $0.url == v.url } && v.url.path().count > 1 }), -v.date.timeIntervalSinceNow < 3 * 86400 else { return }
         Task {
             try? await Task.sleep(for: .seconds(1.6))
-            guard browser.isHome, !browser.searching, !browser.grid, style.welcomed, Marvin.shared.thought == nil else { return }
+            guard browser.isHome, !browser.turning, !browser.searching, !browser.grid, style.welcomed, Marvin.shared.thought == nil, style.marvinOffers else { return }
+            if let a = browser.current.ahead { Marvin.shared.think(.init(site: a, label: "Go back to it"), for: 7) { browser.toPage() }; return }
+            guard !browser.isPrivate, let v = Library.shared.visits.first(where: { v in !browser.tabs.contains { $0.url == v.url } && v.url.path().count > 1 }), -v.date.timeIntervalSinceNow < 3 * 86400 else { return }
             Marvin.shared.think(.init(site: v.url, label: Address.clean(v.title, v.url)), for: 9) { Marvin.shared.forget(); browser.go(v.url) }
         }
     }

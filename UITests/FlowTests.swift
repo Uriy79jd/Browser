@@ -91,6 +91,29 @@ final class FlowTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: going, object: bar)], timeout: 3), .completed, "the button reloads")
     }
 
+    /// Left edge goes back, all the way to the new tab page; right edge goes forward again. The bar slides between tabs, and a pinch shows them all.
+    func testSwipes() {
+        let app = launch("-demo", "page", "-page", "https://example.com")
+        let bar = any(app, "address"), w = app.windows.firstMatch
+        func at(_ x: Double, _ y: Double) -> XCUICoordinate { w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        func shows(_ s: String, _ why: String) { XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", s), object: bar)], timeout: 9), .completed, "\(why): \(bar.label)") }
+        XCTAssertTrue(bar.waitForExistence(timeout: 30)); shows("example.com", "opens"); sleep(5)
+        app.webViews.links.firstMatch.tap(); shows("iana.org", "follows a link"); sleep(4)
+        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "left edge goes back"); sleep(2)
+        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("iana.org", "right edge goes forward"); sleep(2)
+        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "back again"); sleep(2)
+        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.45, 0.5), withVelocity: 260, thenHoldForDuration: 0.6); save("t40-edge")
+        sleep(1); if bar.label.contains("example") { at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)) }
+        shows("Search", "left edge reaches the new tab page"); sleep(3); save("t41-start")
+        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.com", "and the right edge returns"); sleep(2); save("t42-returned")
+
+        let y = bar.frame.midY / w.frame.height
+        at(0.55, y).press(forDuration: 0.05, thenDragTo: at(0.15, y)); shows("Search", "past the last tab there is a new one"); sleep(2)
+        at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.com", "sliding the other way comes back"); sleep(2); save("t43-slid")
+        app.webViews.firstMatch.pinch(withScale: 0.4, velocity: -2)
+        XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t44-pinched")
+    }
+
     /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.
     func testLastTabAndKeyboard() {
         let app = launch("-demo", "home", "-ready", "YES", "-outfit", "1", "-shell", "5", "-world", "reef")

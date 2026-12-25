@@ -19,8 +19,8 @@ struct WispApp: App {
                     while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)); Style.shared.refresh() }
                 }
                 .onOpenURL { u in
-                    if ["http", "https"].contains(u.scheme ?? "") { arrive(u) }
-                    else if u.scheme == "wisp", let s = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "url" })?.value, let link = Address.parse(s) { arrive(link) }
+                    if ["http", "https"].contains(u.scheme ?? "") { Browser.shared.arrive(u) }
+                    else if u.scheme == "wisp", let s = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "url" })?.value, let link = Address.parse(s) { Browser.shared.arrive(link) }
                 }
         }
         .onChange(of: phase) { _, p in
@@ -31,7 +31,6 @@ struct WispApp: App {
             }
         }
     }
-    private func arrive(_ u: URL) { if !Browser.shared.isHome { Browser.shared.insert(WebTab(), after: nil, show: true) }; Browser.shared.go(u) }
 }
 
 /// Watches the phone's own light and dark setting, which the app's look would otherwise hide.

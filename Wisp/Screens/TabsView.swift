@@ -46,6 +46,10 @@ struct TabsView: View {
           }
           .frame(width: full.width, height: full.height, alignment: .topLeading)
           .gesture(DeckPan { deck.pan($0, shape: shape) })
+          .simultaneousGesture(MagnifyGesture().onEnded { g in      // spreading two fingers opens the card in the middle
+              let i = Int(deck.pos.x.rounded())
+              if g.magnification > 1.18, !shut, list.indices.contains(i) { choose(list[i]) }
+          })
           .ignoresSafeArea()
           // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
           VStack(spacing: 0) {
