@@ -55,7 +55,7 @@ final class WebTab: NSObject, Identifiable {
     @ObservationIgnored private var folding = false
     @ObservationIgnored private var armed = false
     @ObservationIgnored private var fromTop = false
-    @ObservationIgnored private var rest: CGFloat?       // where the page sits when it is at its top
+    @ObservationIgnored private var home: CGFloat?       // where the page sits when it is at its top
     @ObservationIgnored private var refresh = 0
     var article: Article?
     var playing = false             // sound or video is running
@@ -130,7 +130,7 @@ final class WebTab: NSObject, Identifiable {
     }
     func close() { watches = []; web?.stopLoading(); web?.removeFromSuperview(); web = nil }
 
-    func setInsets(_ i: UIEdgeInsets) { if insets != i { rest = nil }; insets = i; if let web, web.obscuredContentInsets != i { web.obscuredContentInsets = i } }
+    func setInsets(_ i: UIEdgeInsets) { if insets != i { home = nil }; insets = i; if let web, web.obscuredContentInsets != i { web.obscuredContentInsets = i } }
 
     private func watch(_ w: WKWebView) {
         watches = [
@@ -176,7 +176,7 @@ final class WebTab: NSObject, Identifiable {
     }
 
     private func scrolled(_ s: UIScrollView) {
-        let y = s.contentOffset.y - (rest ?? -s.adjustedContentInset.top), d = y - lastY
+        let y = s.contentOffset.y - (home ?? -s.adjustedContentInset.top), d = y - lastY
         lastY = y
         if abs(d) > 0.5, -looked.timeIntervalSinceNow > 0.22 { looked = .now; look(after: 0.12) }
         // Reaching the top in the middle of a drag counts too.
@@ -195,11 +195,11 @@ final class WebTab: NSObject, Identifiable {
         case .began:
             armed = false; plucked = 0
             let at = s.contentOffset.y, settled = !s.isDecelerating
-            fromTop = at - (rest ?? -s.adjustedContentInset.top) <= 2
+            fromTop = at - (home ?? -s.adjustedContentInset.top) <= 2
             Task {      // the page has the last word on whether this is its top
                 guard let top = try? await web?.evaluateJavaScript("Math.max(window.visualViewport ? visualViewport.pageTop : 0, window.scrollY)") as? Double else { return }
                 fromTop = top <= 1.5
-                if fromTop, settled { rest = at }
+                if fromTop, settled { home = at }
             }
         case .changed:
             let t = g.translation(in: g.view)
