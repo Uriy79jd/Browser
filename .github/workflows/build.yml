@@ -41,7 +41,18 @@ jobs:
         run: |
           gh release view wisp >/dev/null 2>&1 || gh release create wisp --target wisp --latest=false --title "Wisp, latest build" --notes "Download Wisp.ipa below."
           gh release upload wisp Wisp.ipa Wisp-Xcode.zip --clobber
-      - name: Screenshots
-        if: ${{ contains(github.event.head_commit.message, '[shots]') }}
-        env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" }
+
+  # Several phones at once: one takes the pictures, the others do the tapping and swiping.
+  phones:
+    if: ${{ contains(github.event.head_commit.message, '[shots]') }}
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [photos, swipes, reload, cards, flows]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}", PART: "${{ matrix.part }}" }
         run: bash Support/screenshots.sh

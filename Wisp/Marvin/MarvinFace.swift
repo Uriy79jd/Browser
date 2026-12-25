@@ -73,7 +73,7 @@ enum Pen {
         // Three dots while he thinks.
         if l.think > 0.05 {
             for i in 0..<3 {
-                let k = Double(i), r = 0.040 * l.think * (0.62 + 0.5 * (0.5 + 0.5 * sin(l.time * 5 - k * 1.1))) * min(weight, 1.2), at = p(0.30 + k * 0.115 + dx * 0.5, 0.42 + k * 0.030)
+                let k = Double(i), r = 0.040 * l.think * (0.62 + 0.5 * (0.5 + 0.5 * sin(l.time * 5 - k * 1.1))) * min(weight, 1.2), at = p(0.285 + k * 0.100 + dx * 0.5, 0.405 + k * 0.026)
                 g.fill(Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2)), with: ink)
             }
         }

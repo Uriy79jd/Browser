@@ -155,9 +155,9 @@ struct RootView: View {
         let s = spot, face = browser.isHome || browser.searching || browser.grid || !style.welcomed, lamp = s.ground == .lamp
         return ZStack {
             // While a page loads he carries his own light, so he shows up on any animation.
-            Circle().fill(RadialGradient(colors: [.white, Color(style.world.sky[3]), Color(style.world.sky[3]).mix(with: Color(style.light), by: 0.35)], center: .init(x: 0.42, y: 0.36), startRadius: 0, endRadius: 100))
+            Circle().fill(RadialGradient(colors: [.white, Color(style.world.sky[3]), Color(style.world.sky[3]).mix(with: Color(style.light), by: 0.35)], center: .init(x: 0.42, y: 0.36), startRadius: 0, endRadius: 124))
                 .shadow(color: Color(style.light).opacity(0.75), radius: 34)
-                .frame(width: 168, height: 168).scaleEffect(lamp ? 1 : 0.2).opacity(lamp ? 1 : 0).position(x: s.x, y: s.y)
+                .frame(width: 208, height: 208).scaleEffect(lamp ? 1 : 0.2).opacity(lamp ? 1 : 0).position(x: s.x, y: s.y)
             MarvinView(brain: marvin, color: tone(s.ground), weight: s.weight, paused: !s.shown)
                 .frame(width: s.size, height: s.size)
                 .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
