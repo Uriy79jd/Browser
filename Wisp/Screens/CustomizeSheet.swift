@@ -1,0 +1,276 @@
+import SwiftUI
+
+/// The theme, the loading animations, Marvin and the sounds.
+struct CustomizeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var style = Style.shared
+    @State private var twin = { let m = Marvin(); m.dozes = false; return m }()
+    @State private var icon = UIApplication.shared.alternateIconName ?? "AppIcon"
+    @State private var place = Place.shared
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 30) {
+                    sky
+                    loading
+                    marvin
+                    part("Lettering") {
+                        HStack(spacing: 10) {
+                            ForEach(Lettering.allCases) { l in
+                                pick(style.lettering == l) { style.lettering = l } label: { VStack(spacing: 4) { Text("Ag").font(.system(size: 28, weight: .semibold, design: l.design)); Text(l.name).label(13, .medium) }.frame(maxWidth: .infinity).frame(height: 84) }
+                            }
+                        }
+                    }
+                    sound
+                    part("App icon") {
+                        HStack(spacing: 14) {
+                            ForEach(["AppIcon", "Night", "Blush", "Ink"], id: \.self) { n in
+                                Button {
+                                    Sounds.shared.keep(); Haptics.shared.double(); icon = n
+                                    UIApplication.shared.setAlternateIconName(n == "AppIcon" ? nil : n)
+                                } label: {
+                                    Image("Icon" + n).resizable().scaledToFit().clipShape(.rect(cornerRadius: 17, style: .continuous))
+                                        .overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style.accent, lineWidth: icon == n ? 3 : 0).padding(-4) }.frame(maxWidth: 74)
+                                }.buttonStyle(Press()).accessibilityLabel(n == "AppIcon" ? "Dawn icon" : "\(n) icon").accessibilityAddTraits(icon == n ? .isSelected : [])
+                                if n != "Ink" { Spacer(minLength: 0) }
+                            }
+                        }.padding(.horizontal, 4)
+                    }
+                    part("New tab page") {
+                        box {
+                            HStack { Text("Your name").label(17); TextField("Not set", text: $style.person).label(17).multilineTextAlignment(.trailing).textContentType(.givenName).autocorrectionDisabled().submitLabel(.done) }.frame(minHeight: 50)
+                            toggle("Show bookmarks", $style.showFavorites)
+                            toggle("Open ready to type", $style.readyToType)
+                        }
+                    }
+                }
+                .padding(.horizontal, 20).padding(.vertical, 12)
+            }
+            .navigationTitle("Customize").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
+        }
+        .presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.disabled)
+    }
+
+    // MARK: Theme
+
+    private var sky: some View {
+        part("Theme") {
+            Picker("How the theme is chosen", selection: Binding(get: { style.mode }, set: { m in
+                Sounds.shared.toggle(true); Haptics.shared.tick()
+                withAnimation(.spring(duration: 0.45)) { style.mode = m }
+                if m == .day { Place.shared.ask() }
+            })) { ForEach(SkyMode.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
+            Text(style.mode.line).label(15).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            switch style.mode {
+            case .one: worlds(style.worldID) { style.worldID = $0 }
+            case .appearance:
+                Label("When your phone is light", systemImage: "sun.max").label(16, .semibold).padding(.top, 4)
+                worlds(style.lightID) { style.lightID = $0 }
+                Label("When your phone is dark", systemImage: "moon.stars").label(16, .semibold).padding(.top, 4)
+                worlds(style.darkID) { style.darkID = $0 }
+            case .day:
+                HStack(spacing: 8) {
+                    ForEach([("dawn", "Sunrise"), ("day", "Day"), ("dusk", "Sunset"), ("night", "Night")], id: \.0) { id, name in
+                        VStack(spacing: 7) {
+                            Image("world-" + id).resizable().scaledToFill().frame(height: 96).frame(maxWidth: .infinity).clipShape(.rect(cornerRadius: 18, style: .continuous))
+                                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(style.accent, lineWidth: style.world.id == id ? 3 : 0) }
+                            Text(name).label(13, .medium)
+                        }.accessibilityElement(children: .combine).accessibilityAddTraits(style.world.id == id ? .isSelected : [])
+                    }
+                }
+                if place.refused {
+                    HStack { Text("Without your location, this goes by the clock.").label(14).foregroundStyle(.secondary); Spacer(); Button("Allow") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.label(15, .semibold) }
+                }
+            }
+            slider("Movement", "wind", $style.motion)
+        }
+    }
+    private func worlds(_ now: String, _ set: @escaping (String) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(World.Kind.allCases, id: \.self) { k in
+                Text(k.rawValue).label(14, .semibold).foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+                ScrollView(.horizontal) {
+                    HStack(spacing: 12) {
+                        ForEach(World.all.filter { $0.kind == k }) { w in
+                            Button { set(w.id); Haptics.shared.double(); Task { await Sounds.shared.prepare(style.world); Sounds.shared.world() } } label: {
+                                VStack(alignment: .leading, spacing: 0) {
+                                    Image("world-" + w.id).resizable().scaledToFill().frame(width: 116, height: 146).clipShape(.rect(cornerRadius: 22, style: .continuous))
+                                        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style.accent, lineWidth: now == w.id ? 3.5 : 0) }
+                                    Text(w.name).display(17, .semibold).lineLimit(1).padding(.top, 9)
+                                    Text(w.line).label(12).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+                                }.frame(width: 116)
+                            }.buttonStyle(Press()).accessibilityLabel("\(w.name). \(w.line)").accessibilityAddTraits(now == w.id ? .isSelected : [])
+                        }
+                    }.padding(.horizontal, 20)
+                }.scrollIndicators(.hidden).padding(.horizontal, -20)
+            }
+        }
+    }
+
+    // MARK: Loading
+
+    private var loading: some View {
+        part("Loading animation") {
+            ScrollView(.horizontal) {
+                HStack(spacing: 12) {
+                    ForEach(VeilStyle.allCases) { v in
+                        Button { style.veil = v; style.veilOn = true; Sounds.shared.depart(); Haptics.shared.double() } label: {
+                            VStack(spacing: 8) {
+                                ZStack { Color(uiColor: .systemBackground); VeilView(world: style.world, style: v, tint: style.light, loops: true) }
+                                    .frame(width: 104, height: 168).clipShape(.rect(cornerRadius: 22, style: .continuous))
+                                    .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style.accent, lineWidth: style.veil == v && style.veilOn ? 3.5 : 0) }
+                                Text(v.name).label(15, .medium)
+                            }
+                        }.buttonStyle(Press()).accessibilityLabel(v.name).accessibilityAddTraits(style.veil == v ? .isSelected : [])
+                    }
+                }.padding(.horizontal, 20)
+            }.scrollIndicators(.hidden).padding(.horizontal, -20)
+            box {
+                toggle("Play when opening a page", $style.veilOn)
+                if style.veilOn { toggle("Also when following links", $style.veilLinks) }
+            }
+        }
+    }
+
+    // MARK: Marvin
+
+    private var marvin: some View {
+        part(style.marvin) {
+            HStack {
+                Spacer()
+                MarvinView(brain: twin).frame(width: 230, height: 230).contentShape(.circle)
+                    .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 230) * 2 - 1, y: 1 - (p.y / 230) * 2)) }
+                    .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
+                Spacer()
+            }
+            .background { Image("world-" + style.world.id).resizable().scaledToFill().frame(height: 230).clipShape(.rect(cornerRadius: 28, style: .continuous)) }
+            .clipShape(.rect(cornerRadius: 28, style: .continuous))
+            HStack(spacing: 0) {
+                ForEach(Array(Shell.all.enumerated()), id: \.element.id) { i, s in
+                    Button { style.shell = i; Sounds.shared.pluck(0.35 + Double(i) * 0.09); twin.play(.spin) } label: {
+                        Circle().fill(LinearGradient(colors: [Color(s.shell), Color(s.shell).mix(with: .black, by: 0.14)], startPoint: .top, endPoint: .bottom)).frame(width: 42, height: 42)
+                            .overlay { Circle().strokeBorder(Color(s.trim), lineWidth: 3) }.overlay { Circle().strokeBorder(style.accent, lineWidth: style.shell == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 58).contentShape(.rect)
+                    }.buttonStyle(Press()).accessibilityLabel("\(s.id) shell").accessibilityAddTraits(style.shell == i ? .isSelected : [])
+                }
+            }
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Outfit.allCases) { o in
+                        Button { style.outfit = o; Sounds.shared.keep(); twin.play(o == .none ? .hop : .cheer) } label: {
+                            Text(o.name).label(15, .semibold).foregroundStyle(style.outfit == o ? AnyShapeStyle(style.onAccent) : AnyShapeStyle(.primary)).padding(.horizontal, 17).frame(height: 44)
+                                .background(style.outfit == o ? AnyShapeStyle(style.accent) : AnyShapeStyle(.quaternary.opacity(0.7)), in: .capsule).contentShape(.capsule)
+                        }.buttonStyle(Press()).accessibilityAddTraits(style.outfit == o ? .isSelected : [])
+                    }
+                }.padding(.horizontal, 20)
+            }.scrollIndicators(.hidden).padding(.horizontal, -20)
+            HStack(spacing: 0) {
+                ForEach(Array(Style.glows.enumerated()), id: \.offset) { i, g in
+                    Button { style.glow = i; Sounds.shared.pluck(0.5 + Double(i) * 0.06); twin.play(.ding) } label: {
+                        ZStack {
+                            if i == 0 { Image(systemName: "cloud.sun").font(.system(size: 17, weight: .medium)).frame(width: 36, height: 36).background(.quaternary, in: .circle) }
+                            else { Circle().fill(Color(g)).frame(width: 36, height: 36).shadow(color: Color(g).opacity(0.7), radius: 7) }
+                        }
+                        .overlay { Circle().strokeBorder(style.accent, lineWidth: style.glow == i ? 3 : 0).padding(-6) }.frame(maxWidth: .infinity).frame(height: 54).contentShape(.rect)
+                    }.buttonStyle(Press()).accessibilityLabel(i == 0 ? "Light from the sky" : "Light \(i)").accessibilityAddTraits(style.glow == i ? .isSelected : [])
+                }
+            }
+            box {
+                HStack { Text("Name").label(17); TextField("Marvin", text: $style.marvin).label(17).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { if style.marvin.trimmingCharacters(in: .whitespaces).isEmpty { style.marvin = "Marvin" }; twin.play(.wave) } }.frame(minHeight: 50)
+                toggle("Sits in the bar on websites", $style.marvinOnPages)
+                toggle("Offers help when he spots something", $style.marvinOffers)
+                toggle("Soft notes when you tap him", $style.marvinSounds)
+            }
+        }
+    }
+
+    // MARK: Sound
+
+    private var sound: some View {
+        part("Sound and touch") {
+            box {
+                toggle("Sounds", $style.sounds)
+                if style.sounds {
+                    HStack { Text("Instrument").label(17); Spacer(); Picker("Instrument", selection: Binding(get: { style.glassy }, set: { style.glassy = $0; Sounds.shared.phrase([5, 7, 9, 12], volume: 0.4) })) { Text("Harp").tag(false); Text("Glass").tag(true) }.pickerStyle(.segmented).frame(width: 150) }.frame(minHeight: 50)
+                    toggle("Notes while typing", $style.typing)
+                    slider("Volume", "speaker.wave.2", Binding(get: { style.volume }, set: { style.volume = $0; Sounds.shared.pluck($0, volume: 0.4) }))
+                }
+                toggle("Vibration", $style.haptics)
+            }
+            Text("Sounds follow the silent switch and play alongside your music.").label(14).foregroundStyle(.secondary)
+        }
+    }
+
+    // MARK: Pieces
+
+    private func part<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 13) { Text(title).display(24, .semibold).accessibilityAddTraits(.isHeader); content() }
+    }
+    private func box<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        VStack(spacing: 2) { content() }.padding(.horizontal, 16).padding(.vertical, 4).background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 22, style: .continuous))
+    }
+    private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
+        Toggle(isOn: Binding(get: { value.wrappedValue }, set: { v in withAnimation(.spring(duration: 0.35)) { value.wrappedValue = v }; Sounds.shared.toggle(v); Haptics.shared.tick() })) { Text(title).label(17) }.tint(style.accent).frame(minHeight: 50)
+    }
+    private func slider(_ title: String, _ icon: String, _ value: Binding<Double>) -> some View {
+        HStack(spacing: 14) { Label(title, systemImage: icon).label(16).fixedSize(); Slider(value: value, in: 0...1).tint(style.accent).accessibilityLabel(title) }.frame(minHeight: 46)
+    }
+    private func pick<L: View>(_ on: Bool, _ action: @escaping () -> Void, @ViewBuilder label: () -> L) -> some View {
+        Button { Sounds.shared.keep(); Haptics.shared.tick(); action() } label: { label().background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 20, style: .continuous)).overlay { RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(style.accent, lineWidth: on ? 3 : 0) }.contentShape(.rect) }
+            .buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// How browsing works.
+struct SettingsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var style = Style.shared
+    @State private var shield = Shield.shared
+    @State private var asking = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Search") {
+                    Picker("Search with", selection: $style.engine) { ForEach(Engine.allCases) { Text($0.name).tag($0) } }
+                    Toggle("Suggestions as you type", isOn: $style.suggestions)
+                }
+                Section {
+                    Toggle("Block ads and trackers", isOn: Binding(get: { style.shields }, set: { style.shields = $0; Browser.shared.applyShields(); Sounds.shared.toggle($0) }))
+                    if style.shields {
+                        Toggle("Hide cookie banners", isOn: Binding(get: { style.cookies }, set: { style.cookies = $0; Browser.shared.applyShields() }))
+                        LabeledContent("Rules", value: shield.rules.formatted())
+                        Button { Task { await shield.update() } } label: {
+                            HStack { Text(shield.busy ? "Updating…" : "Update lists"); Spacer(); if shield.busy { ProgressView() } else if let d = shield.updated { Text(d.formatted(.relative(presentation: .named))).foregroundStyle(.secondary) } }
+                        }.disabled(shield.busy)
+                    }
+                    Toggle("Ask sites not to sell my data", isOn: $style.privacySignal)
+                } header: { Text("Protection") } footer: {
+                    Text(shield.trouble ? "The lists couldn't be updated just now. The built-in list is still working." : "Uses the EasyList and EasyPrivacy lists, refreshed every week. To allow ads on one site, open the menu there.")
+                }
+                Section("Pages") {
+                    Toggle("Darken bright websites", isOn: Binding(get: { style.darkPages }, set: { v in
+                        style.darkPages = v
+                        for t in Browser.shared.tabs { Task { _ = try? await t.web?.evaluateJavaScript(v ? Scripts.dark : Scripts.undark, in: nil, contentWorld: Scripts.world) } }
+                    }))
+                    Picker("Put away unused tabs", selection: $style.archiveDays) { Text("After a week").tag(7); Text("After a month").tag(30); Text("Never").tag(0) }
+                }
+                Section("Privacy") {
+                    Toggle("Lock private tabs", isOn: $style.lockPrivate)
+                    Button("Clear cookies and site data", role: .destructive) { asking = true }
+                }
+                Section { LabeledContent("Marvin", value: Mind.clever ? "Apple Intelligence" : "Page search") } header: { Text("Answers") } footer: { Text(Mind.why) }
+                Section { LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"); Link("Filter lists by the EasyList authors", destination: URL(string: "https://easylist.to")!) } header: { Text("About Wisp") }
+            }
+            .environment(\.openURL, OpenURLAction { u in dismiss(); Browser.shared.insert(WebTab(), after: nil, show: true); Browser.shared.go(u); return .handled })
+            .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
+        }
+        .confirmationDialog("Clear cookies and site data?", isPresented: $asking, titleVisibility: .visible) {
+            Button("Clear", role: .destructive) { Task { await Browser.shared.clearSiteData(); Sounds.shared.sweep(); Haptics.shared.arrive() } }
+        } message: { Text("You'll be signed out of most websites.") }
+        .presentationDragIndicator(.visible)
+    }
+}

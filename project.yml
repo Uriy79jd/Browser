@@ -1,0 +1,62 @@
+name: Wisp
+options:
+  bundleIdPrefix: com.camren
+  deploymentTarget: { iOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "2"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GCC_OPTIMIZATION_LEVEL: "3"
+targets:
+  Wisp:
+    type: application
+    platform: iOS
+    sources: [Wisp, Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.camren.wisp
+        SWIFT_OBJC_BRIDGING_HEADER: Core/Wisp-Bridging.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: "YES"
+    info:
+      path: Support/Wisp-Info.plist
+      properties:
+        CFBundleDisplayName: Wisp
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: Launch }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        CADisableMinimumFrameDurationOnPhone: true
+        UIBackgroundModes: [audio]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSAppTransportSecurity: { NSAllowsArbitraryLoadsInWebContent: true }
+        NSCameraUsageDescription: Websites you allow can use the camera, for calls or photos.
+        NSMicrophoneUsageDescription: Websites you allow can use the microphone, for calls or recordings.
+        NSLocationWhenInUseUsageDescription: Used to match the sky to sunrise and sunset where you are, and by websites you allow.
+        NSPhotoLibraryAddUsageDescription: Saves pictures from websites to your photo library when you ask.
+        NSFaceIDUsageDescription: Unlocks your private tabs.
+        LSApplicationQueriesSchemes: [tel, mailto, sms, facetime, maps]
+        CFBundleURLTypes: [{ CFBundleURLName: com.camren.wisp, CFBundleURLSchemes: [wisp] }]
+        ITSAppUsesNonExemptEncryption: false
+  WispTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: Wisp }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.wisp.tests } }
+  WispUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: Wisp }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: "YES", PRODUCT_BUNDLE_IDENTIFIER: com.camren.wisp.uitests } }
+schemes:
+  Wisp:
+    build: { targets: { Wisp: all } }
+    run: { config: Debug }
+    test: { config: Debug, targets: [WispTests, WispUITests] }

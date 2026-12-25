@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// A new tab: the sky, Marvin, and the places you like.
+struct HomeView: View {
+    var full: CGSize
+    var safe: UIEdgeInsets
+    @Binding var touch: CGPoint?
+    @State private var on = false
+    @State private var renaming: Favorite?
+    @State private var newName = ""
+    @State private var greeting = Greeting.next()
+    private var style: Style { .shared }
+    private var browser: Browser { .shared }
+
+    var body: some View {
+        let wide = full.width > full.height
+        ZStack {
+            Color.clear.contentShape(.rect)
+                .gesture(DragGesture(minimumDistance: 0).onChanged { g in
+                    let p = CGPoint(x: g.location.x / max(full.width, 1), y: g.location.y / max(full.height, 1))
+                    if touch == nil { Motes.shared.pop(g.location, 9, force: 46); Haptics.shared.tick() }
+                    touch = p
+                    Sounds.shared.pluck(1 - p.y, volume: 0.20, pan: Float(p.x) * 1.2 - 0.6)
+                    let c = CGPoint(x: full.width / 2, y: full.height * 0.37)
+                    Marvin.shared.interest = CGPoint(x: max(-1, min(1, (g.location.x - c.x) / (full.width * 0.42))), y: max(-1, min(1, (c.y - g.location.y) / (full.height * 0.28))))
+                }.onEnded { _ in touch = nil; Marvin.shared.interest = nil })
+                .ignoresSafeArea()
+
+            VStack(spacing: 6) {
+                Text(browser.isPrivate ? "Private" : greeting).display(wide ? 24 : 34, .semibold).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 24).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
+                Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).foregroundStyle(style.soft)
+                Spacer()
+            }
+            .shadow(color: style.world.dark ? .black.opacity(0.30) : .clear, radius: 7).padding(.top, wide ? 4 : 18).arrive(0, on).allowsHitTesting(false)
+
+            if style.showFavorites, !browser.isPrivate, !wide {
+                VStack { Spacer(); places }.padding(.bottom, 92).arrive(3, on)
+            }
+        }
+        .onAppear { on = true; resume() }
+        .onChange(of: browser.currentID) { _, _ in withAnimation(.easeInOut(duration: 0.4)) { greeting = Greeting.next() }; resume() }
+        .onChange(of: style.person) { _, _ in greeting = Greeting.next() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in withAnimation(.easeInOut(duration: 0.4)) { greeting = Greeting.next() } }
+        .alert("Rename", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $newName)
+            Button("Save") { if let r = renaming, let i = Library.shared.favorites.firstIndex(where: { $0.id == r.id }), !newName.isEmpty { Library.shared.favorites[i].title = newName } }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    /// Marvin remembers where you were, and offers the way back.
+    private func resume() {
+        guard style.marvinOffers, !browser.isPrivate, let v = Library.shared.visits.first(where: { v in !browser.tabs.contains { $0.url == v.url } && v.url.path().count > 1 }), -v.date.timeIntervalSinceNow < 3 * 86400 else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1.6))
+            guard browser.isHome, !browser.searching, !browser.grid, style.welcomed, Marvin.shared.thought == nil else { return }
+            Marvin.shared.think(.init(site: v.url, label: Address.clean(v.title, v.url)), for: 9) { Marvin.shared.forget(); browser.go(v.url) }
+        }
+    }
+
+    private var places: some View {
+        let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8))
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 14) {
+            ForEach(Array(favorites.enumerated()), id: \.element.id) { i, f in
+                Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
+                    VStack(spacing: 7) {
+                        SiteIcon(url: f.url, size: 40).padding(11).glass(.rect(cornerRadius: 20, style: .continuous))
+                        Text(f.title).label(13, .medium).lineLimit(1).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 4)
+                    }
+                    .frame(maxWidth: .infinity).contentShape(.rect)
+                }
+                .buttonStyle(Press())
+                .contextMenu {
+                    Button("Open in new tab", systemImage: "plus.square.on.square") { browser.insert(WebTab(url: f.url, title: f.title), after: nil, show: true) }
+                    Button("Rename", systemImage: "pencil") { newName = f.title; renaming = f }
+                    Button("Move to front", systemImage: "arrow.left.to.line") { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id }; Library.shared.favorites.insert(f, at: 0) } }
+                    Button("Remove", systemImage: "trash", role: .destructive) { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id } } }
+                }
+            }
+        }
+        .padding(.horizontal, 18)
+    }
+}

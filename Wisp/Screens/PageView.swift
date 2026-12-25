@@ -1,0 +1,87 @@
+import SwiftUI
+import WebKit
+
+/// A web page, or why it isn't here.
+struct PageView: View {
+    var tab: WebTab
+    var safe: UIEdgeInsets
+    var collapsed: Bool
+    var body: some View {
+        ZStack(alignment: .top) {
+            WebHost(tab: tab, insets: UIEdgeInsets(top: safe.top, left: 0, bottom: max(safe.bottom - 8, 10) + 66, right: 0))
+            // The strip under the clock, in the page's own colour.
+            edge.frame(height: safe.top).allowsHitTesting(false)
+            PullLight(pull: tab.pull).padding(.top, safe.top + 14)
+            if let f = tab.failure { FailureView(tab: tab, failure: f, safe: safe).transition(.opacity) }
+        }
+        .animation(.easeInOut(duration: 0.3), value: tab.failure)
+    }
+    private var edge: Color { tab.edge.map { Color($0) } ?? (tab.light ? .white : Color(0x121212)) }
+}
+
+struct WebHost: UIViewRepresentable {
+    var tab: WebTab
+    var insets: UIEdgeInsets
+    func makeUIView(context: Context) -> UIView {
+        let box = UIView(); box.backgroundColor = .clear
+        let w = tab.wake()
+        w.frame = box.bounds; w.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        box.addSubview(w)
+        return box
+    }
+    func updateUIView(_ box: UIView, context: Context) {
+        if tab.web?.superview !== box { let w = tab.wake(); w.frame = box.bounds; w.autoresizingMask = [.flexibleWidth, .flexibleHeight]; box.addSubview(w) }
+        tab.setInsets(insets)
+    }
+}
+
+/// Dots of light that gather into an arc as you pull the page down.
+struct PullLight: View {
+    var pull: Double
+    var body: some View {
+        let on = min(pull, 1)
+        Canvas { g, s in
+            let c = CGPoint(x: s.width / 2, y: s.height / 2)
+            for i in 0..<12 {
+                let k = Double(i) / 12, lit = max(0, min(1, on * 12 - Double(i)))
+                guard lit > 0 else { continue }
+                let a = k * 2 * .pi - .pi / 2 + pull * 0.8, r = 15.0 + (1 - lit) * 12, d = pull >= 1 ? 3.4 : 2.4 * lit
+                let p = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+                g.fill(Path(ellipseIn: CGRect(x: p.x - d * 2.4, y: p.y - d * 2.4, width: d * 4.8, height: d * 4.8)), with: .color(Style.shared.accent.opacity(0.22 * lit)))
+                g.fill(Path(ellipseIn: CGRect(x: p.x - d, y: p.y - d, width: d * 2, height: d * 2)), with: .color(Style.shared.accent.opacity(lit)))
+            }
+        }
+        .frame(width: 64, height: 64)
+        .background(.regularMaterial, in: .circle)
+        .scaleEffect(pull >= 1 ? 1.12 : 0.7 + 0.3 * on)
+        .animation(.spring(duration: 0.3, bounce: 0.5), value: pull >= 1)
+        .opacity(on > 0.05 ? min(1, on * 1.6) : 0)
+        .offset(y: min(pull, 1.6) * 26 - 20)
+        .allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+struct FailureView: View {
+    var tab: WebTab
+    var failure: WebTab.Failure
+    var safe: UIEdgeInsets
+    var body: some View {
+        let s = Style.shared
+        ZStack {
+            SkyView(world: s.world)
+            VStack(spacing: 14) {
+                Text(failure.title).display(32, .semibold).multilineTextAlignment(.center)
+                Text(failure.detail).label(17).foregroundStyle(s.soft).multilineTextAlignment(.center)
+                HStack(spacing: 12) {
+                    Button { Sounds.shared.tap(); tab.reload() } label: { Text("Try again").label(17, .semibold).foregroundStyle(s.onAccent).padding(.horizontal, 26).frame(height: 52).background(s.accent, in: .capsule) }.buttonStyle(Press())
+                    if let u = tab.url {
+                        Button { Browser.shared.go(s.engine.url(Address.display(u))) } label: { Text("Search instead").label(17, .semibold).padding(.horizontal, 22).frame(height: 52).glass(.capsule) }.buttonStyle(Press())
+                    }
+                }
+                .padding(.top, 10)
+            }
+            .padding(.horizontal, 34).padding(.bottom, 60)
+        }
+        .foregroundStyle(s.ink)
+    }
+}

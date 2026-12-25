@@ -1,0 +1,77 @@
+import XCTest
+
+@MainActor
+final class FlowTests: XCTestCase {
+    private func launch(_ args: String...) -> XCUIApplication {
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launchArguments = args + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        return app
+    }
+    private func save(_ n: String) { try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/wisp-shots/\(n).png")) }
+    private func any(_ app: XCUIApplication, _ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
+
+    func testWelcome() {
+        let app = launch("-demo", "welcome")
+        XCTAssertTrue(any(app, "wake").waitForExistence(timeout: 30)); sleep(3); save("t1-asleep")
+        any(app, "marvin").tap(); sleep(3); save("t2-awake")
+        let hello = app.buttons["Hello, Marvin"]; XCTAssertTrue(hello.waitForExistence(timeout: 8)); hello.tap()
+        sleep(2)
+        let name = any(app, "name"); XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Sam"); sleep(1); save("t3-name")
+        app.buttons["That's me"].tap(); sleep(2); save("t3-themes")
+        app.buttons["Start browsing"].tap()
+        XCTAssertTrue(any(app, "address").waitForExistence(timeout: 8)); sleep(2); save("t4-home")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Sam'")).firstMatch.exists, "greets you by name")
+    }
+
+    func testMarvinReacts() {
+        let app = launch("-demo", "home")
+        let m = any(app, "marvin"); XCTAssertTrue(m.waitForExistence(timeout: 30)); sleep(2)
+        m.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap(); usleep(450_000); save("t5-wave"); sleep(3)
+        m.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).tap(); usleep(350_000); save("t6-giggle"); sleep(3)
+        for _ in 0..<7 { m.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).tap() }
+        usleep(500_000); save("t7-dizzy"); sleep(3)
+        XCUIDevice.shared.orientation = .landscapeLeft; sleep(3); save("t18-landscape")
+        XCUIDevice.shared.orientation = .portrait; sleep(2)
+    }
+
+    func testBrowseAskAndTabs() {
+        let app = launch("-demo", "home")
+        XCTAssertTrue(any(app, "address").waitForExistence(timeout: 30)); sleep(1)
+        any(app, "address").tap()
+        let f = app.textFields["search"]; XCTAssertTrue(f.waitForExistence(timeout: 8)); sleep(1)
+        f.typeText("en.m.wikipedia.org/wiki/Cloud"); sleep(1); save("t8-typing")
+        f.typeText("\n"); usleep(900_000); save("t9-veil")
+        sleep(8); save("t10-page")
+        app.webViews.firstMatch.swipeUp(); sleep(3); save("t11-scrolled")
+        app.webViews.firstMatch.swipeDown(); sleep(2)
+        any(app, "seat").tap()
+        let ask = any(app, "ask"); XCTAssertTrue(ask.waitForExistence(timeout: 8)); sleep(2); save("t12-panel")
+        ask.tap(); ask.typeText("How are clouds formed?"); app.buttons["Ask"].tap()
+        sleep(5); save("t13-answer")
+        if app.buttons["Show on page"].exists { app.buttons["Show on page"].tap(); sleep(2); save("t14-shown"); sleep(2) } else { app.buttons["Close"].firstMatch.tap() }
+        sleep(1)
+        any(app, "seat").tap(); XCTAssertTrue(ask.waitForExistence(timeout: 8)); sleep(1)
+        ask.tap(); ask.typeText("bookmark this"); sleep(1); save("t14-order"); XCTAssertTrue(any(app, "order").exists); any(app, "order").tap(); sleep(1); save("t14-done"); sleep(2)
+        any(app, "seat").tap(); XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 8), "the order really bookmarked it")
+        app.buttons["More"].tap(); sleep(2); save("t15-menu"); app.swipeDown(velocity: .fast); sleep(2)
+    }
+
+    /// The stack of cards: move through it, open the one behind, throw one away.
+    func testCards() {
+        let app = launch("-demo", "tabs", "-world", "dusk")
+        XCTAssertTrue(any(app, "card-3").waitForExistence(timeout: 90)); sleep(2); save("t16-cards")
+        let cards = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'card-'"))
+        let screen = app.windows.firstMatch
+        let a = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.45)), b = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.80, dy: 0.45))
+        a.press(forDuration: 0.03, thenDragTo: b); sleep(2); save("t16-moved")
+        let label = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch
+        let mid = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)), up = screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.04))
+        mid.press(forDuration: 0.03, thenDragTo: up, withVelocity: .fast, thenHoldForDuration: 0); sleep(2); save("t16-closed")
+        XCTAssertGreaterThan(cards.count, 1)
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.45)).tap(); sleep(3); save("t16-opened")
+        XCTAssertTrue(label.waitForExistence(timeout: 6), "a card opens"); XCTAssertTrue(label.label.contains("5"), "one of six was closed: \(label.label)")
+        label.tap(); sleep(2); app.buttons["New tab"].tap(); sleep(2); save("t17-new")
+    }
+}

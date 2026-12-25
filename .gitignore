@@ -1,0 +1,10 @@
+*.xcodeproj
+build/
+build-sim/
+shots/
+Payload/
+*.ipa
+Support/Wisp-Info.plist
+.DS_Store
+Wisp-Xcode/
+*.zip
