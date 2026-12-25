@@ -1,0 +1,6 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:43: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : XCTAssertTrue failed
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:44: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : Failed to get matching snapshot: No matches found for Descendants matching type TextField from input {(
+Test Case '-[WispUITests.FlowTests testBrowseAskAndTabs]' failed (49.273 seconds).
+Test Suite 'FlowTests' failed at 2026-12-25 23:47:19.971.
+Test Suite 'WispUITests.xctest' failed at 2026-12-25 23:47:19.980.
+Test Suite 'Selected tests' failed at 2026-12-25 23:47:19.980.
