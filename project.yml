@@ -60,3 +60,4 @@ schemes:
     build: { targets: { Wisp: all } }
     run: { config: Debug }
     test: { config: Debug, targets: [WispTests, WispUITests] }
+
