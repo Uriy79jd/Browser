@@ -62,6 +62,10 @@ struct Life {
     var drift: Float = 0, water: Float = 0, sway: Float = 0, shine: Float = 0, sheen: Float = 0, kind: Float = 0, amount: Float = 0
     var tint = SIMD4<Float>(1, 1, 1, 1)
     static let all: [String: Life] = [
+        "falls": Life(drift: 0.4, water: 1.3, sway: 0.5, kind: 6, amount: 0.35, tint: [0.92, 1, 1, 0.7]), "lagoon": Life(drift: 0.6, water: 1.3, sway: 0.9), "canyon": Life(drift: 0.5, water: 0.9, sway: 0.4), "ice": Life(drift: 0.6, kind: 1, amount: 0.22, tint: [0.96, 0.98, 1, 0.7]),
+        "valley": Life(drift: 0.6, sway: 1.5, kind: 6, amount: 0.25, tint: [1, 1, 0.84, 0.6]), "redwood": Life(sway: 0.8, kind: 6, amount: 0.60, tint: [1, 0.94, 0.78, 0.8]), "autumn": Life(drift: 0.5, water: 0.9, sway: 0.5, kind: 4, amount: 0.24, tint: [0.90, 0.42, 0.10, 0.97]),
+        "milkyway": Life(water: 0.6, shine: 1), "moonsea": Life(drift: 0.5, water: 1.4, shine: 0.5), "thunder": Life(drift: 0.9, sway: 1.3, kind: 2, amount: 0.40, tint: [0.84, 0.80, 0.98, 0.5]), "trails": Life(shine: 0.7),
+        "tulips": Life(drift: 0.5, sway: 1.2, kind: 6, amount: 0.25, tint: [1, 0.90, 0.78, 0.6]), "sunflower": Life(drift: 0.6, sway: 1.1), "wisteria": Life(sway: 1.0, kind: 3, amount: 0.30, tint: [0.82, 0.72, 0.98, 0.95]),
         "dawn": Life(drift: 1), "day": Life(drift: 1), "dusk": Life(drift: 1), "ember": Life(drift: 1), "cotton": Life(drift: 1), "pearl": Life(drift: 1),
         "night": Life(drift: 0.55, water: 0.8, shine: 1), "rain": Life(drift: 0.4, water: 0.7, kind: 2, amount: 0.62, tint: [0.86, 0.94, 0.92, 0.75]), "storm": Life(drift: 0.9, water: 1.5, kind: 2, amount: 0.45, tint: [0.80, 0.86, 0.94, 0.55]),
         "peaks": Life(drift: 0.6, water: 0.9), "lanterns": Life(water: 1.2, shine: 0.9), "balloons": Life(drift: 0.5), "tide": Life(water: 1.6, shine: 0.3), "koi": Life(water: 1, sway: 0.5),
@@ -69,8 +73,8 @@ struct Life {
         "meadow": Life(drift: 0.5, sway: 1.7, kind: 5, amount: 0.42, tint: [1, 0.90, 0.46, 1]), "lavender": Life(drift: 0.6, sway: 1.5, kind: 6, amount: 0.22, tint: [1, 0.88, 0.80, 0.5]),
         "grove": Life(sway: 1, kind: 6, amount: 0.55, tint: [1, 1, 0.82, 0.75]), "bamboo": Life(sway: 1.1, kind: 6, amount: 0.40, tint: [1, 1, 0.84, 0.6]),
         "snowfall": Life(sway: 0.35, shine: 0.4, kind: 1, amount: 0.62, tint: [0.95, 0.97, 1, 0.92]), "blossom": Life(sway: 0.9, kind: 3, amount: 0.40, tint: [1, 0.84, 0.89, 0.96]), "maple": Life(sway: 0.9, kind: 4, amount: 0.34, tint: [0.88, 0.36, 0.10, 0.97]),
-        "city": Life(shine: 1.1), "arcade": Life(water: 0.5, shine: 0.7), "orbit": Life(drift: 0.18, shine: 0.9), "lava": Life(sheen: 0.4), "glass": Life(shine: 0.7, sheen: 0.9),
-        "blush": Life(sheen: 1), "plum": Life(sheen: 1), "ink": Life(sheen: 1), "private": Life(sheen: 0.8), "foil": Life(sheen: 1), "marble": Life(sheen: 0.7), "agate": Life(sheen: 0.7), "crest": Life(sheen: 0.7), "mint": Life(sheen: 0.7)]
+        "orbit": Life(drift: 0.18, shine: 0.9), 
+        "private": Life(sheen: 0.8), "mint": Life(sheen: 0.7)]
     static func of(_ id: String) -> Life { all[id] ?? Life(sheen: 0.45) }
 }
 

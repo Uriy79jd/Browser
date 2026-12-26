@@ -52,8 +52,11 @@ final class WispTests: XCTestCase {
 
     /// Every theme has its pictures and a full set of colours, and search finds them by mood and colour.
     func testThemes() {
-        XCTAssertEqual(World.all.count, 39); XCTAssertEqual(Set(World.all.map(\.id)).count, 39); XCTAssertEqual(World.all.filter(\.fresh).count, 15)
-        for w in World.all + [.hush] { XCTAssertEqual(w.sky.count, 7, w.id); XCTAssertNotNil(UIImage(named: "world-" + w.id), w.id); XCTAssertNotNil(UIImage(named: "home-" + w.id), w.id) }
+        XCTAssertEqual(World.all.count, 39); XCTAssertEqual(Set(World.all.map(\.id)).count, 39); XCTAssertEqual(World.all.filter(\.fresh).count, 14)
+        for w in World.all + [.hush] { XCTAssertEqual(w.sky.count, 7, w.id); XCTAssertNotNil(UIImage(named: "world-" + w.id), w.id); XCTAssertNotNil(UIImage(named: "home-" + w.id), w.id); XCTAssertNotNil(UIImage(named: "wide-" + w.id), w.id)
+            for n in ["plate-", "about-"] { for t in ["", "-wide"] { XCTAssertNotNil(Bundle.main.url(forResource: n + w.id + t, withExtension: n == "plate-" ? "jpg" : "png"), n + w.id + t) } } }
+        for k in World.Kind.allCases { XCTAssertGreaterThan(World.all.filter { $0.kind == k }.count, 5, k.rawValue) }; XCTAssertTrue(World.latest.allSatisfy { id in World.all.contains { $0.id == id } })
+        XCTAssertEqual(World.named("arcade").id, "dawn")        // one that is gone turns into the first
         XCTAssertTrue(ThemeShelves.search("koi").contains { $0.id == "koi" }); XCTAssertFalse(ThemeShelves.search("blue dark").isEmpty); XCTAssertTrue(ThemeShelves.search("zzz").isEmpty)
     }
 
@@ -171,8 +174,8 @@ final class WispTests: XCTestCase {
 
     /// Themes by feeling.
     func testTaste() {
-        let p = Taste.read("I want something soothing with mountains", home: true); XCTAssertEqual(p?.wants.sorted(), ["calm", "mountain"]); XCTAssertEqual(p?.worlds.first?.id, "peaks")
-        XCTAssertTrue(Taste.read("show me some themes with flowers", home: false)?.worlds.contains { ["blossom", "lavender", "meadow"].contains($0.id) } == true)
+        let p = Taste.read("I want something soothing with mountains", home: true); XCTAssertEqual(p?.wants.sorted(), ["calm", "mountain"]); XCTAssertTrue(["peaks", "ice", "milkyway", "valley"].contains(p?.worlds.first?.id ?? ""))
+        XCTAssertTrue(Taste.read("show me some themes with flowers", home: false)?.worlds.contains { ["blossom", "lavender", "meadow", "tulips", "sunflower", "wisteria", "valley"].contains($0.id) } == true)
         let d = Taste.read("darker", after: p?.wants ?? [], home: true); XCTAssertTrue(d?.worlds.allSatisfy(\.dark) == true && d?.wants.contains("mountain") == true)
         XCTAssertNil(Taste.read("how tall is the highest mountain", home: true)); XCTAssertNil(Taste.read("what does this page say about water", home: false)); XCTAssertEqual(Set(World.moods.keys), Set(World.all.map(\.id)))
     }

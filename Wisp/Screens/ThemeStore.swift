@@ -93,8 +93,8 @@ struct ThemeShelves: View {
 
     /// A few at the front, different every day.
     private var picks: [World] {
-        let all = World.all.filter(\.fresh), day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
-        return (0..<5).map { all[(day * 5 + $0 * 4) % all.count] }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+        let all = World.latest.map(World.named), day = Calendar.current.ordinality(of: .day, in: .era, for: .now) ?? 0
+        return (0..<5).map { all[(day * 5 + $0) % all.count] }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
     private var front: some View {
         ScrollView(.horizontal) {
@@ -222,7 +222,7 @@ struct ThemePage: View {
         .overlay(alignment: .bottom) { card(w, saved).frame(maxWidth: 560).padding(.bottom, max(safe.bottom - 8, 0)).padding(.leading, safe.leading).padding(.trailing, safe.trailing).opacity(here ? 1 : 0).offset(y: here ? 0 : 26) }
         .overlay(alignment: .top) {
             HStack {
-                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).frame(width: 48, height: 48).contentShape(.circle) }.buttonStyle(Press()).glass(.circle).accessibilityLabel("Close")
+                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).frame(width: 48, height: 48).contentShape(.circle) }.buttonStyle(Press()).glass(.circle).accessibilityLabel("Close").accessibilityIdentifier("theme-close")
                 Spacer()
                 Button { style.keep(w.id); if !saved { twin.play(.love) } } label: { Image(systemName: saved ? "heart.fill" : "heart").font(.system(size: 18, weight: .semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(.circle) }
                     .buttonStyle(Press()).glass(.circle).accessibilityLabel(saved ? "Unsave" : "Save")

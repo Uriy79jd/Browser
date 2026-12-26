@@ -11,7 +11,7 @@ struct World: Identifiable, Equatable {
     var id: String, name: String, line: String
     var dark: Bool
     var ink: UInt32, accent: UInt32, onAccent: UInt32
-    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0xFFB3D6, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0xA9DCC8, "ember": 0xB4501F, "grove": 0xBEE08A, "reef": 0x9BE8F0, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0xA9CCF2, "orbit": 0x3B4FA8, "meadow": 0xF2D98A, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468, "private": 0x4A4A4C, "lanterns": 0x8A4A1E, "tide": 0x8FE0E4, "lava": 0x9A2F4E, "arcade": 0x9A2A8A, "marble": 0xF0CE8E, "contour": 0x9FDDB8, "maple": 0x9C3E16, "koi": 0x14606A, "facets": 0x5A3FA8, "crest": 0x8A5A14, "foil": 0xE2C2FF, "balloons": 0xFFB7B0, "agate": 0xA6E6DE, "lavender": 0xC9AEFF, "bamboo": 0xBFEFA4][id] ?? accent }
+    var otherAccent: UInt32 { photo ? other : ["falls": 0xA6E2C0, "lagoon": 0x9BE8F0, "canyon": 0xFFB99A, "ice": 0xA6D8F0, "valley": 0xA9CCF2, "redwood": 0xF0BE98, "autumn": 0xFFC08A, "milkyway": 0x7A5430, "moonsea": 0x2D5691, "thunder": 0x5A3FA8, "trails": 0x3B4FA8, "tulips": 0xFFB8A0, "sunflower": 0xFFD98A, "wisteria": 0x5C35A0, "dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0xFFB3D6, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0xA9DCC8, "ember": 0xB4501F, "grove": 0xBEE08A, "reef": 0x9BE8F0, "dunes": 0xFFB98A, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0xA9CCF2, "orbit": 0x3B4FA8, "meadow": 0xF2D98A, "snowfall": 0xA9C8F2, "blossom": 0xFFB3C9, "mint": 0x9BE8CF, "private": 0x4A4A4C, "lanterns": 0x8A4A1E, "tide": 0x8FE0E4, "maple": 0x9C3E16, "koi": 0x14606A, "balloons": 0xFFB7B0, "lavender": 0xC9AEFF, "bamboo": 0xBFEFA4][id] ?? accent }
     var sky: [UInt32]            // top, mid, low, sun, lit, shade, magic
     var weather: [Float]         // light height, disc radius, stars, aurora, cover, rain, glow, disc height
     var root: Int, scale: [Int]
@@ -20,9 +20,14 @@ struct World: Identifiable, Equatable {
     var other: UInt32 = 0        // its accent when the page is the other way round, light or dark
 
     /// The shelves in the theme store.
-    enum Kind: String, CaseIterable, Hashable { case sky = "Skies", nature = "Nature", night = "After dark", made = "Patterns", plain = "Simple" }
-    var kind: Kind { switch Int(scene) { case 0, 24: .sky; case 2, 3, 4, 7, 9, 10, 11, 14, 19, 20, 26, 27: .nature; case 5, 8, 13, 16: .night; case 1, 15: .plain; default: .made } }
-    var fresh: Bool { scene >= 13 }
+    enum Kind: String, CaseIterable, Hashable { case land = "Mountains and forests", water = "Water", flower = "Flowers and leaves", sky = "Skies", night = "After dark" }
+    var kind: Kind { Self.shelves.first { $0.value.contains(id) }?.key ?? .sky }
+    private static let shelves: [Kind: Set<String>] = [
+        .land: ["valley", "redwood", "canyon", "peaks", "grove", "bamboo", "dunes", "snowfall", "ice"], .water: ["falls", "lagoon", "tide", "reef", "koi", "rain", "storm"],
+        .flower: ["tulips", "sunflower", "wisteria", "autumn", "blossom", "maple", "lavender", "meadow", "mint"], .sky: ["dawn", "day", "dusk", "ember", "cotton", "pearl", "balloons"], .night: ["milkyway", "moonsea", "thunder", "trails", "night", "orbit", "lanterns"]]
+    /// The ones that came with the last update.
+    static let latest = ["valley", "falls", "milkyway", "lagoon", "autumn", "wisteria", "moonsea", "canyon", "tulips", "redwood", "thunder", "ice", "sunflower", "trails"]
+    var fresh: Bool { Self.latest.contains(id) }
     /// Its colours by name, so "blue" finds the blue ones.
     var hues: [String] {
         var out: Set<String> = []
@@ -39,8 +44,8 @@ struct World: Identifiable, Equatable {
     var step: UInt32 { photo ? ink : Self.lightStep.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
 
     // where the picture is light, low down behind the labels and at the very bottom
-    static let lightFoot: Set<String> = ["agate", "balloons", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "ember", "foil", "marble", "mint", "paper", "pearl", "tide"]
-    static let lightStep: Set<String> = ["agate", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "foil", "marble", "mint", "pearl", "reef", "tide"]
+    static let lightFoot: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "ember", "falls", "lagoon", "mint", "pearl", "sunflower", "tide"]
+    static let lightStep: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "lagoon", "mint", "pearl", "reef", "snowfall", "tide"]
     static func == (a: World, b: World) -> Bool { a.id == b.id && a.dark == b.dark }
 
     var colors: WorldColors {
@@ -70,64 +75,64 @@ struct World: Identifiable, Equatable {
               sky: [0xCCE4EA, 0x9DCAD7, 0x5DA5B9, 0x73B6CA, 0xE6F1F4, 0x175969, 0x328FA6], weather: [0.5, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 3),
         World(id: "dunes", name: "Dunes", line: "Warm sand, long shadows", dark: false, ink: 0x3A1D28, accent: 0x9A3B2E, onAccent: 0xFFFFFF,
               sky: [0x8196A8, 0xADB5B1, 0xBC916D, 0xD4A47F, 0xB6BBB6, 0x937F6C, 0xCA966B], weather: [0.1, 0, 0, 0, 1, 0, 0.9, 0.47], root: 47, scale: [0, 2, 4, 7, 9], scene: 4),
-        World(id: "city", name: "City", line: "Night lights through a wet window", dark: true, ink: 0xF7F3FF, accent: 0xFFC58A, onAccent: 0x231A33,
-              sky: [0x222239, 0x332A32, 0x3E363D, 0xD8A192, 0xCFC5C2, 0x000001, 0xAB7477], weather: [0.1, 0, 0, 0, 1, 0, 0.6, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 5),
-        World(id: "paper", name: "Paper", line: "Cut and layered by hand", dark: false, ink: 0x33283A, accent: 0xB0452F, onAccent: 0xFFFFFF,
-              sky: [0xA39C8E, 0xC9B5A3, 0xC0AA98, 0xE0B19E, 0xDED4C7, 0x6D766D, 0xC0836B], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 6),
-        World(id: "blush", name: "Blush", line: "Satin in the softest light", dark: false, ink: 0x2A2740, accent: 0x5B4FB8, onAccent: 0xFFFFFF,
-              sky: [0xBCC0D3, 0xC5B1C0, 0xCAB1BB, 0xD8BBBF, 0xD5CED8, 0xBB9DAD, 0xCCA7B0], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
-        World(id: "ink", name: "Ink", line: "Black silk, easy on the eyes", dark: true, ink: 0xF1F0F6, accent: 0xC4BFFF, onAccent: 0x17181F,
-              sky: [0x010207, 0x020205, 0x030407, 0x2A2F4B, 0x262C43, 0x000001, 0x1B1F37], weather: [0.3, 0, 0, 0, 1, 0, 0.4, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
         World(id: "cotton", name: "Cotton", line: "Clouds the color of candy", dark: false, ink: 0x35275A, accent: 0x7A3F9E, onAccent: 0xFFFFFF,
               sky: [0x9993D2, 0xBA9BD2, 0xE3D5E3, 0xF3E9EE, 0xF2EAEF, 0x8585D0, 0x8384D0], weather: [0.10, 0, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
-        World(id: "storm", name: "Storm", line: "Rough sea, heavy sky", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
-              sky: [0x66798E, 0x8090A3, 0x7B8893, 0xA9B3BE, 0xAAB4BC, 0x0E151C, 0x5A7088], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
+        World(id: "storm", name: "Storm", line: "Rough sea, light breaking through", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
+              sky: [0x4E545A, 0x85827D, 0x686B6C, 0xEEE3D5, 0xECE0D2, 0x0B1317, 0xD2C4B3], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
         World(id: "peaks", name: "Peaks", line: "Snowy mountains on still water", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
               sky: [0x879DB0, 0x99AAB7, 0x586573, 0xB0BFC8, 0xB3C0C7, 0x1C2833, 0x7F98AF], weather: [0.2, 0, 0.8, 0, 1, 0, 0.8, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 7),
         World(id: "orbit", name: "Orbit", line: "High above a blue planet", dark: true, ink: 0xF1F3FF, accent: 0x9CD4FF, onAccent: 0x070A20,
               sky: [0x090708, 0x070607, 0x0D0D0F, 0x3589C4, 0xB8C8D9, 0x000000, 0x1E79B4], weather: [0.3, 0, 1, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 8),
         World(id: "meadow", name: "Meadow", line: "Wildflowers and fireflies", dark: false, ink: 0x2E2416, accent: 0x7A5A12, onAccent: 0xFFFFFF,
               sky: [0x9D9D9F, 0xDFD2C4, 0xA27D47, 0xEDC6A1, 0xFFF4E3, 0x090A00, 0xA16A0E], weather: [0.2, 0, 0, 0, 1, 0, 0.8, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 9),
-        World(id: "snowfall", name: "Snowfall", line: "Quiet pines, slow snow", dark: true, ink: 0xF3F7FF, accent: 0xBFD8FF, onAccent: 0x14253C,
-              sky: [0x4C70AF, 0x5D7299, 0x222F4C, 0x899DC4, 0x90A2C4, 0x071023, 0x4A6DAE], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 3, 5, 7, 10], scene: 10),
+        World(id: "snowfall", name: "Snowfall", line: "Fresh snow between the firs", dark: false, ink: 0x1C2A3E, accent: 0x2D5691, onAccent: 0xFFFFFF,
+              sky: [0xBDC5CE, 0x989CA2, 0x55595D, 0xBDC5CF, 0xD3D3D5, 0x282B2F, 0x9CA7B4], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 3, 5, 7, 10], scene: 10),
         World(id: "blossom", name: "Blossom", line: "Cherry blossom, petals falling", dark: false, ink: 0x4A2433, accent: 0xB23A63, onAccent: 0xFFFFFF,
               sky: [0xAFB0BD, 0xC0C0C7, 0xC4B5BA, 0xBFAEB4, 0xCFC9CC, 0x955D68, 0xAB6C75], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 11),
-        World(id: "glass", name: "Stained Glass", line: "Sun through colored glass", dark: true, ink: 0xFFFBF2, accent: 0xFFD98A, onAccent: 0x2A1A10,
-              sky: [0x51686E, 0x69667A, 0x5D5555, 0xF0A074, 0xBDC4BB, 0x040407, 0xDE4A3D], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 2, 4, 7, 9], scene: 12),
         World(id: "mint", name: "Mint", line: "Morning dew on a leaf", dark: false, ink: 0x16382F, accent: 0x1F7A62, onAccent: 0xFFFFFF,
               sky: [0xC3D3C6, 0xB8CEBE, 0xAEC7B5, 0xCFDDD1, 0xD0DDD2, 0x92B79F, 0x92B99F], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
-        World(id: "plum", name: "Plum", line: "Folds of dark velvet", dark: true, ink: 0xFBEFF6, accent: 0xF7B1CC, onAccent: 0x34162B,
-              sky: [0x34061D, 0x1D0514, 0x110416, 0x62102B, 0x5D102A, 0x020003, 0x570D26], weather: [0.3, 0, 0, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
         World(id: "lanterns", name: "Lanterns", line: "Paper lights over a lake", dark: true, ink: 0xFFF1DF, accent: 0xFFC987, onAccent: 0x2A1838,
               sky: [0x483F45, 0x5F5367, 0xB47A5D, 0xDD7926, 0xF7EBDA, 0x0F152D, 0xD26D17], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 48, scale: [0, 3, 5, 7, 10], scene: 13),
         World(id: "tide", name: "Tide", line: "The sea coming up the sand", dark: false, ink: 0x0A3440, accent: 0x0B6273, onAccent: 0xFFFFFF,
               sky: [0x609FB2, 0x7B9C9D, 0xB3A38F, 0x1B8BAA, 0xCBCDCF, 0x328598, 0x258AA7], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 14),
-        World(id: "lava", name: "Lava", line: "Slow, warm and a bit retro", dark: true, ink: 0xFFEFF3, accent: 0xFFC36E, onAccent: 0x3A0F2E,
-              sky: [0x6E0120, 0x83121F, 0xAB2715, 0xDF5D21, 0xE2985E, 0x140320, 0xD6420A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 15),
-        World(id: "arcade", name: "Arcade", line: "Neon lines to the horizon", dark: true, ink: 0xF6ECFF, accent: 0xFF8AD8, onAccent: 0x2A0A3E,
-              sky: [0x190726, 0x36103D, 0x6E3D5E, 0xF8A2AF, 0xF6A4B3, 0x1A0622, 0xCB3C76], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 16),
-        World(id: "marble", name: "Marble", line: "Cool stone, a little gold", dark: false, ink: 0x2C2B33, accent: 0x7E5A1E, onAccent: 0xFFFFFF,
-              sky: [0xE0DFDD, 0xCCCAC9, 0xCBC7C3, 0xCFAF89, 0xE9E6E4, 0xA69889, 0xC3A78A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 17),
-        World(id: "contour", name: "Contour", line: "A map cut out of wood", dark: false, ink: 0x243026, accent: 0x2F6A4C, onAccent: 0xFFFFFF,
-              sky: [0xA7A37F, 0xA3A07B, 0x91876A, 0xC4AE8B, 0xC3BA9A, 0x324F47, 0xAF8F66], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 18),
         World(id: "maple", name: "Fall", line: "Red leaves in the low sun", dark: true, ink: 0xFFF5E6, accent: 0xFFD58A, onAccent: 0x3E1A10,
               sky: [0xA05D29, 0xB1722E, 0x923B09, 0xD25412, 0xDACFBB, 0x330400, 0xC5450A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 3, 5, 7, 10], scene: 19),
         World(id: "koi", name: "Koi", line: "Fish in a still pond", dark: true, ink: 0xEFFBF6, accent: 0xFFB694, onAccent: 0x0E2F33,
-              sky: [0x4E5A4B, 0x574E46, 0x363B38, 0xD87347, 0xC6C1B9, 0x0A1D23, 0xCB6539], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 20),
-        World(id: "facets", name: "Facets", line: "Folded paper, catching light", dark: true, ink: 0xF7F3FF, accent: 0xFFD0DE, onAccent: 0x2A1E5C,
-              sky: [0x404488, 0x5E4DA2, 0x844E9A, 0xBD7A82, 0xBB827C, 0x232D73, 0x785597], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 57, scale: [0, 3, 5, 7, 10], scene: 21),
-        World(id: "crest", name: "Crest", line: "Glazed tiles, wave after wave", dark: true, ink: 0xF2F7FF, accent: 0xF7D79A, onAccent: 0x12264A,
-              sky: [0x374D6B, 0x324968, 0x324660, 0x73859A, 0x768AA0, 0x0D1D39, 0x4F5655], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 22),
-        World(id: "foil", name: "Foil", line: "Crinkled foil that shifts color", dark: false, ink: 0x33284E, accent: 0x6A3FA0, onAccent: 0xFFFFFF,
-              sky: [0xC0B7C2, 0xA9B1B9, 0xA9B6BE, 0xEBF3F9, 0xF8FAFC, 0x8F91BC, 0x889BC3], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 60, scale: [0, 2, 4, 7, 9], scene: 23),
+              sky: [0x656C60, 0x464E4C, 0x5B5653, 0xED9870, 0xE0DAD3, 0x0D232A, 0xDB8662], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 20),
         World(id: "balloons", name: "Balloons", line: "Up early, over the hills", dark: false, ink: 0x34264A, accent: 0x9C3D4E, onAccent: 0xFFFFFF,
-              sky: [0x929FAA, 0xAEB0AE, 0xA87D66, 0xE8CFB4, 0xEBE0D0, 0x5D211A, 0x8C320C], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 24),
-        World(id: "agate", name: "Agate", line: "A polished slice of stone", dark: false, ink: 0x07303A, accent: 0x0D6470, onAccent: 0xFFFFFF,
-              sky: [0x78A6A8, 0x72A6A7, 0x6C959A, 0x91B7B9, 0xC7CECD, 0x2C646F, 0x348C8F], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 43, scale: [0, 3, 5, 7, 10], scene: 25),
+              sky: [0x8C9DAC, 0xB2ADA7, 0xB2A28C, 0xD7AF82, 0xE1DBCE, 0x412B1E, 0xA66733], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 24),
         World(id: "lavender", name: "Lavender", line: "Rows and rows, last light", dark: false, ink: 0x2E1F4A, accent: 0x6A3FB0, onAccent: 0xFFFFFF,
               sky: [0x87919B, 0xB1B4B1, 0x6D5870, 0xD1BD99, 0xD5CBB8, 0x050303, 0xB09A8B], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 26),
         World(id: "bamboo", name: "Bamboo", line: "Green light and quiet", dark: false, ink: 0x17301F, accent: 0x2C6A35, onAccent: 0xFFFFFF,
               sky: [0xB9C1A6, 0xA1AB89, 0x8D9773, 0xEFF0E5, 0xF5F4F0, 0x494E2E, 0x85975D], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 27),
+        World(id: "falls", name: "Waterfall", line: "Cool mist and mossy rock", dark: false, ink: 0x10281E, accent: 0x1F6B4A, onAccent: 0xFFFFFF,
+              sky: [0x8BA1BC, 0x586859, 0x68755F, 0xA3B7CD, 0xD0D3D3, 0x1A2515, 0x738F89], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "lagoon", name: "Lagoon", line: "Turquoise water and one good palm", dark: false, ink: 0x06303C, accent: 0x0A6478, onAccent: 0xFFFFFF,
+              sky: [0x708CA9, 0x7E9590, 0x4D5F56, 0x74AFAF, 0xD4D1CA, 0x273D17, 0x51907F], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "canyon", name: "Canyon", line: "A green river between red walls", dark: false, ink: 0x33170F, accent: 0x9A3B22, onAccent: 0xFFFFFF,
+              sky: [0xAFBCCE, 0x978B91, 0x664A48, 0xC3CBD5, 0xCBD2DB, 0x0C0703, 0x958B92], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "ice", name: "Frozen Lake", line: "Clear ice, white cracks, cold air", dark: false, ink: 0x10293A, accent: 0x1F5F80, onAccent: 0xFFFFFF,
+              sky: [0x8C9DAB, 0xA6AAAF, 0x6E737D, 0xC6CCCA, 0xC6CBCA, 0x34444E, 0x658390], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "valley", name: "Alpine Valley", line: "Wildflowers below snowy peaks", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
+              sky: [0x7A92AD, 0x9EB0C2, 0x424B49, 0xB0A38E, 0xB5C1C9, 0x101B0B, 0x7C702D], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "redwood", name: "Redwoods", line: "Giant trees with the sun behind them", dark: false, ink: 0x2C1A10, accent: 0x7A3E1E, onAccent: 0xFFFFFF,
+              sky: [0x8C8374, 0x7E7262, 0x625646, 0xF1EEE4, 0xF2EEE5, 0x18120A, 0x9B8D6F], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "autumn", name: "Autumn Lake", line: "Every tree on fire, twice", dark: false, ink: 0x33200F, accent: 0x9A4312, onAccent: 0xFFFFFF,
+              sky: [0x7891AA, 0x9FB0BF, 0x7D3D08, 0xBF6715, 0xB0BDC7, 0x160B03, 0xB55B10], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "milkyway", name: "Milky Way", line: "A whole galaxy over a quiet lake", dark: true, ink: 0xF2F0FF, accent: 0xE2C6A2, onAccent: 0x1C1410,
+              sky: [0x282F45, 0x514D58, 0x504C57, 0xC8B9B0, 0xC7B8B1, 0x000000, 0x8D858A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "moonsea", name: "Moonlight", line: "A full moon on open water", dark: true, ink: 0xEAF1FF, accent: 0xA8C8FF, onAccent: 0x0A1830,
+              sky: [0x253751, 0x6A7B94, 0x4E607A, 0xD1D6DE, 0xCFD3DB, 0x020409, 0x3F5F87], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "thunder", name: "Thunder", line: "Lightning over an open field", dark: true, ink: 0xF1ECFF, accent: 0xCDB6FF, onAccent: 0x1E1236,
+              sky: [0x464562, 0x9996B7, 0x6B698D, 0xCCC9DF, 0xCAC7DD, 0x140F0C, 0x7B78A2], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "trails", name: "Star Trails", line: "The sky turning over the dunes", dark: true, ink: 0xEFF3FF, accent: 0xB4C6FF, onAccent: 0x101A38,
+              sky: [0x10223D, 0x172C4B, 0x3D4563, 0x6A7185, 0x6C6F83, 0x041935, 0x173053], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "tulips", name: "Tulips", line: "Rows of color at sunrise", dark: false, ink: 0x3A1D20, accent: 0xA8321F, onAccent: 0xFFFFFF,
+              sky: [0xA9AEB4, 0xDDD9D3, 0xCDAA95, 0xE49358, 0xFEF7EC, 0x222015, 0xCA6926], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "sunflower", name: "Sunflowers", line: "A field all facing you", dark: false, ink: 0x10293F, accent: 0x8A5A08, onAccent: 0xFFFFFF,
+              sky: [0x718DAA, 0xA1B2C3, 0xBCC4C4, 0xD5B420, 0xCAD1CE, 0x222502, 0xD0B11B], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
+        World(id: "wisteria", name: "Wisteria", line: "A tunnel of hanging blossom", dark: true, ink: 0xF8F2FF, accent: 0xDCC6FF, onAccent: 0x2A1646,
+              sky: [0x516830, 0x504D67, 0x888993, 0xA0B877, 0xB8C0A8, 0x39403A, 0x6E903C], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 1)
     ]
     /// What everything turns to in a private tab, whichever theme you use. Plain grey, so it can't be taken for any of them.
     static let hush = World(id: "private", name: "Private", line: "Nothing is remembered", dark: true, ink: 0xF5F5F6, accent: 0xE6E6E8, onAccent: 0x1D1D1E,
@@ -305,8 +310,8 @@ final class Style {
     var light: UInt32 {
         if hushed { return 0xDCDCDE }
         if glow > 0, glow < Self.glows.count { return Self.glows[glow] }
-        return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF,
-                "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "plum": 0xFFA3C4, "lanterns": 0xFFC27A, "tide": 0xBFF3F0, "lava": 0xFFC36E, "arcade": 0xFF8AD8, "marble": 0xF3D08A, "contour": 0xD6F0B4, "maple": 0xFFC25A, "koi": 0xFFC08A, "facets": 0xFFB9CF, "crest": 0xF2C46E, "foil": 0xE4C8FF, "balloons": 0xFFC58A, "agate": 0x9FE6EA, "lavender": 0xE6B8FF, "bamboo": 0xDDF3A0][world.id] ?? 0xFFC861
+        return ["falls": 0xBFF0DC, "lagoon": 0xA8F2EC, "canyon": 0xFFC69A, "ice": 0xC4ECFF, "valley": 0xF4F0A0, "redwood": 0xFFE0A8, "autumn": 0xFFC25A, "milkyway": 0xFFDDB4, "moonsea": 0xDCE8FF, "thunder": 0xD8C6FF, "trails": 0xC4D4FF, "tulips": 0xFFC08A, "sunflower": 0xFFD35A, "wisteria": 0xD9BCFF, "night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, 
+                "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "lanterns": 0xFFC27A, "tide": 0xBFF3F0, "maple": 0xFFC25A, "koi": 0xFFC08A, "balloons": 0xFFC58A, "lavender": 0xE6B8FF, "bamboo": 0xDDF3A0][world.id] ?? 0xFFC861
     }
     /// Set while a web page fills the screen: true over a bright page, false over a dark one.
     var pageLight: Bool?

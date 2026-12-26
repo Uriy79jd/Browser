@@ -49,17 +49,17 @@ final class DuoTests: XCTestCase {
     }
     func testStore() throws {
         launch("-demo", "home"); sleep(3); try fold(0); app.terminate(); launch("-demo", "themes", "-world", "koi"); sleep(6)
-        let foil = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil.'")).firstMatch, use = app.buttons["Use this theme"], w = app.windows.firstMatch
-        foil.tap(); sleep(3); XCTAssertTrue(use.exists); app.buttons["Close"].firstMatch.tap(); sleep(2); XCTAssertFalse(use.exists, "the X closes it"); note("window \(w.frame)")
+        let foil = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Waterfall.'")).firstMatch, use = app.buttons["Use this theme"], w = app.windows.firstMatch
+        foil.tap(); sleep(3); XCTAssertTrue(use.exists); app.buttons["theme-close"].tap(); sleep(2); XCTAssertFalse(use.exists, "the X closes it"); note("window \(w.frame)")
         for (n, x, a, b) in [("1", 0.4, 0.3, 0.8), ("2", 0.15, 0.45, 0.85), ("3", 0.65, 0.5, 0.9)] {
             foil.tap(); sleep(3); XCTAssertTrue(use.exists)
             w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)).press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: b))); sleep(2); save("s-p" + n); XCTAssertFalse(use.exists, "pulling down closes it, " + n)
-            if use.exists { app.buttons["Close"].firstMatch.tap(); sleep(2) }
+            if use.exists { app.buttons["theme-close"].tap(); sleep(2) }
         }
-        foil.tap(); sleep(3); use.tap(); sleep(2); save("s-p5used"); app.buttons["Close"].firstMatch.tap(); sleep(2); save("s-p6after"); app.terminate()
+        foil.tap(); sleep(3); use.tap(); sleep(2); save("s-p5used"); app.buttons["theme-close"].tap(); sleep(2); save("s-p6after"); app.terminate()
     }
     func testWorlds() throws {
         launch("-demo", "home"); sleep(3); try fold(180)
-        for w in ["arcade", "lava", "koi", "contour", "peaks", "ember", "tide", "day", "glass", "grove", "lanterns", "balloons"] { launch("-demo", "home", "-world", w); sleep(6); save("w-" + w); app.terminate() }
+        for w in ["falls", "lagoon", "canyon", "ice", "valley", "redwood", "autumn", "milkyway", "moonsea", "thunder", "trails", "tulips", "sunflower", "wisteria", "koi", "storm", "snowfall", "balloons"] { launch("-demo", "home", "-world", w); sleep(6); save("w-" + w); app.terminate() }
     }
 }

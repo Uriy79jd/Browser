@@ -132,10 +132,10 @@ final class Marvin {
         let hour = Calendar.current.component(.hour, from: .now), late = hour >= 22 || hour < 6, place = Style.shared.world
         var ideas: [Move] = [.peek, .sing, .blep, .wink(Bool.random()), .stretch, .sneeze, .starry]
         if late { ideas += [.yawn, .yawn, .yawn] }
-        if ["snowfall", "peaks", "storm", "rain"].contains(place.id) { ideas += [.shiver, .shiver, .sneeze] }
-        if ["day", "tide", "dunes", "arcade"].contains(place.id) { ideas += [.cool, .cool] }
-        if ["orbit", "night", "lanterns", "meadow", "city"].contains(place.id) { ideas += [.starry, .starry] }
-        if ["blossom", "lavender", "maple"].contains(place.id) { ideas += [.sneeze, .sneeze] }
+        if ["snowfall", "peaks", "storm", "rain", "ice", "thunder"].contains(place.id) { ideas += [.shiver, .shiver, .sneeze] }
+        if ["day", "tide", "dunes", "lagoon", "sunflower", "canyon"].contains(place.id) { ideas += [.cool, .cool] }
+        if ["orbit", "night", "lanterns", "meadow", "milkyway", "trails", "moonsea"].contains(place.id) { ideas += [.starry, .starry] }
+        if ["blossom", "lavender", "maple", "tulips", "wisteria", "valley"].contains(place.id) { ideas += [.sneeze, .sneeze] }
         let was = stirred; play(ideas.randomElement()!); stirred = was        // it doesn't keep him awake
     }
 

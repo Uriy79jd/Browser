@@ -23,7 +23,7 @@ mkdir -p /tmp/duo-shots
   if [ -e /tmp/duo-shots/film-stop ]; then kill -INT $CAM; wait $CAM; CAM=; rm -f /tmp/duo-shots/film-stop; fi
   sleep 0.15; done ) &
 LOOP=$!
-for t in ${TESTS:-testStore}; do
+for t in ${TESTS:-testWorlds testStore}; do
   xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -only-testing:WispUITests/DuoTests/$t test-without-building 2>&1 | grep -E "error:|' (passed|failed|skipped)|skipped"
 done
 xcrun simctl spawn "$ID" log show --last 15m --style compact --predicate 'eventMessage CONTAINS "WISPLOG PULL"' | tail -150 | cut -c1-300 > out/said.txt
