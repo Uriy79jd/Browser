@@ -13,7 +13,7 @@ def sampler(H, sx, sy, at=(0, 0, 0)):
 def alpine(name, line=(0.9, 2.2), low=(0x24361A, 0x4A5A28), tree=(0.75, 1.5), fog=(60.0, (0.30, 0.42, 0.66), 4.0, 0.62), stone=(0x3B3A3E, 0x6E6A68)):
     """Rock with snow where it can lie and grass where it's low."""
     def b(g):
-        N = g('ShaderNodeNewGeometry').outputs['Normal']; up = g.xyz(N)[2]; p = g.pos(); z = g.xyz(p)[2]; n1 = g.noise(1.6, 8, 0.62, p); n2 = g.noise(9, 8, 0.65, p); strata = g.noise(3.0, 6, 0.6, g.scale(p, (0.6, 0.6, 5.0)))
+        N = g('ShaderNodeNewGeometry').outputs['Normal']; up = g.xyz(N)[2]; p = g.pos(); z = g.xyz(p)[2]; n1 = g.noise(1.6, 8, 0.62, p); n2 = g.noise(9, 8, 0.65, p); strata = g.noise(3.0, 6, 0.6, g.scale(p, (0.9, 0.9, 1.6)))
         s = g.mix(g.step(strata, 0.35, 0.65), *stone); s = g.mix(g.step(n2, 0.4, 0.7, 0, 0.6), s, 0x26262B)
         gr = g.mix(g.step(n2, 0.35, 0.65), *low); green = g.mul(g.step(g.add(z, g.mul(n1, 1.2)), tree[1], tree[0]), g.step(g.add(up, g.mul(n2, 0.3)), 0.72, 0.92)); s = g.mix(green, s, gr)
         cover = g.add(up, g.add(g.mul(g.math('SUBTRACT', n1, 0.5), 0.45), g.mul(g.math('SUBTRACT', n2, 0.5), 0.30))); snow = g.mul(g.step(cover, 0.50, 0.62), g.step(g.add(z, g.mul(n1, 1.6)), *line)); c = g.mix(snow, s, 0xEEF3FA)
