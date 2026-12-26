@@ -17,24 +17,20 @@ def range_(n, seed, build, rounds, cell=1.0, rain=0.012, talus=0.95):
     y, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n), indexing='ij'); H = build(x, y) * n; return erode(H, cell, rounds, rain, seed, talus) / n
 
 def peaks(fine):
-    n = 1000 if fine else 640
-    def shape(x, y):
-        wx, wy = x + 0.10 * (fbm(x * 3, y * 3, 4, seed=5) - 0.5), y + 0.10 * (fbm(x * 3 + 9, y * 3, 4, seed=6) - 0.5)
-        r = fbm(wx * 3.4 + 2.2, wy * 3.4 + 0.4, 8, 0.48, seed=11, ridge=True); env = sstep(0.30, 0.62, y + 0.05 * np.sin(x * 9)) * (0.62 + 0.55 * np.exp(-((x - 0.55) / 0.16) ** 2) * np.exp(-((y - 0.72) / 0.16) ** 2) + 0.18 * np.exp(-((x - 0.26) / 0.1) ** 2))
-        return -0.03 + env * (0.05 + 0.40 * r ** 1.25) + 0.014 * fbm(x * 9, y * 9, 5, seed=3) + 0.02 * sstep(0.33, 0.2, y) * 0
-    H = range_(n, 3, shape, 260 if fine else 160, rain=0.010); S = 24.0
-    H = H * S; k = sstep(0.17, 0.33, np.linspace(0, 1, n))[:, None]; H = H * k - 0.7 * (1 - k)      # the lake: nothing stands at the near edge
+    n = 1000 if fine else 600; S = 30.0
+    def shape(x, y): wx, wy = x + 0.07 * (fbm(x * 4, y * 4, 4, seed=5) - 0.5), y + 0.07 * (fbm(x * 4 + 9, y * 4, 4, seed=6) - 0.5); r = fbm(wx * 4.6 + 0.7, wy * 4.6 + 2.0, 9, 0.50, seed=43, ridge=True); return -0.02 + sstep(0.30, 0.74, y) * (0.03 + 0.31 * r ** 1.15 * (0.75 + 0.55 * np.exp(-((x - 0.56) / 0.17) ** 2)))
+    H = range_(n, 3, shape, 150 if fine else 90, rain=0.008, talus=1.25) * S; k = sstep(0.17, 0.33, np.linspace(0, 1, n))[:, None]; H = H * k - 0.7 * (1 - k)
     def rock(g):
         N = g('ShaderNodeNewGeometry').outputs['Normal']; up = g.xyz(N)[2]; p = g.pos(); z = g.xyz(p)[2]
         n1 = g.noise(1.6, 8, 0.62, p); n2 = g.noise(9, 8, 0.65, p); strata = g.noise(3.0, 6, 0.6, g.scale(p, (0.6, 0.6, 5.0)))
         stone = g.mix(g.step(strata, 0.35, 0.65), 0x3B3A3E, 0x6E6A68); stone = g.mix(g.step(n2, 0.4, 0.7, 0, 0.6), stone, 0x26262B)
         low = g.mix(g.step(n2, 0.35, 0.65), 0x18231A, 0x2C3322); stone = g.mix(g.step(g.add(z, g.mul(n1, 1.2)), 0.75, 1.5), low, stone)
-        cover = g.add(up, g.add(g.mul(g.math('SUBTRACT', n1, 0.5), 0.45), g.mul(g.math('SUBTRACT', n2, 0.5), 0.30))); line = g.step(g.add(z, g.mul(n1, 1.6)), 1.3, 2.9)
-        snow = g.mul(g.step(cover, 0.60, 0.72), line); c = g.mix(snow, stone, 0xEEF3FA)
+        cover = g.add(up, g.add(g.mul(g.math('SUBTRACT', n1, 0.5), 0.45), g.mul(g.math('SUBTRACT', n2, 0.5), 0.30))); line = g.step(g.add(z, g.mul(n1, 1.6)), 0.9, 2.2)
+        snow = g.mul(g.step(cover, 0.50, 0.62), line); c = g.mix(snow, stone, 0xEEF3FA)
         s = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=g.math('SUBTRACT', 0.9, g.mul(snow, 0.35)), Subsurface_Weight=g.mul(snow, 0.15), Subsurface_Scale=0.02, Normal=g.bump(g.add(n2, g.mul(g.noise(40, 6, 0.7, p), 0.35)), 0.55, 0.06))
         return aerial(g, s, 60.0, (0.30, 0.42, 0.66), 4.0, 0.62)
-    sheet('land', H, S, S, material('rock', rock), at=(0, 4.0, 0)); water('lake', 60, (0, 0, 0), 0x07161F, 0.02, 0.05, 2.4, (1, 2.6, 1))
-    sky(11, 118, 0.17, sun=1.0, dust=0.7, air=1.1, disc=False, extra=lambda g, c: wisps(g, c, 0.55)); sun(11, 118, 3.4, (1, 0.74, 0.50)); camera((0.0, -8.8, 0.42), (0.35, 6, 3.15), 30); exposure(0.2); return {'spp': 160, 'bounces': 5}
+    sheet('land', H, S, S, material('rock', rock), at=(0, 6.5, 0)); water('lake', 60, (0, 0, 0), 0x07161F, 0.02, 0.05, 2.4, (1, 2.6, 1))
+    sky(12, 100, 0.17, sun=1.0, dust=0.7, air=1.1, disc=False, extra=lambda g, c: wisps(g, c, 0.55)); sun(13, 100, 5.5, (1, 0.72, 0.46)); camera((0.0, -8.4, 0.5), (0.2, 6, 3.1), 27); exposure(0.55); return {'spp': 160, 'bounces': 5}
 
 def wisps(g, c, amount, scale=2.6, col=(1.0, 0.93, 0.90), power=3.2):
     """High thin cloud, painted onto the sky by direction."""
@@ -48,7 +44,7 @@ def dunes(fine):
     wx = X + 0.9 * (fbm(X * 0.5, Y * 0.5, 3, seed=2) - 0.5); wy = Y + 1.1 * (fbm(X * 0.45 + 7, Y * 0.45, 3, seed=4) - 0.5)
     def dune(px, py, L, seed):        # long gentle windward side, steep face, a crest like a knife
         ph = py / L + 1.1 * (vnoise(px * 0.42 / L, py * 0.12 / L, seed) - 0.5) + 0.35 * vnoise(px * 1.1 / L, py * 0.2 / L, seed + 3); f = ph - np.floor(ph); k = 0.70; up = np.where(f < k, (f / k) ** 1.35, (1 - (f - k) / (1 - k)) ** 1.25); a = 0.45 + 0.75 * vnoise(px * 0.35 / L, np.floor(ph) * 3.7, seed + 9); return up * a
-    H = 1.25 * dune(wx, wy, 3.1, 21) + 0.34 * dune(wx + 3, wy, 1.25, 33) * 0.6 + 0.5 * fbm(X * 0.22, Y * 0.22, 2, seed=8); H = blur(H, 2)
+    H = 2.0 * dune(wx, wy, 3.1, 21) * (0.7 + 0.075 * y * 9) + 0.34 * dune(wx + 3, wy, 1.25, 33) * 0.6 + 0.5 * fbm(X * 0.22, Y * 0.22, 2, seed=8); H = blur(H, 2)
     def sand(g):
         p = g.pos(); w = g.noise(0.9, 3, 0.5, p, color=True); q = g.vmath('ADD', p, g.scale(w, 0.34)); xy = g.xyz(q)
         r = g.math('SINE', g.add(g.mul(xy[1], 62.0), g.mul(g.noise(1.7, 3, 0.5, p), 16.0))); r2 = g.math('SINE', g.add(g.mul(xy[1], 118.0), g.mul(g.noise(3.0, 3, 0.5, p), 14.0)))

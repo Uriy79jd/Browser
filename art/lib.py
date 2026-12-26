@@ -215,7 +215,7 @@ def sky(elev, azim, strength=1.0, sun=1.0, dust=1.0, air=1.0, ozone=1.0, disc=Tr
     """The real sky: light scattered by air and dust. azim 0 puts the sun straight ahead (+y); positive goes right."""
     w = D.worlds.new('sky'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes.clear(); g = G(w.node_tree)
     s = g('ShaderNodeTexSky', p_sky_type='NISHITA', p_sun_elevation=math.radians(elev), p_sun_rotation=math.radians(azim), p_sun_disc=disc, p_sun_intensity=sun, p_sun_size=math.radians(size), p_dust_density=dust, p_air_density=air, p_ozone_density=ozone, p_altitude=alt)
-    c = s.outputs[0]
+    d = g('ShaderNodeTexCoord').outputs['Generated']; x = g.xyz(d); g.links.new(g.vec(x[0], x[1], g.math('MAXIMUM', x[2], 0.012)), s.inputs['Vector']); c = s.outputs[0]
     if tint: c = g.mix(1.0, c, tint, 'MULTIPLY')
     if extra: c = extra(g, c)
     g.links.new(g('ShaderNodeBackground', Color=c, Strength=strength).outputs[0], g('ShaderNodeOutputWorld').inputs[0]); return w

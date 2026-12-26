@@ -1,12 +1,12 @@
 from lib import *
 from s_land import mixs, aerial, water, wisps, range_
 
-def cloudsea(top=1.0, low=-0.6, scale=0.55, cover=0.50, dens=9.0, seed=0.0, rise=None, gap=0.0, size=(70, 70), at=(0, 30), color=(1, 1, 1), aniso=0.45, step=1.0):
+def cloudsea(top=1.0, low=-0.6, scale=0.55, cover=0.50, dens=9.0, seed=0.0, rise=None, gap=0.0, size=(90, 100), at=(0, 47), color=(1, 1, 1), aniso=0.45, step=1.0):
     """Real clouds: a slab of air with billows carved out of it, lit all the way through."""
     def b(g):
         p = g.pos(); x = g.xyz(p); h = g.math('DIVIDE', g.math('SUBTRACT', x[2], low), top - low); q = g.vmath('ADD', p, (seed, seed * 1.7, seed * 0.6)); w = g.noise(scale * 0.8, 2, 0.5, q, color=True); q = g.vmath('ADD', q, g.scale(g.vmath('SUBTRACT', w, (0.5, 0.5, 0.5)), 1.2 / max(scale, 0.2) * 0.35))
         big = g.noise(scale, 3, 0.5, g.scale(q, (1, 1, 0.9))); puff = g.math('SUBTRACT', 1.0, g.voro(scale * 2.6, 'SMOOTH_F1', q, smooth=0.4)); puff2 = g.math('SUBTRACT', 1.0, g.voro(scale * 6.5, 'SMOOTH_F1', q, smooth=0.3)); fine_ = g.noise(scale * 13, 5, 0.65, q)
-        f = g.add(g.add(g.mul(big, 1.05), g.mul(puff, 0.34)), g.add(g.mul(puff2, 0.13), g.mul(g.math('SUBTRACT', fine_, 0.5), 0.26))); thr = g.add(g.add(1.32 - cover * 0.62, 0.0), g.mul(g.math('POWER', g.math('MAXIMUM', h, 0.0), 1.5), 0.62)); 
+        f = g.add(g.add(g.mul(big, 1.05), g.mul(puff, 0.34)), g.add(g.mul(puff2, 0.13), g.mul(g.math('SUBTRACT', fine_, 0.5), 0.26))); thr = g.add(1.04 - cover * 0.50, g.mul(g.math('POWER', g.math('MAXIMUM', h, 0.0), 1.35), 0.50)); 
         if rise: thr = rise(g, x, thr)
         d = g.step(g.math('SUBTRACT', f, thr), 0.0, 0.075); d = g.mul(d, g.step(h, 0.0, 0.10)); return {'Volume': g('ShaderNodeVolumePrincipled', Color=color, Density=g.mul(d, dens), Anisotropy=aniso)}
     o = box('hide-cloud', (size[0], size[1], top - low), (at[0], at[1], (top + low) / 2), material('cloud', b)); o.active_material.cycles.volume_step_rate = step; o.active_material.volume_intersection_method = 'FAST' if hasattr(o.active_material, 'volume_intersection_method') else 'FAST'; return o
@@ -15,17 +15,17 @@ def valley(depth=0.30, wide=5.0):      # clouds pile up at the sides and lie low
 OPT = {'spp': 200, 'bounces': 10, 'volume': 10}
 
 def dawn(fine):
-    cloudsea(2.6, -1.2, 0.42, 0.62, 7.0, 3.1, valley(0.42, 6)); sky(7, 6, 0.15, dust=2.4, disc=False, extra=lambda g, c: wisps(g, c, 0.45, 2.0, (1, 0.80, 0.58), 3.0)); sun(8, 6, 7.0, (1, 0.72, 0.42), 1.0); camera((0, -4.0, 2.15), (0, 12, 3.9), 27); exposure(0.35); return dict(OPT)
+    cloudsea(6.5, -3.0, 0.150, 0.66, 2.6, 3.1, valley(0.34, 11)); sky(7, 6, 0.15, dust=2.4, disc=False, extra=lambda g, c: wisps(g, c, 0.45, 2.0, (1, 0.80, 0.58), 3.0)); sun(8, 6, 7.0, (1, 0.72, 0.42), 1.0); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(0.35); return dict(OPT)
 def day(fine):
-    cloudsea(3.0, -1.4, 0.40, 0.60, 8.0, 11.3, valley(0.46, 6)); sky(46, 55, 0.13, dust=0.6, disc=False, extra=lambda g, c: wisps(g, c, 0.35, 2.2, (1, 1, 1), 3.4)); sun(46, 55, 6.5, (1, 0.96, 0.90), 0.8); camera((0, -4.0, 2.3), (0, 12, 4.1), 27); exposure(0.0); return dict(OPT)
+    cloudsea(7.5, -3.0, 0.145, 0.64, 2.8, 11.3, valley(0.36, 11)); sky(46, 55, 0.13, dust=0.6, disc=False, extra=lambda g, c: wisps(g, c, 0.35, 2.2, (1, 1, 1), 3.4)); sun(46, 55, 6.5, (1, 0.96, 0.90), 0.8); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(0.0); return dict(OPT)
 def dusk(fine):
-    cloudsea(2.8, -1.2, 0.44, 0.62, 7.5, 21.7, valley(0.42, 6)); sky(1.5, -10, 0.24, dust=2.8, ozone=3.0, disc=False, tint=(1.0, 0.80, 1.05), extra=lambda g, c: wisps(g, c, 0.75, 2.2, (1, 0.36, 0.42), 2.2)); sun(4, -10, 5.5, (1, 0.42, 0.34), 1.2); camera((0, -4.0, 2.1), (0, 12, 3.8), 27); exposure(0.45); return dict(OPT)
+    cloudsea(6.5, -3.0, 0.155, 0.66, 2.6, 21.7, valley(0.34, 11)); sky(1.5, -10, 0.24, dust=2.8, ozone=3.0, disc=False, tint=(1.0, 0.80, 1.05), extra=lambda g, c: wisps(g, c, 0.75, 2.2, (1, 0.36, 0.42), 2.2)); sun(4, -10, 5.5, (1, 0.42, 0.34), 1.2); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(0.45); return dict(OPT)
 def ember(fine):
-    cloudsea(3.0, -1.2, 0.40, 0.66, 9.0, 31.9, valley(0.40, 6)); sky(1.0, 3, 0.20, dust=4.5, disc=False, tint=(1.0, 0.55, 0.42), extra=lambda g, c: wisps(g, c, 0.85, 1.8, (1, 0.26, 0.07), 2.4)); sun(3.5, 3, 9.0, (1, 0.30, 0.08), 1.5); camera((0, -4.0, 2.0), (0, 12, 3.8), 27); exposure(-0.1); return dict(OPT)
+    cloudsea(7.0, -3.0, 0.140, 0.68, 3.2, 31.9, valley(0.32, 11)); sky(1.0, 3, 0.20, dust=4.5, disc=False, tint=(1.0, 0.55, 0.42), extra=lambda g, c: wisps(g, c, 0.85, 1.8, (1, 0.26, 0.07), 2.4)); sun(3.5, 3, 9.0, (1, 0.30, 0.08), 1.5); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(-0.1); return dict(OPT)
 def cotton(fine):
-    cloudsea(2.7, -1.2, 0.46, 0.64, 7.0, 41.2, valley(0.40, 6), color=(1.0, 0.93, 0.98)); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (1.0, 0.74, 0.78)), (0.16, (0.92, 0.68, 0.90)), (0.42, (0.56, 0.62, 1.0)), (1, (0.34, 0.50, 0.98))]), 1.0); sun(20, -58, 5.0, (1, 0.66, 0.68), 2.0); camera((0, -4.0, 2.2), (0, 12, 3.9), 27); exposure(0.05); return dict(OPT)
+    cloudsea(6.8, -3.0, 0.160, 0.67, 2.6, 41.2, valley(0.34, 11), color=(1.0, 0.93, 0.98)); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (1.0, 0.66, 0.74)), (0.16, (0.90, 0.58, 0.88)), (0.42, (0.56, 0.62, 1.0)), (1, (0.34, 0.50, 0.98))]), 1.0); sun(16, -62, 7.0, (1, 0.58, 0.60), 2.0); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(0.05); return dict(OPT)
 def pearl(fine):
-    cloudsea(2.0, -1.2, 0.38, 0.72, 5.0, 51.4, valley(0.25, 6)); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (1.0, 0.97, 0.95)), (0.2, (0.86, 0.90, 1.0)), (1, (0.62, 0.73, 0.95))]), 1.35); sun(34, 40, 4.0, (1, 0.97, 0.93), 6.0); camera((0, -4.0, 2.0), (0, 12, 3.7), 27); exposure(0.3); return dict(OPT)
+    cloudsea(4.6, -3.0, 0.150, 0.72, 2.2, 51.4, valley(0.22, 11)); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (1.0, 0.97, 0.95)), (0.2, (0.86, 0.90, 1.0)), (1, (0.52, 0.66, 0.94))]), 0.75); sun(24, 55, 7.0, (1, 0.95, 0.88), 3.0); camera((0, -2.5, 2.6), (0, 12, 4.9), 27); exposure(0.3); return dict(OPT)
 
 def ocean(name, at, size, n, amp, wind, seed, mat, chop=0.8, tag=1, small=0.12):
     """Waves from a wind-sea spectrum, summed by FFT and pinched at the crests."""
@@ -38,19 +38,19 @@ def seamat(deep, foam=1.0, fog=None, rough=0.06):
     return material('sea', b)
 
 def storm(fine):
-    ocean('sea', (0, 34, 0), 80, 1024 if fine else 640, 0.62, 11, 4, seamat(0x0A1A20, 1.0, (55, (0.20, 0.25, 0.30), 6, 1.0)), 1.0)
-    cloudsea(13, 4.2, 0.115, 0.92, 1.1, 5.0, None, size=(150, 130), at=(0, 62), color=(0.90, 0.94, 1.0), aniso=0.3); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (0.62, 0.68, 0.70)), (0.10, (0.36, 0.42, 0.47)), (0.35, (0.16, 0.20, 0.25)), (1, (0.30, 0.36, 0.42))]), 0.9); sun(28, 30, 3.0, (0.86, 0.93, 1.0), 4.0)
-    haze(0.010, (0.8, 0.88, 0.95), 0.3, (150, 130, 5), (0, 62, 2.2)); camera((0, -3.5, 1.9), (0, 12, 4.4), 26); exposure(0.55); return dict(OPT)
+    ocean('sea', (0, 34, 0), 80, 1024 if fine else 640, 0.85, 9, 4, seamat(0x0A1A20, 1.0, (70, (0.13, 0.17, 0.21), 8, 1.0)), 1.0)
+    cloudsea(16, 4.0, 0.085, 0.80, 0.85, 5.0, None, size=(150, 130), at=(0, 62), color=(0.90, 0.94, 1.0), aniso=0.3); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (0.46, 0.50, 0.48)), (0.07, (0.24, 0.29, 0.32)), (0.35, (0.07, 0.09, 0.12)), (1, (0.10, 0.13, 0.17))]), 0.8); sun(26, 24, 2.6, (0.86, 0.93, 1.0), 4.0)
+    haze(0.004, (0.8, 0.88, 0.95), 0.3, (150, 130, 5), (0, 62, 2.2)); camera((0, -3.5, 1.9), (0, 12, 4.4), 26); exposure(0.75); return dict(OPT)
 def rain(fine):
     n = 760 if fine else 480; H = range_(n, 9, lambda x, y: -0.02 + sstep(0.26, 0.70, y + 0.10 * np.abs(x - 0.5)) * (0.04 + 0.20 * fbm(x * 4 + 5, y * 4, 7, 0.5, seed=61, ridge=True)), 120, talus=1.1) * 34; k = sstep(0.15, 0.30, np.linspace(0, 1, n))[:, None]; H = H * k - 0.6 * (1 - k); from s_grow import pines, leafy
-    def hill(g): p = g.pos(); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g.step(g.noise(1.4, 8, 0.65, p), 0.4, 0.65), 0x16301F, 0x3C5A34), Roughness=0.9, Normal=g.bump(g.noise(5, 8, 0.75, p), 1.0, 0.5)), 17.0, (0.46, 0.56, 0.52), 4.0, 1.0)
-    sheet('land', H, 34, 34, material('hill', hill), at=(0, 11, 0)); rng = np.random.default_rng(4); fogn = lambda c: material('pine', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g('ShaderNodeObjectInfo').outputs['Random'], c, 0x2F5436), Roughness=0.8), 17.0, (0.46, 0.56, 0.52), 4.0, 1.0)); T = pines(4, rng, False, fogn(0x20180F), fogn(0x12281A), None, 1.0, 0.55); m = 26000 if fine else 15000; i, j = rng.integers(int(n * 0.24), n - 2, m), rng.integers(2, n - 2, m); z = H[i, j]; k = z > 0.06; i, j, z = i[k], j[k], z[k]; c = len(z); s = 34 / (n - 1); scatter('pines', T, np.stack([j * s - 17, i * s - 17 + 11, z - 0.03], 1), np.stack([np.zeros(c), np.zeros(c), rng.random(c) * TAU], 1), 0.45 + 0.65 * rng.random(c), tag=2)
+    def hill(g): p = g.pos(); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g.step(g.noise(1.4, 8, 0.65, p), 0.4, 0.65), 0x16301F, 0x3C5A34), Roughness=0.9, Normal=g.bump(g.noise(5, 8, 0.75, p), 1.0, 0.5)), 34.0, (0.34, 0.44, 0.40), 4.0, 1.0)
+    sheet('land', H, 34, 34, material('hill', hill), at=(0, 11, 0)); rng = np.random.default_rng(4); fogn = lambda c: material('pine', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g('ShaderNodeObjectInfo').outputs['Random'], c, 0x2F5436), Roughness=0.8), 34.0, (0.34, 0.44, 0.40), 4.0, 1.0)); T = pines(4, rng, False, fogn(0x20180F), fogn(0x12281A), None, 1.0, 0.55); m = 26000 if fine else 15000; i, j = rng.integers(int(n * 0.24), n - 2, m), rng.integers(2, n - 2, m); z = H[i, j]; k = z > 0.06; i, j, z = i[k], j[k], z[k]; c = len(z); s = 34 / (n - 1); scatter('pines', T, np.stack([j * s - 17, i * s - 17 + 11, z - 0.03], 1), np.stack([np.zeros(c), np.zeros(c), rng.random(c) * TAU], 1), 0.45 + 0.65 * rng.random(c), tag=2)
     def drops(g):       # rings where the rain lands
         p = g.pos(); r = None
         for sc, o in ((2.3, 0.0), (3.7, 4.0), (6.0, 9.0)): q = g.vmath('ADD', p, (o, o * 1.3, 0)); d = g.voro(sc, 'F1', q); ph = g.mul(g.xyz(g.voro(sc, 'F1', q, 'Color'))[0], 0.36); w = g.mul(g.math('SINE', g.mul(g.math('SUBTRACT', d, ph), 85.0)), g.math('EXPONENT', g.mul(g.math('POWER', g.mul(g.math('SUBTRACT', d, ph), 17.0), 2.0), -1.0))); r = w if r is None else g.add(r, w)
-        n = g.bump(g.add(g.mul(r, 0.5), g.mul(g.noise(3, 4, 0.55, g.scale(p, (1, 2.2, 1))), 1.0)), 0.30, 0.02); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x0E2420, Roughness=0.03, IOR=1.333, Normal=n), 20.0, (0.46, 0.56, 0.52), 5.0, 1.0)
-    mesh('lake', [(-60, -20, 0), (60, -20, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)], material('lake', drops), tag=1); plainworld(lambda g: g.mix(g.noise(1.6, 6, 0.6, g.scale(g('ShaderNodeTexCoord').outputs['Generated'], (1, 1, 2.6))), (0.40, 0.49, 0.46), (0.60, 0.68, 0.64)), 1.0); cloudsea(3.4, 0.25, 0.42, 0.40, 0.5, 14.0, None, size=(34, 20), at=(0, 15), color=(0.90, 1.0, 0.96), aniso=0.2); sun(50, 20, 0.6, (0.9, 1, 0.95), 20)
-    camera((0, -7.0, 0.85), (0, 6, 2.35), 28); exposure(0.25); return dict(OPT, spp=160)
+        n = g.bump(g.add(g.mul(r, 0.5), g.mul(g.noise(3, 4, 0.55, g.scale(p, (1, 2.2, 1))), 1.0)), 0.30, 0.02); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x0E2420, Roughness=0.03, IOR=1.333, Normal=n), 44.0, (0.34, 0.44, 0.40), 6.0, 1.0)
+    mesh('lake', [(-60, -20, 0), (60, -20, 0), (60, 60, 0), (-60, 60, 0)], [(0, 1, 2, 3)], material('lake', drops), tag=1); plainworld(lambda g: g.mix(g.noise(1.6, 6, 0.6, g.scale(g('ShaderNodeTexCoord').outputs['Generated'], (1, 1, 2.6))), (0.24, 0.31, 0.30), (0.52, 0.60, 0.56)), 1.0); cloudsea(3.4, 0.25, 0.42, 0.34, 0.35, 14.0, None, size=(34, 20), at=(0, 15), color=(0.90, 1.0, 0.96), aniso=0.2); sun(50, 20, 0.6, (0.9, 1, 0.95), 20)
+    camera((0, -7.0, 0.85), (0, 6, 2.35), 28); exposure(0.4); return dict(OPT, spp=160)
 def night(fine):
     n = 900 if fine else 560; H = range_(n, 7, lambda x, y: -0.02 + sstep(0.30, 0.66, y) * (0.04 + 0.26 * fbm(x * 4.2 + 1.3, y * 4.2, 8, 0.48, seed=71, ridge=True) ** 1.2), 200, rain=0.010) * 26; k = sstep(0.15, 0.32, np.linspace(0, 1, n))[:, None]; H = H * k - 0.6 * (1 - k)
     def rock(g): N = g('ShaderNodeNewGeometry').outputs['Normal']; p = g.pos(); a = g.noise(1.8, 8, 0.62, p); c = g.mix(g.step(g.add(g.xyz(N)[2], g.mul(g.math('SUBTRACT', a, 0.5), 0.6)), 0.55, 0.72), 0x1C2126, 0xE6EEF6); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.75, Normal=g.bump(g.noise(10, 8, 0.7, p), 0.5, 0.06)), 70, (0.02, 0.06, 0.07), 5, 0.7)

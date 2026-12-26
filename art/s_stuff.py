@@ -40,7 +40,7 @@ def marble(fine):
 def paper(fine):
     cols = [0xF6D9B0, 0xF3BE93, 0xE79C7E, 0xC97F72, 0x9DA58E, 0x6F8C83, 0x4C6D6C]; n = 7
     def sheetmat(c, i):
-        return pbr(f'card{i}', lambda g: g.mix(g.step(g.noise(420, 3, 0.7), 0.4, 0.7, 0, 0.05), c, 0xFFFFFF), 0.92, Specular_IOR_Level=0.15, Normal=lambda g: g.bump(g.add(g.noise(240, 5, 0.7), g.mul(g.noise(900, 2, 0.6), 0.6)), 0.28, 0.0016))
+        return pbr(f'card{i}', lambda g: g.mix(g.step(g.noise(1500, 3, 0.7), 0.4, 0.7, 0, 0.06), c, 0xFFFFFF), 0.92, Specular_IOR_Level=0.15, Normal=lambda g: g.bump(g.add(g.noise(240, 5, 0.7), g.mul(g.noise(900, 2, 0.6), 0.6)), 0.28, 0.0016))
     mesh('back', [(-2, -3, 0), (2, -3, 0), (2, 3, 0), (-2, 3, 0)], [(0, 1, 2, 3)], sheetmat(0xFBEBCB, 99)); rng = np.random.default_rng(5)
     for i in range(n):
         cu = D.curves.new(f'l{i}', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = 0.0045; cu.bevel_depth = 0.0008; cu.bevel_resolution = 2
