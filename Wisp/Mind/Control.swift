@@ -25,7 +25,7 @@ enum Control {
         return [
             Dial(id: "dark websites", icon: "moon.circle", on: "Bright websites are dark now.", off: "Websites have their own colors again.",
                  words: ["darken website", "darken web", "darken page", "darken site", "darken the site", "darken the page", "darken every", "darken all", "websites dark", "sites dark", "pages dark", "website dark", "page dark", "dark website", "dark web page", "dark page", "dark mode website", "dark mode on website", "dark mode for website", "dark mode on page", "dark mode for page", "dark mode on site", "dark mode for site", "dark mode on every", "website darker", "websites darker", "sites darker", "pages darker", "page darker", "website too bright", "websites are too bright", "pages are too bright", "page is too bright", "site is too bright", "darkening website"],
-                 get: { s.darkPages }, set: { v in QuickAction.darken(v) }),
+                 get: { s.darkPages }, set: { v in QuickAction.dim(v) }),
             dial("ad blocking", "shield.lefthalf.filled", "Ads and trackers are blocked.", "Ad blocking is off everywhere.", ["ad block", "adblock", "block ad", "blocking ad", "ads and tracker", "block tracker", "tracker block", "shield"], \.shields, then: b.applyShields),
             dial("cookie banners", "hand.raised", "Cookie banners will stay out of your way.", "Cookie banners will show again.", ["cookie banner", "cookie popup", "cookie pop-up", "cookie notice", "cookie message"], \.cookies, then: b.applyShields),
             dial("sounds", "speaker.wave.2", "Sounds are on.", "It'll be quiet now.", ["app sound", "sounds", "sound effect", "sound on", "sound off", "the sound", "all sound", "noises"], \.sounds),
