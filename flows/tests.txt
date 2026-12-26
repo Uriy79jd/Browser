@@ -1,10 +1,4 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - left edge reaches the new tab page: Address, example.org
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:115: error: -[WispUITests.FlowTests testSwipes] : XCTAssertTrue failed - a pinch shows the tabs
-Test Case '-[WispUITests.FlowTests testSwipes]' failed (126.731 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 06:06:33.555.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 06:06:33.576.
-Test Suite 'Selected tests' failed at 2026-12-26 06:06:33.582.
-Test Case '-[WispUITests.FlowTests testPanel]' passed (98.831 seconds).
-Test Suite 'FlowTests' passed at 2026-12-26 06:10:13.869.
-Test Suite 'WispUITests.xctest' passed at 2026-12-26 06:10:13.878.
-Test Suite 'Selected tests' passed at 2026-12-26 06:10:13.879.
+Test Case '-[WispUITests.FlowTests testMarvinDoes]' passed (140.159 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 08:21:38.408.
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 08:21:38.419.
+Test Suite 'Selected tests' passed at 2026-12-26 08:21:38.419.
