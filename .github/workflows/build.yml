@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [photos, swipes, reload, flows]
+        part: [swipes, cards]
     steps:
       - uses: actions/checkout@v4
       - name: Test

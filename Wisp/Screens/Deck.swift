@@ -43,6 +43,8 @@ final class Deck: NSObject {
     private(set) var pouring = false
     /// It has only just begun, so the glass still belongs to the page.
     private(set) var early = false
+    /// The cards have only just closed, so the buttons still belong to the sky.
+    private(set) var late = false
     /// How far the bar has turned from its everyday self (0) into the buttons for the cards (1).
     private(set) var turn = Spring()
     /// The jolt left in the bar when the card lets go of it.
@@ -78,11 +80,11 @@ final class Deck: NSObject {
     }
     /// Called just before the cards are shown, so nothing is left over from last time.
     func prepare(_ from: CGRect?) {
-        origin = from; pouring = from != nil; early = from != nil; cleared = false; gripped = false; snapped = false; sinking = false; tied = true
+        origin = from; pouring = from != nil; early = from != nil; late = false; cleared = false; gripped = false; snapped = false; sinking = false; tied = true
         ids = []; places = [:]; lifts = [:]; sways = [:]; enter = Spring(x: 0, to: 0, k: 300, c: 26); turn = Spring(); recoil = Spring(k: 260, c: 11)
     }
     /// The cards are closing: the bar turns back into itself.
-    func fold() { tied = false; pouring = false; early = false; turn = Spring(x: turn.x, to: 0, k: 62, c: 13); run() }
+    func fold() { tied = false; pouring = false; early = false; late = turn.x > 0.5; turn = Spring(x: turn.x, to: 0, k: 62, c: 13); run() }
     /// How far the page has cleared out of the way. It is gone before the first card shows its picture, so you never see it twice.
     var away: Double { cleared ? 1 : Self.smooth(0.02, 0.34, enter.x) }
     static func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double { let t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -209,6 +211,7 @@ final class Deck: NSObject {
                 if pouring, enter.x > 0.985 { pouring = false }
             } else if sinking, enter.x < 0.006 { enter = Spring(); turn = Spring(); tied = false; pouring = false; early = false; sinking = false; sank() }
         }
+        if late, turn.x < 0.42 { withAnimation(.easeInOut(duration: 0.2)) { late = false } }
         if tied {
             turn.x = max(0, min(1, enter.x)); turn.to = turn.x; turn.v = 0
             if !gripped, enter.to == 1, enter.x > 0.985 { turn = Spring(x: 1, to: 1); tied = false }

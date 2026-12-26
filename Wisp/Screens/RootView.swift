@@ -160,7 +160,7 @@ struct RootView: View {
     /// Out in a theme he takes the theme's own ink, which is white on the dark ones. Over a page he matches the page.
     private var tone: Color { style.chosen ?? (seated || browser.asking ? style.ink : Color(style.world.ink)) }
     /// The controls take their colours from the page while one is showing, and from the sky otherwise.
-    private var brightness: Bool? { !browser.isHome && (!browser.grid || deck.early) && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
+    private var brightness: Bool? { !browser.isHome && (!browser.grid && !deck.late || deck.early) && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
     /// A page is on its way and nothing is covering the wait.
     private var waiting: Bool { !browser.isHome && !browser.grid && browser.veil == nil && browser.current.loading && browser.current.progress < 0.9 }
 
