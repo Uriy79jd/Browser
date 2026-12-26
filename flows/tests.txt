@@ -1,24 +1,6 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:48: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : XCTAssertFalse failed - the buttons have melted into the address
-Test Case '-[WispUITests.FlowTests testBrowseAskAndTabs]' failed (142.840 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 01:41:19.517.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 01:41:19.524.
-Test Suite 'Selected tests' failed at 2026-12-26 01:41:19.526.
-Test Case '-[WispTests.WispTests testAddresses]' passed (0.054 seconds).
-Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
-Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.002 seconds).
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("426") is not greater than ("500")
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("466") is not greater than ("500")
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("459") is not greater than ("500")
-Test Case '-[WispTests.WispTests testMarvinDraws]' failed (1.530 seconds).
-Test Case '-[WispTests.WispTests testOrders]' passed (0.001 seconds).
-Test Case '-[WispTests.WispTests testPageEdges]' passed (7.150 seconds).
-2026-12-26 01:43:10.382103+0000 Wisp[10754:36667] [ProcessSuspension] 0x118174600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=11297, error: (null)
-Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.368 seconds).
-Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.003 seconds).
-Test Case '-[WispTests.WispTests testRawPages]' passed (0.007 seconds).
-ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
-Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (9.458 seconds).
-Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.009 seconds).
-Test Suite 'WispTests' failed at 2026-12-26 01:43:20.114.
-Test Suite 'WispTests.xctest' failed at 2026-12-26 01:43:20.114.
-Test Suite 'Selected tests' failed at 2026-12-26 01:43:20.115.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - left edge reaches the new tab page: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:115: error: -[WispUITests.FlowTests testSwipes] : XCTAssertTrue failed - a pinch shows the tabs
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (100.601 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 05:30:10.044.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 05:30:10.047.
+Test Suite 'Selected tests' failed at 2026-12-26 05:30:10.049.
