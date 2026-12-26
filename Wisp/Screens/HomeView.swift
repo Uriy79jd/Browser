@@ -46,6 +46,7 @@ struct HomeView: View {
                     }
                 }.position(x: full.width / 2, y: full.height * (wide ? 0.42 : 0.42)).arrive(2, on).allowsHitTesting(false)
             }
+            if !style.here, !browser.isPrivate { Clock().position(x: full.width / 2, y: full.height * (wide ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
             if style.showFavorites, !browser.isPrivate, !wide {
                 VStack { Spacer(); places }.padding(.bottom, 92).arrive(3, on)
             }
@@ -65,7 +66,7 @@ struct HomeView: View {
     private func resume() {
         Task {
             try? await Task.sleep(for: .seconds(1.6))
-            guard browser.isHome, !browser.turning, !browser.searching, !browser.grid, style.welcomed, Marvin.shared.thought == nil, style.marvinOffers else { return }
+            guard style.here, browser.isHome, !browser.turning, !browser.searching, !browser.grid, style.welcomed, Marvin.shared.thought == nil, style.marvinOffers else { return }
             if let a = browser.current.ahead { Marvin.shared.think(.init(site: a, label: "Go back to it"), for: 7) { browser.toPage() }; return }
             guard !browser.isPrivate, let v = Library.shared.visits.first(where: { v in !browser.tabs.contains { $0.url == v.url } && v.url.path().count > 1 }), -v.date.timeIntervalSinceNow < 3 * 86400 else { return }
             Marvin.shared.think(.init(site: v.url, label: Address.clean(v.title, v.url)), for: 9) { Marvin.shared.forget(); browser.go(v.url) }
@@ -99,4 +100,9 @@ struct HomeView: View {
 /// What stands where Marvin would, in a private tab. He is not there.
 struct PrivateMark: View {
     var body: some View { Image(systemName: "sunglasses").font(.system(size: 64, weight: .light)).foregroundStyle(Style.shared.ink).accessibilityHidden(true) }
+}
+
+/// The time, large, when Marvin has the day off.
+struct Clock: View {
+    var body: some View { TimelineView(.everyMinute) { t in Text(t.date.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute())).display(104, .semibold).monospacedDigit().foregroundStyle(Style.shared.ink).shadow(color: Style.shared.world.dark ? .black.opacity(0.35) : .white.opacity(0.5), radius: 14) } }
 }

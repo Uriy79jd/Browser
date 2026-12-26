@@ -137,6 +137,15 @@ struct CustomizeSheet: View {
 
     private var marvin: some View {
         part(style.marvin) {
+            box {
+                Toggle(isOn: Binding(get: { style.here }, set: { v in withAnimation(.spring(duration: 0.4)) { style.here = v }; if v { style.hubAsk = true }; Sounds.shared.toggle(v); Haptics.shared.double() })) {
+                    VStack(alignment: .leading, spacing: 2) { Text("\(style.marvin) and AI").label(17, .medium); Text(style.here ? "He helps on pages, answers questions and finds themes." : "Everything AI is off, and he won't show up anywhere.").label(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }.padding(.vertical, 8)
+                }.tint(style.accent).accessibilityIdentifier("here")
+            }
+            if style.here { about }
+        }
+    }
+    @ViewBuilder private var about: some View {
             MarvinView(brain: twin, color: style.chosen ?? Color(style.world.ink)).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
                 .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 350) * 2 - 1, y: 1 - (p.y / 220) * 2)) }
                 .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
@@ -179,7 +188,6 @@ struct CustomizeSheet: View {
                     }
                 }
             }
-        }
     }
 
     // MARK: Sound
@@ -258,7 +266,7 @@ struct SettingsSheet: View {
                     Toggle("Lock private tabs", isOn: $style.lockPrivate)
                     Button("Clear cookies and site data", role: .destructive) { asking = true }
                 }
-                Section { LabeledContent("Marvin", value: Mind.clever ? "Apple Intelligence" : "Page search") } header: { Text("Answers") } footer: { Text(Mind.why) }
+                Section { LabeledContent(style.marvin, value: !style.here ? "Off" : Mind.clever ? "Apple Intelligence" : "Page search") } header: { Text("Answers") } footer: { Text(style.here ? Mind.why : "Turn \(style.marvin) on in Customize.") }
                 Section { LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"); Link("Filter lists by the EasyList authors", destination: URL(string: "https://easylist.to")!) } header: { Text("About Wisp") }
             }
             .environment(\.openURL, OpenURLAction { u in dismiss(); Browser.shared.insert(WebTab(), after: nil, show: true); Browser.shared.go(u); return .handled })

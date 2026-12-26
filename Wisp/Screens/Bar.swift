@@ -124,7 +124,7 @@ struct Bar: View {
         began = .now
         Task { for wait in [60, 200, 350] { try? await Task.sleep(for: .milliseconds(wait)); guard browser.searching, !typing else { return }; typing = true } }
     }
-    private var seated: Bool { !browser.isHome && !browser.isPrivate && style.marvinOnPages && (browser.veil == nil || browser.veil?.opening == true) && browser.current.failure == nil }
+    private var seated: Bool { !browser.isHome && !browser.isPrivate && style.here && style.marvinOnPages && (browser.veil == nil || browser.veil?.opening == true) && browser.current.failure == nil }
     private func menu() { Sounds.shared.open(); Haptics.shared.soft(); if !browser.isPrivate, browser.isHome { Marvin.shared.forget() }; browser.asking = true }
     private func open() { Haptics.shared.soft(); Sounds.shared.say(.hello); Marvin.shared.forget(); Marvin.shared.play(.hop); browser.asking = true }
 
@@ -147,7 +147,7 @@ struct Bar: View {
                     HStack(spacing: 8) {
                         if home {
                             Image(systemName: browser.isPrivate ? "sunglasses" : "magnifyingglass").font(.system(size: 18, weight: .medium)).opacity(0.7)
-                            Text(browser.isPrivate ? "Search privately" : "Search or ask").label(18).opacity(0.82)
+                            Text(browser.isPrivate ? "Search privately" : style.here ? "Search or ask" : "Search").label(18).opacity(0.82)
                             Spacer(minLength: 0)
                         } else {
                             if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 12 : 15, weight: .medium)).padding(.trailing, -3).accessibilityLabel("Private") }
@@ -205,7 +205,7 @@ struct Bar: View {
     /// Marvin turns over what you might mean, and pictures it.
     private func guess(_ d: String) {
         let q = d.trimmingCharacters(in: .whitespaces), m = Marvin.shared
-        guard !browser.isPrivate else { return }
+        guard !browser.isPrivate, style.here else { return }
         m.keystroke()
         guard q.count > 1, q != browser.current.url?.absoluteString else { m.forget(); return }
         if let o = Order.match(q) { m.think(.init(icon: o.icon), for: nil); return }
@@ -254,8 +254,8 @@ struct Matches: View {
                     if let o = Order.match(q) {
                         Button { withAnimation(.spring(duration: 0.4)) { browser.searching = false; browser.draft = "" }; o.carryOut() } label: {
                             HStack(spacing: 13) {
-                                Group { if style.hushed { Image(systemName: "wand.and.stars").font(.system(size: 17, weight: .medium)) } else { Face(size: 32) } }.frame(width: 30)
-                                VStack(alignment: .leading, spacing: 1) { Text(o.title).label(17, .semibold).lineLimit(1); Text(style.hushed ? "Do it now" : "\(style.marvin) can do this").label(13).foregroundStyle(.secondary) }
+                                Group { if style.alone { Image(systemName: "wand.and.stars").font(.system(size: 17, weight: .medium)) } else { Face(size: 32) } }.frame(width: 30)
+                                VStack(alignment: .leading, spacing: 1) { Text(o.title).label(17, .semibold).lineLimit(1); Text(style.alone ? "Do it now" : "\(style.marvin) can do this").label(13).foregroundStyle(.secondary) }
                                 Spacer(minLength: 0); Image(systemName: o.icon).font(.system(size: 16, weight: .medium)).opacity(0.75)
                             }.padding(.horizontal, 16).padding(.vertical, 9).frame(minHeight: 50).contentShape(.rect)
                         }.buttonStyle(Press()).accessibilityIdentifier("order")
@@ -272,7 +272,7 @@ struct Matches: View {
             .opacity(empty(q, typed) ? 0 : 1)
 
             HStack(spacing: 8) {
-                if typed, !style.hushed, Address.parse(q) == nil, Order.match(q) == nil {
+                if typed, !style.alone, Address.parse(q) == nil, Order.match(q) == nil {
                     Button {
                         let b = Brief(q)
                         Sounds.shared.open(); Haptics.shared.double()

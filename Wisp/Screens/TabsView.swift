@@ -128,7 +128,7 @@ struct TabCard: View {
             .shadow(color: .black.opacity(0.20 * shown), radius: 22, x: -3, y: 12)
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 9) {
-                    Group { if tab.url == nil { if tab.isPrivate { Image(systemName: "sunglasses").font(.system(size: 15, weight: .medium)) } else { Face(size: 25) } } else { SiteIcon(url: tab.url, size: 21) } }.opacity(max(0, min(1, 1.9 + d * 1.05))).blur(radius: max(0, -d - 0.6) * 2.4)
+                    Group { if tab.url == nil { if tab.isPrivate || !style.here { Image(systemName: tab.isPrivate ? "sunglasses" : "plus.square.on.square").font(.system(size: 15, weight: .medium)) } else { Face(size: 25) } } else { SiteIcon(url: tab.url, size: 21) } }.opacity(max(0, min(1, 1.9 + d * 1.05))).blur(radius: max(0, -d - 0.6) * 2.4)
                     Text(tab.url == nil ? tab.name : Address.clean(tab.name, tab.url)).label(17, .semibold).lineLimit(1).fixedSize()
                         .frame(width: size.width * 0.60, alignment: .leading)
                         .mask { LinearGradient(stops: [.init(color: .black, location: 0.80), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
@@ -141,7 +141,7 @@ struct TabCard: View {
     @ViewBuilder private var picture: some View {
         if tab.url == nil {
             WorldPicture(world: style.world, tall: true).frame(width: size.width, height: size.height).clipped().overlay(alignment: .top) {      // Marvin as he looks today
-                if tab.isPrivate { Image(systemName: "sunglasses").font(.system(size: size.width * 0.17, weight: .light)).foregroundStyle(Color(style.world.ink)).position(x: size.width / 2, y: size.height * 0.40) } else {
+                if tab.isPrivate { Image(systemName: "sunglasses").font(.system(size: size.width * 0.17, weight: .light)).foregroundStyle(Color(style.world.ink)).position(x: size.width / 2, y: size.height * 0.40) } else if style.here {
                 MarvinStill(look: Look()).foregroundStyle(style.chosen ?? Color(style.world.ink)).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * RootView.perch - 0.15 - 0.46))
                 }
             }

@@ -6,25 +6,20 @@ final class Art: @unchecked Sendable {
     static let shared = Art()
     let device: MTLDevice?
     let queue: MTLCommandQueue?
-    let cloud, sky, scene, veil: MTLRenderPipelineState?
+    let plate, veil: MTLRenderPipelineState?
 
     private init() {
         let gpu = MTLCreateSystemDefaultDevice()
         device = gpu
         queue = gpu?.makeCommandQueue()
         let library = gpu?.makeDefaultLibrary()
-        func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, over: Bool = false) -> MTLRenderPipelineState? {
+        func pipe(_ name: String, _ format: MTLPixelFormat, over: Bool = false) -> MTLRenderPipelineState? {
             guard let gpu, let library else { return nil }
             let d = MTLRenderPipelineDescriptor()
             d.vertexFunction = library.makeFunction(name: "coverScreen")
             d.fragmentFunction = library.makeFunction(name: name)
             let c = d.colorAttachments[0]!
             c.pixelFormat = format
-            if blend {     // each frame settles softly onto the last
-                c.isBlendingEnabled = true
-                c.sourceRGBBlendFactor = .blendAlpha; c.sourceAlphaBlendFactor = .blendAlpha
-                c.destinationRGBBlendFactor = .oneMinusBlendAlpha; c.destinationAlphaBlendFactor = .oneMinusBlendAlpha
-            }
             if over {      // one theme dissolving into the next
                 c.isBlendingEnabled = true
                 c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha
@@ -32,9 +27,7 @@ final class Art: @unchecked Sendable {
             }
             do { return try gpu.makeRenderPipelineState(descriptor: d) } catch { print("Art: \(name) failed: \(error)"); return nil }
         }
-        cloud = pipe("cloudPass", .rgba16Float, blend: true)
-        sky = pipe("skyPass", .bgra8Unorm, over: true)
-        scene = pipe("scenePass", .bgra8Unorm, over: true)
+        plate = pipe("platePass", .bgra8Unorm, over: true)
         veil = pipe("veilPass", .bgra8Unorm)
     }
 }
@@ -72,81 +65,6 @@ class Canvas3: MTKView, MTKViewDelegate {
     func draw(in view: MTKView) {}
 }
 
-final class SkyCanvas: Canvas3 {
-    var world = World.all[0] { didSet { if world != oldValue { brisk = world.id == "private" || oldValue.id == "private"; from = blend < 1 ? shown : oldValue.colors; blend = 0; settle = 0; density = [0, 5, 6, 7, 8, 12, 13, 16, 18, 21, 22, 24].contains(Int(world.scene)) ? 2 : 1.5 } } }
-    var speed: Float = 1, lift: Float = 0, dim: Float = 0
-    var touch = SIMD2<Float>(0.5, 0.5), touching = false
-    var still = false { didSet { settle = 0 } }
-    private var time: Float = 40, glow: Float = 0, liftNow: Float = 0, dimNow: Float = 0, blend: Float = 1, settle = 0, count = 0
-    private lazy var shown = world.colors
-    private lazy var from = world.colors
-    private var clouds: MTLTexture?, cloudy = ""
-    private var brisk = false           // the grey of a private tab comes and goes quickly
-
-    /// The first theme is simply there. Only a change of theme dissolves.
-    func begin(_ w: World) { world = w; from = w.colors; shown = w.colors; blend = 1 }
-
-    override func draw(in view: MTKView) {
-        let dt = Float(tick()), art = Art.shared
-        pace(world.scene == 1 ? 20 : 30)
-        if still { settle += 1; if settle > 50, glow < 0.01 { return } }
-        guard drawableSize.width > 8, let buffer = art.queue?.makeCommandBuffer() else { return }
-        blend = min(1, blend + dt / (brisk ? 0.7 : 1.6))
-        let e = blend * blend * (3 - 2 * blend), dissolve = blend < 1 && (from.scene != 0 || world.scene != 0)
-        shown = blend < 1 && !dissolve ? .mix(from, world.colors, e) : world.colors
-        time += still ? 0 : dt * (0.35 + 0.65 * speed)
-        glow += ((touching ? 1 : 0) - glow) * min(1, dt * 5)
-        liftNow += (lift - liftNow) * min(1, dt * 2.2)
-        dimNow += (dim - dimNow) * min(1, dt * 4)
-        count += 1
-        var u = SkyUniforms()
-        u.world = shown; u.time = time; u.speed = 1; u.lift = liftNow; u.dim = dimNow; u.fade = 1
-        u.tilt = SIMD2(sin(time * 0.05) * 0.5, cos(time * 0.037) * 0.3)
-        u.touch = touch; u.touchGlow = glow
-
-        if world.scene == 0 { drawClouds(u, fresh: cloudy != "yes" || (dissolve && blend < 0.05), into: buffer); cloudy = "yes" } else if !dissolve { cloudy = "" }
-        guard let out = currentRenderPassDescriptor, let drawable = currentDrawable, let enc = buffer.makeRenderCommandEncoder(descriptor: out) else { buffer.commit(); return }
-        u.size = SIMD2(Float(drawable.texture.width), Float(drawable.texture.height))
-        if dissolve { u.world = from; paint(u, enc); u.world = world.colors; u.fade = e }
-        paint(u, enc)
-        enc.endEncoding()
-        buffer.present(drawable); buffer.commit()
-    }
-    private func paint(_ given: SkyUniforms, _ enc: MTLRenderCommandEncoder) {
-        var u = given
-        guard let pipe = u.world.scene == 0 ? Art.shared.sky : Art.shared.scene else { return }
-        if u.world.scene == 0 { guard let clouds else { return }; enc.setFragmentTexture(clouds, index: 0) }
-        enc.setRenderPipelineState(pipe)
-        enc.setFragmentBytes(&u, length: MemoryLayout<SkyUniforms>.stride, index: 0)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-    }
-    /// Clouds are soft, so they are drawn at under one pixel per point and refined over several frames.
-    private func drawClouds(_ u: SkyUniforms, fresh start: Bool, into buffer: MTLCommandBuffer) {
-        guard let device, let cloud = Art.shared.cloud else { return }
-        let w = max(8, Int(bounds.width * 0.85)), h = max(8, Int(bounds.height * 0.85))
-        var fresh = start
-        if clouds?.width != w || clouds?.height != h {
-            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: w, height: h, mipmapped: false)
-            d.usage = [.renderTarget, .shaderRead]; d.storageMode = .private
-            clouds = device.makeTexture(descriptor: d); fresh = true
-        }
-        guard let clouds else { return }
-        let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = clouds
-        pass.colorAttachments[0].loadAction = fresh ? .clear : .load
-        pass.colorAttachments[0].storeAction = .store
-        guard let enc = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
-        var j = Float(count % 32) * 0.61803, c = u
-        c.size = SIMD2(Float(w), Float(h))
-        enc.setRenderPipelineState(cloud)
-        enc.setBlendColor(red: 1, green: 1, blue: 1, alpha: fresh ? 1 : blend < 1 || glow > 0.02 ? 0.35 : 0.14)
-        enc.setFragmentBytes(&c, length: MemoryLayout<SkyUniforms>.stride, index: 0)
-        enc.setFragmentBytes(&j, length: 4, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        enc.endEncoding()
-    }
-}
-
 /// Marvin's face as a picture, for system menus.
 @MainActor
 enum Portrait {
@@ -167,7 +85,10 @@ struct SkyView: View {
     var body: some View {
         ZStack {
             if world.photo { PhotoBackdrop(world: world, paused: paused).id(world.id).transition(.opacity) }
-            else { SkyCanvasView(world: world, paused: paused, lift: lift, dim: dim, touch: touch).transition(.opacity) }
+            else {
+                Color.clear.overlay { WorldPicture(world: world, tall: true) }.clipped()        // there at once; the moving one fades in over it
+                SkyCanvasView(world: world, paused: paused, lift: lift, dim: dim, touch: touch).transition(.opacity)
+            }
         }
     }
 }
@@ -181,9 +102,9 @@ struct SkyCanvasView: UIViewRepresentable {
     var touch: CGPoint? = nil          // 0...1
     @Environment(\.accessibilityReduceMotion) private var reduce
 
-    func makeUIView(context: Context) -> SkyCanvas { let v = SkyCanvas(clear: false, fps: 30); v.begin(world); return v }
+    func makeUIView(context: Context) -> SkyCanvas { let v = SkyCanvas(clear: true, fps: 30); v.density = 2; v.show(world); return v }
     func updateUIView(_ v: SkyCanvas, context: Context) {
-        v.world = world
+        v.show(world)
         v.lift = Float(lift); v.dim = Float(dim)
         v.speed = Float(Style.shared.motion)
         let still = reduce || Style.shared.motion < 0.05

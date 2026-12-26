@@ -186,7 +186,7 @@ final class Browser {
 
     /// The page has settled. Marvin reads it, and if it is long he offers the short version.
     func settled(_ t: WebTab) {
-        guard t.id == currentID, !t.isPrivate, t.failure == nil, Style.shared.marvinOnPages, !Demo.on || Demo.screen == "page" else { return }
+        guard t.id == currentID, !t.isPrivate, t.failure == nil, Style.shared.here, Style.shared.marvinOnPages, !Demo.on || Demo.screen == "page" else { return }
         let m = Marvin.shared, key = t.url?.absoluteString ?? ""
         Task {
             try? await Task.sleep(for: .seconds(veil == nil ? 0.3 : 1.3))
@@ -278,7 +278,7 @@ final class Browser {
 
     /// Something small happened. Marvin shows it when he is around; otherwise a short line does.
     func note(_ text: String, icon: String) {
-        if Style.shared.marvinOnPages, !isPrivate, !isHome, !grid, sheet == nil, !asking, briefing == nil { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon, label: text), for: 2.2); UIAccessibility.post(notification: .announcement, argument: text) }
+        if Style.shared.here, Style.shared.marvinOnPages, !isPrivate, !isHome, !grid, sheet == nil, !asking, briefing == nil { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon, label: text), for: 2.2); UIAccessibility.post(notification: .announcement, argument: text) }
         else { toast = Toast(text, icon: icon) }
     }
 

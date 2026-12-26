@@ -203,13 +203,14 @@ struct ThemePage: View {
     @State private var at: String?
     @State private var style = Style.shared
     @State private var twin = { let m = Marvin(); m.dozes = false; return m }()
+    @State private var live = false        // moving, once the page has finished opening
 
     var body: some View {
         let w = World.named(at ?? start), saved = style.saved.contains(w.id)
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(among, id: \.self) { id in
-                    ZStack { WorldPicture(world: .named(id), tall: true); if id == (at ?? start) { SkyView(world: .named(id)).transition(.opacity) } }
+                    ZStack { Color.clear.overlay { WorldPicture(world: .named(id), tall: true) }.clipped(); if live, id == (at ?? start) { SkyCanvasView(world: .named(id)).transition(.opacity) } }
                         .containerRelativeFrame([.horizontal, .vertical]).clipped()
                 }
             }.scrollTargetLayout()
@@ -217,7 +218,7 @@ struct ThemePage: View {
         .scrollTargetBehavior(.paging).scrollPosition(id: $at).scrollIndicators(.hidden).ignoresSafeArea()
         .overlay(alignment: .top) {
             MarvinView(brain: twin, color: style.chosen ?? Color(w.ink)).frame(width: 300, height: 300).shadow(color: w.dark ? .black.opacity(0.38) : .white.opacity(0.55), radius: 12)
-                .contentShape(.circle).onTapGesture { p in twin.poke(CGPoint(x: p.x / 150 - 1, y: 1 - p.y / 150)) }.accessibilityLabel(style.marvin).padding(.top, 70).opacity(style.hushed ? 0 : 1).allowsHitTesting(!style.hushed)
+                .contentShape(.circle).onTapGesture { p in twin.poke(CGPoint(x: p.x / 150 - 1, y: 1 - p.y / 150)) }.accessibilityLabel(style.marvin).padding(.top, 70).opacity(style.alone ? 0 : 1).allowsHitTesting(!style.alone)
         }
         .overlay(alignment: .bottom) { card(w, saved) }
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -228,6 +229,7 @@ struct ThemePage: View {
         }
         .toolbarColorScheme(w.dark ? .dark : .light, for: .navigationBar)
         .onAppear { if at == nil { at = start } }
+        .task { try? await Task.sleep(for: .seconds(0.6)); withAnimation(.easeOut(duration: 0.4)) { live = true } }
         .onChange(of: at) { old, _ in if old != nil { Haptics.shared.tick(); twin.play(.peek) } }
     }
 

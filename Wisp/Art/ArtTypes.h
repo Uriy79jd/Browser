@@ -13,17 +13,20 @@ typedef struct {
     vector_float4 magic;            // aurora, rain light, loading highlights
     float sunHeight, sunSize, stars, aurora;
     float cover, rain, glow, discHeight;   // the disc sits behind Marvin; sunHeight is where the light comes from
-    float scene, sceneA, sceneB, sceneC;  // 0 sky, 1 plain, 2 forest, 3 sea, 4 dunes, 5 city, 6 paper
+    float scene, sceneA, sceneB, sceneC;  // which shelf it belongs on
 } WorldColors;
 
 typedef struct {
-    WorldColors world;
     vector_float2 size;             // pixels
-    float time, speed;
     vector_float2 tilt;             // slow parallax
     vector_float2 touch;            // 0...1
-    float touchGlow, dim, lift, fade;
-} SkyUniforms;
+    float time, fade;
+    float touchGlow, dim, lift;
+    float drift, water, sway;       // how much the sky slides, the water moves and the leaves sway
+    float shine, sheen;             // twinkling lights; light passing over silk or stone
+    float kind, amount;             // what is in the air: 1 snow, 2 rain, 3 petals, 4 leaves, 5 fireflies, 6 dust, 8 bubbles
+    vector_float4 tint;             // its colour, and how solid it is
+} PlateUniforms;
 
 typedef struct {
     WorldColors world;

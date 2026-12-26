@@ -38,46 +38,7 @@ enum QuickAction: String, CaseIterable, Identifiable {
         switch self {
         case .save: t.url.map { Library.shared.isFavorite($0) } ?? false
         case .desktop: Library.shared.desktop.contains(t.host)
-        case .darken: Style.shared.darkPages
-        case .listen: Voice.page.on
-        default: false
-        }
-    }
-    @MainActor func off(_ t: WebTab, _ a: Article?) -> Bool {
-        switch self {
-        case .reader, .listen: a?.readable != true && !Voice.page.on
-        case .forward: !t.canGoForward
-        case .reopen: Browser.shared.closed.isEmpty
-        case .tidy: Browser.shared.clutter(private: t.isPrivate).isEmpty
-        default: false
-        }
-    }
-    @MainActor func face(_ t: WebTab) -> (String, String) {
-        switch self {
-        case .save where lit(t): ("Saved", "bookmark.fill")
-        case .listen where lit(t): ("Stop", "stop.fill")
-        case .darken where lit(t): ("Dark", "moon.fill")
-        default: (title, icon)
-        }
-    }
-    /// Switches leave the panel open, so you can see them change.
-    var stays: Bool { self == .save || self == .darken }
-
-    @MainActor func run(_ t: WebTab, _ a: Article?) {
-        let b = Browser.shared, lib = Library.shared, style = Style.shared
-        switch self {
-        case .share: if let u = t.url { handOver([u]) }
-        case .save: if let u = t.url { let on = lib.toggleFavorite(u, title: t.title); Sounds.shared.keep(); Haptics.shared.double(); if on { Marvin.shared.play(.love) } }
-        case .reader: if let a { b.sheet = .reader(a) }
-        case .listen: if Voice.page.on { Voice.page.stop() } else if let a { Voice.page.start(a); b.note("Reading aloud", icon: "speaker.wave.2") }
-        case .find: t.web?.findInteraction?.presentFindNavigator(showingReplace: false)
-        case .copy: if let u = t.url { UIPasteboard.general.url = u; Sounds.shared.keep(); b.note("Link copied", icon: "link") }
-        case .forward: t.forward()
-        case .top: t.scroll(top: true)
-        case .desktop: if lib.desktop.remove(t.host) == nil { lib.desktop.insert(t.host) }; t.web?.reloadFromOrigin()
-        case .darken:
-            let v = !style.darkPages; style.darkPages = v; Sounds.shared.toggle(v); Haptics.shared.tick()
-            for x in b.tabs { Task { _ = try? await x.web?.evaluateJavaScript(v ? Scripts.dark : Scripts.undark, in: nil, contentWorld: Scripts.world) } }
+        case .darken: Self.darken(!style.darkPages)
         case .pdf:
             Task {
                 guard let d = try? await t.web?.pdf(configuration: WKPDFConfiguration()) else { return }
@@ -109,7 +70,7 @@ struct PanelEditor: View {
                 PanelPreview(actions: chosen).listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
             }
             Section {
-                Toggle(isOn: $style.hubAsk) { Label("Ask \(style.marvin)", systemImage: "bubble.left.and.text.bubble.right") }
+                if style.here { Toggle(isOn: $style.hubAsk) { Label("Ask \(style.marvin)", systemImage: "bubble.left.and.text.bubble.right") } }
                 Toggle(isOn: $style.hubShield) { Label("Ad blocking", systemImage: "shield.lefthalf.filled") }
                 Toggle(isOn: $style.hubText) { Label("Text size", systemImage: "textformat.size") }
             } footer: { Text("With \(style.marvin) off, the panel is only buttons.") }
@@ -146,7 +107,7 @@ private struct PanelPreview: View {
     private var style: Style { .shared }
     var body: some View {
         VStack(spacing: 8) {
-            if style.hubAsk { HStack { Text("Ask \(style.marvin)").label(13).opacity(0.55); Spacer(); Circle().fill(style.accent).frame(width: 22, height: 22) }.padding(.leading, 14).padding(.trailing, 5).frame(height: 32).background(.primary.opacity(0.08), in: .capsule) }
+            if style.hubAsk, style.here { HStack { Text("Ask \(style.marvin)").label(13).opacity(0.55); Spacer(); Circle().fill(style.accent).frame(width: 22, height: 22) }.padding(.leading, 14).padding(.trailing, 5).frame(height: 32).background(.primary.opacity(0.08), in: .capsule) }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
                 ForEach(actions) { a in Image(systemName: a.icon).font(.system(size: 15)).frame(maxWidth: .infinity).frame(height: 38).background(.primary.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous)).transition(.scale(scale: 0.6).combined(with: .opacity)) }
             }

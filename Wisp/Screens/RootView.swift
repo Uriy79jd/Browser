@@ -146,8 +146,9 @@ struct RootView: View {
 
     private var spot: Spot {
         let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : Self.perch)
+        if !style.welcomed, !style.here { return Spot(x: w / 2, y: -big, size: big * 0.7, shown: false) }
         if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
-        if style.hushed || browser.isPrivate { return Spot(x: w / 2, y: at, size: big * 0.9, shown: false) }       // private means private
+        if style.alone || browser.isPrivate { return Spot(x: w / 2, y: at, size: big * 0.9, shown: false) }       // private means private
         if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
         if browser.grid {        // the cards have the screen to themselves, so he fades where he stands
             if browser.isHome { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, shown: false) }
@@ -409,7 +410,7 @@ struct TabPeek: View {
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
                 WorldPicture(world: Style.shared.world, tall: true).frame(width: full.width, height: full.height).clipped()
-                if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: full.width / 2, y: full.height * RootView.perch) } else {
+                if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: full.width / 2, y: full.height * RootView.perch) } else if Style.shared.here {
                 MarvinStill(look: Look()).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
                     .position(x: full.width / 2, y: full.height * RootView.perch)
                 }

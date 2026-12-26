@@ -4,6 +4,9 @@ import WebKit
 /// Things you can tell Marvin to do, in plain words, from the search bar or while asking about a page.
 struct Order {
     var title: String, icon: String
+    var stays = false                               // a change to the app: he makes it, says so, and can put it back
+    var said: String?
+    var prepare: (@MainActor () -> (@MainActor () -> Void)?)?
     var run: @MainActor () -> Void
 
     @MainActor static func match(_ text: String) -> Order? {
@@ -47,7 +50,7 @@ struct Order {
         }
 
         // What he remembers. Never from a private tab.
-        if !style.hushed {
+        if !style.alone {
             for lead in ["remember that ", "remember "] where s.hasPrefix(lead) && s.count > lead.count + 3 {
                 let raw = text.trimmingCharacters(in: CharacterSet(charactersIn: " .!\n")), note = raw.range(of: lead, options: .caseInsensitive).map { String(raw[$0.upperBound...]) } ?? String(s.dropFirst(lead.count))
                 return order("Remember “\(note.count > 40 ? String(note.prefix(38)) + "…" : note)”", "brain") { style.notes = Array((style.notes.filter { $0 != note } + [note]).suffix(20)); Sounds.shared.keep() }
@@ -68,12 +71,12 @@ struct Order {
             let name = s.dropFirst(verb.count).replacingOccurrences(of: " theme", with: "").replacingOccurrences(of: "the ", with: "")
             if let w = World.all.first(where: { $0.name.lowercased() == name || $0.id == name }) { return order("Switch to \(w.name)", "paintpalette") { style.mode = .one; style.worldID = w.id; Task { await Sounds.shared.prepare(w); Sounds.shared.world() } } }
         }
-        if any("mute", "sound off", "turn off sounds", "turn off sound", "be quiet", "sounds off") { return order("Turn sounds off", "speaker.slash") { style.sounds = false } }
-        if any("unmute", "sound on", "turn on sounds", "turn on sound", "sounds on") { return order("Turn sounds on", "speaker.wave.2") { style.sounds = true; Sounds.shared.keep() } }
+        if any("mute", "be quiet") { return order("Turn sounds off", "speaker.slash") { style.sounds = false } }
+        if any("unmute") { return order("Turn sounds on", "speaker.wave.2") { style.sounds = true; Sounds.shared.keep() } }
         if any("clear history", "clear my history", "delete my history", "delete history") {
             return order("Clear all history", "trash") { Task { if await Ask.confirm("Clear all history?", "Every page you've visited is removed from Wisp.", yes: "Clear") { lib.clear(since: nil); Sounds.shared.sweep() } } }
         }
-        if !style.hushed, any("wave", "spin", "dance", "do a trick", "jump") { return order("\(style.marvin), \(s)", "sparkles") { Marvin.shared.play(s == "wave" ? .wave : s == "spin" ? .spin : s == "jump" ? .hop : .dance) } }
+        if !style.alone, any("wave", "spin", "dance", "do a trick", "jump") { return order("\(style.marvin), \(s)", "sparkles") { Marvin.shared.play(s == "wave" ? .wave : s == "spin" ? .spin : s == "jump" ? .hop : .dance) } }
 
         // "open youtube": a bookmark, somewhere you go often, or the obvious address
         for verb in ["open ", "go to ", "take me to "] where s.hasPrefix(verb) {
@@ -82,13 +85,13 @@ struct Order {
             if let v = lib.best(name, limit: 1).first, Address.siteName(v.url).lowercased() == name { return order("Open \(Address.display(v.url))", "arrow.up.right") { b.go(v.url) } }
             if name.allSatisfy({ $0.isLetter || $0.isNumber }), let u = URL(string: "https://www.\(name).com") { return order("Open \(name).com", "arrow.up.right") { b.go(u) } }
         }
-        return nil
+        return Control.read(text)
     }
 
     /// Does it, with a nod and a picture of what was done.
     @MainActor func carryOut() {
         Haptics.shared.double()
-        if !Style.shared.hushed { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon), for: 1.8) }
+        if !Style.shared.alone { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon), for: 1.8) }
         run()
     }
 }

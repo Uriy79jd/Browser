@@ -151,13 +151,34 @@ final class WispTests: XCTestCase {
 
     func testPicturesDraw() {
         let a = Art.shared
-        XCTAssertNotNil(a.cloud); XCTAssertNotNil(a.sky); XCTAssertNotNil(a.veil); XCTAssertNotNil(a.scene)
+        XCTAssertNotNil(a.plate); XCTAssertNotNil(a.veil)
+        for w in World.all + [.hush] { XCTAssertNotNil(Bundle.main.url(forResource: "plate-" + w.id, withExtension: "jpg"), w.id); XCTAssertNotNil(Bundle.main.url(forResource: "about-" + w.id, withExtension: "png"), w.id) }
     }
 
     func testOrders() {
-        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to ink", "Switch to Ink"), ("turn off sounds", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
+        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to ink", "Switch to Ink"), ("mute", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
         for ask in ["why do clouds float", "how do i close a tab on iphone", "open source software", "weather tomorrow"] { XCTAssertNil(Order.match(ask), ask) }
     }
+
+    /// Changing the app by asking, in plain words, and putting it back.
+    func testControl() {
+        let s = Style.shared; s.darkPages = false
+        for say in ["darken websites", "Can you make websites dark?", "turn on dark mode for websites", "these websites are too bright", "Marvin, please darken every page"] { let o = Control.read(say); XCTAssertEqual(o?.title, "Turn on dark websites", say); let back = o?.prepare?(); o?.run(); XCTAssertTrue(s.darkPages, say); back?(); XCTAssertFalse(s.darkPages, say) }
+        XCTAssertEqual(Control.read("stop darkening websites")?.title, "Turn off dark websites"); XCTAssertEqual(Control.read("turn off typing sounds")?.title, "Turn off keyboard sounds"); XCTAssertEqual(Control.read("search with duckduckgo")?.title, "Search with DuckDuckGo")
+        XCTAssertEqual(Control.read("darken websites and turn off the sounds")?.title, "Make 2 changes"); XCTAssertEqual(Control.read("call me sam")?.title, "Call you Sam"); XCTAssertEqual(Control.read("turn yourself blue")?.title, "Turn blue")
+        for ask in ["why do websites have dark mode", "what is a cookie banner", "how do clouds form", "open source software"] { XCTAssertNil(Control.read(ask), ask) }
+    }
+
+    /// Themes by feeling.
+    func testTaste() {
+        let p = Taste.read("I want something soothing with mountains", home: true); XCTAssertEqual(p?.wants.sorted(), ["calm", "mountain"]); XCTAssertEqual(p?.worlds.first?.id, "peaks")
+        XCTAssertTrue(Taste.read("show me some themes with flowers", home: false)?.worlds.contains { ["blossom", "lavender", "meadow"].contains($0.id) } == true)
+        let d = Taste.read("darker", after: p?.wants ?? [], home: true); XCTAssertTrue(d?.worlds.allSatisfy(\.dark) == true && d?.wants.contains("mountain") == true)
+        XCTAssertNil(Taste.read("how tall is the highest mountain", home: true)); XCTAssertNil(Taste.read("what does this page say about water", home: false)); XCTAssertEqual(Set(World.moods.keys), Set(World.all.map(\.id)))
+    }
+
+    /// Off means off.
+    func testWithoutMarvin() { let s = Style.shared; s.hubAsk = true; s.here = false; XCTAssertFalse(s.asks); XCTAssertTrue(s.alone); XCTAssertEqual(Control.read("bring back marvin")?.title, "Turn \(s.marvin) back on"); s.here = true; XCTAssertTrue(s.asks) }
 
     func testGreetingKnowsYou() {
         let was = Style.shared.person; defer { Style.shared.person = was }

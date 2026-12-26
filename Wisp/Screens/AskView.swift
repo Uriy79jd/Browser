@@ -7,6 +7,9 @@ struct Turn: Identifiable, Equatable {
     var reply = ""
     var doing = ""                      // what he is up to while you wait
     var source: Int?                    // the part of the page it came from
+    var worlds: [String] = []           // themes he picked out
+    var wants: [String] = []            // what you were after, so "darker" makes sense next
+    var change: Change?                 // something he changed in the app
     var links: [Mind.Found] = []        // pages he found, on the web or in your history
     var looked = false
     var done = false
@@ -22,6 +25,8 @@ struct TurnView: View {
             if turn.reply.isEmpty {
                 HStack(spacing: 10) { Pondering(); if !turn.doing.isEmpty { Text(turn.doing).label(15).foregroundStyle(.secondary).id(turn.doing).transition(.opacity) } }
             } else { Prose(text: turn.reply) }
+            if turn.done, !turn.worlds.isEmpty { ThemeChoices(ids: turn.worlds) }
+            if turn.done, let c = turn.change { ChangeRow(change: c) }
             if turn.done, !turn.links.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(turn.links.enumerated()), id: \.element.url) { i, f in
@@ -36,7 +41,7 @@ struct TurnView: View {
                 }.background(Style.shared.ink.opacity(0.07), in: .rect(cornerRadius: 18, style: .continuous)).transition(.opacity.combined(with: .offset(y: 8)))
                 if turn.looked { Text("Looked up on the web just now.").label(12).foregroundStyle(.secondary) }
             }
-            if turn.done, !turn.reply.isEmpty, turn.links.isEmpty || turn.looked {
+            if turn.done, !turn.reply.isEmpty, turn.worlds.isEmpty, turn.change == nil, turn.links.isEmpty || turn.looked {
                 HStack(spacing: 8) {
                     if let i = turn.source { Button { show(i) } label: { Label("Show on page", systemImage: "text.magnifyingglass") } }
                     Button { UIPasteboard.general.string = turn.reply; Sounds.shared.keep(); Browser.shared.toast = Toast("Copied", icon: "doc.on.doc") } label: { Label("Copy", systemImage: "doc.on.doc") }
@@ -144,4 +149,43 @@ struct BriefView: View {
     }
     private func leave() { brief.stop(); Sounds.shared.close(); browser.briefing = nil }
     private func open(_ u: URL) { brief.stop(); browser.briefing = nil; browser.go(u) }
+}
+
+/// Themes Marvin picked out, to try on right there.
+struct ThemeChoices: View {
+    var ids: [String]
+    private var style: Style { .shared }
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 11) {
+                ForEach(ids, id: \.self) { id in
+                    let w = World.named(id), on = style.own.id == id, shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    Button { style.wear(id) } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Color.clear.frame(width: 112, height: 148).overlay { WorldPicture(world: w, tall: true) }.clipShape(shape)
+                                .overlay { shape.strokeBorder(style.accent, lineWidth: on ? 3.5 : 0) }
+                                .overlay(alignment: .topTrailing) { if on { Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(style.onAccent).frame(width: 24, height: 24).background(style.accent, in: .circle).padding(8).transition(.scale.combined(with: .opacity)) } }
+                            Text(w.name).label(15, .semibold).lineLimit(1)
+                        }.frame(width: 112)
+                    }.buttonStyle(Press()).accessibilityLabel("\(w.name). \(w.line)").accessibilityAddTraits(on ? .isSelected : []).accessibilityIdentifier("choice-\(id)")
+                }
+                Button { Browser.shared.asking = false; Browser.shared.sheet = .themes } label: { VStack(spacing: 8) { Image(systemName: "paintpalette").font(.system(size: 22, weight: .medium)); Text("All themes").label(14, .medium) }.frame(width: 112, height: 148).background(style.ink.opacity(0.08), in: .rect(cornerRadius: 20, style: .continuous)) }.buttonStyle(Press())
+            }.padding(.horizontal, 16).animation(.spring(duration: 0.35), value: style.own.id)
+        }.scrollIndicators(.hidden).padding(.horizontal, -16).transition(.opacity.combined(with: .offset(y: 10)))
+    }
+}
+
+/// What he changed, with a way back.
+struct ChangeRow: View {
+    var change: Change
+    @State private var undone = false
+    private var style: Style { .shared }
+    var body: some View {
+        HStack(spacing: 11) {
+            Image(systemName: undone ? "arrow.uturn.backward" : change.icon).font(.system(size: 16, weight: .semibold)).foregroundStyle(undone ? style.ink.opacity(0.6) : style.onAccent).frame(width: 34, height: 34).background(undone ? style.ink.opacity(0.1) : style.accent, in: .circle).contentTransition(.symbolEffect(.replace))
+            Text(undone ? "Put back" : change.title).label(15, .semibold).lineLimit(2)
+            Spacer(minLength: 6)
+            if !undone { Button { withAnimation(.spring(duration: 0.3)) { undone = true }; change.back(); Sounds.shared.close(); Haptics.shared.tick(); Marvin.shared.play(.nod) } label: { Text("Undo").label(15, .semibold).padding(.horizontal, 14).frame(height: 34).background(style.ink.opacity(0.1), in: .capsule).contentShape(.capsule) }.buttonStyle(Press()) }
+        }.padding(10).background(style.ink.opacity(0.07), in: .rect(cornerRadius: 20, style: .continuous)).transition(.opacity.combined(with: .offset(y: 8)))
+    }
 }

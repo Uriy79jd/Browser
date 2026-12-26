@@ -20,7 +20,7 @@ struct WelcomeView: View {
                     if step == 0 { heading("Someone is asleep here", "Tap to wake him.") }
                     else if step == 1 { heading("This is \(style.marvin)", "He sits in the bar while you browse. Tap him to ask about a page, or tell him what to do.") }
                     else if step == 2 { heading("What should he call you?", "It stays on this phone.") }
-                    else { heading(name.isEmpty ? "Choose a theme" : "Choose a theme, \(name)", "You can change it whenever you like.") }
+                    else { heading(name.isEmpty ? "Choose a theme" : "Choose a theme, \(name)", style.here ? "You can change it whenever you like." : "\(style.marvin) and all AI are off. You can turn him on in Customize.") }
                 }
                 .padding(.top, 34).transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 14)), removal: .opacity))
                 Spacer()
@@ -34,6 +34,10 @@ struct WelcomeView: View {
                 if step > 0 {
                     Button { next() } label: { Text(step == 1 ? "Hello, \(style.marvin)" : step == 2 ? (name.isEmpty ? "Skip" : "That's me") : "Start browsing").contentTransition(.opacity).label(18, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 58).contentShape(.capsule) }
                         .buttonStyle(Press()).glass(.capsule, tint: style.accent).padding(.horizontal, 28).padding(.bottom, 14).transition(.opacity.combined(with: .offset(y: 30)))
+                    if step == 1 {
+                        Button { alone() } label: { Text("Use Wisp without him").label(17, .medium).foregroundStyle(style.ink).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }.buttonStyle(Press()).padding(.horizontal, 28).padding(.top, -6).padding(.bottom, 8).accessibilityIdentifier("without")
+                            .accessibilityHint("Turns off everything AI").transition(.opacity)
+                    }
                 }
             }
             .multilineTextAlignment(.center).opacity(on ? 1 : 0)
@@ -76,6 +80,12 @@ struct WelcomeView: View {
         withAnimation(.spring(duration: 0.8, bounce: 0.2)) { step = 1 }
         Task { try? await Task.sleep(for: .seconds(1.7)); m.play(.wave); Sounds.shared.say(.hello); Haptics.shared.double() }
     }
+    /// No Marvin, and nothing that thinks, until he is turned back on.
+    private func alone() {
+        let m = Marvin.shared
+        m.play(.wave); Sounds.shared.close(); Haptics.shared.soft()
+        Task { try? await Task.sleep(for: .seconds(0.9)); withAnimation(.spring(duration: 0.8, bounce: 0.1)) { style.here = false; step = 3 } }
+    }
     private func next() {
         let m = Marvin.shared
         switch step {
@@ -88,7 +98,7 @@ struct WelcomeView: View {
             name = name.trimmingCharacters(in: .whitespacesAndNewlines); style.person = name
             Sounds.shared.phrase([5, 9, 12], volume: 0.3); Haptics.shared.double(); m.play(name.isEmpty ? .nod : .cheer); if !name.isEmpty { Sounds.shared.say(.happy) }
             withAnimation(.spring(duration: 0.7, bounce: 0.2)) { step = 3 }
-        default: Sounds.shared.wake(); Haptics.shared.arrive(); m.play(.spin); style.welcomed = true
+        default: Sounds.shared.wake(); Haptics.shared.arrive(); if style.here { m.play(.spin) }; style.welcomed = true
         }
     }
 }

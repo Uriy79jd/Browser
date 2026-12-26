@@ -30,7 +30,7 @@ struct Hub: View {
                 if ask {
                     if order == nil, !low { chips(open) }
                     if let order {
-                        Button { draft = ""; leave(); order.carryOut() } label: {
+                        Button { let q = draft; draft = ""; if order.stays { typing = false; make(order, q) } else { leave(); order.carryOut() } } label: {
                             Label(order.title, systemImage: order.icon).label(16, .semibold).foregroundStyle(style.onAccent).padding(.horizontal, 18).frame(maxWidth: .infinity, alignment: .leading).frame(height: 46).background(style.accent, in: .capsule).contentShape(.capsule)
                         }.buttonStyle(Press()).transition(.scale(scale: 0.95).combined(with: .opacity)).accessibilityIdentifier("order")
                     }
@@ -38,7 +38,7 @@ struct Hub: View {
                 }
                 if !typing, !open {
                     controls(page, low).transition(.opacity)
-                } else if !Mind.clever, !typing { Text(Mind.why).label(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
+                } else if !Mind.clever, !typing, tab.talk.last?.worlds.isEmpty != false, tab.talk.last?.change == nil { Text(Mind.why).label(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
             }
             .padding(16)
             .glassEffect(.regular.tint(style.pane.opacity(page ? 0.58 : 0.34)), in: .rect(cornerRadius: 36, style: .continuous))
@@ -112,13 +112,18 @@ struct Hub: View {
     }
 
     private var suggestions: [Mind.Idea] {
-        if talking, let last = tab.talk.last { return last.done ? Mind.next : [] }
+        if talking, let last = tab.talk.last {
+            if !last.worlds.isEmpty { return ["Darker", "Brighter", "More colorful", "With water", "Surprise me"].map { .init(title: $0, ask: "taste:" + $0, icon: ["Darker": "moon", "Brighter": "sun.max", "More colorful": "paintpalette", "With water": "drop", "Surprise me": "shuffle"][$0]!) } }
+            if last.change != nil { return [] }
+            return last.done ? Mind.next : []
+        }
         var out: [Mind.Idea] = []
         if !tab.talk.isEmpty { out.append(.init(title: "Back to our chat", ask: "chat:", icon: "bubble.left.and.text.bubble.right")) }
         if !picked.isEmpty { out.append(.init(title: "Explain what I selected", ask: "picked:", icon: "text.cursor")) }
         if tab.url != nil { if ready { out += Mind.ideas(article, url: tab.url, engine: style.engine) } }
         let others = browser.tabs(private: false).filter { $0.url != nil && $0.id != tab.id }.count
         if others > (tab.url == nil ? 0 : 1) { out.append(.init(title: tab.url == nil ? "Sum up my tabs" : "Compare my tabs", ask: tab.url == nil ? "What is in each of my open tabs? One short line for each." : "How does this page compare with my other tabs?", icon: "square.on.square")) }
+        if tab.url == nil { out.append(.init(title: "Find me a theme", ask: "theme:", icon: "paintpalette")) }
         if tab.url == nil, !library.visits.isEmpty { out.append(.init(title: "What was I reading yesterday?", ask: "What was I reading yesterday?", icon: "clock")); out.append(.init(title: "What's new today?", ask: "brief:top news today", icon: "newspaper")) }
         return out
     }
@@ -141,6 +146,9 @@ struct Hub: View {
         switch i.ask {
         case "chat:": withAnimation(.spring(duration: 0.45)) { talking = true }
         case "picked:": explain(picked)
+        case "theme:": offer(Taste.read("something calm and pretty theme", home: true)!, "Find me a theme")
+        case "taste:Surprise me": offer(.init(worlds: Array(World.all.shuffled().prefix(6)), wants: []), i.title)
+        case let s where s.hasPrefix("taste:"): if let p = Taste.read(s == "taste:Darker" ? "dark theme" : s == "taste:Brighter" ? "bright theme" : s == "taste:More colorful" ? "colorful theme" : "theme with water", after: tab.talk.last?.wants ?? [], home: true) { offer(p, i.title) }
         case "task:summary": go(.summary)
         case "task:points": go(.points)
         case "task:simple": go(.simple)
@@ -230,7 +238,28 @@ struct Hub: View {
     private func send() {
         let q = draft.trimmingCharacters(in: .whitespacesAndNewlines); guard !q.isEmpty else { return }
         draft = ""; typing = false
-        if let o = Order.match(q) { leave(); o.carryOut() } else { go(.question(q)) }
+        if let p = Taste.read(q, after: tab.talk.last?.wants ?? [], home: tab.url == nil) { offer(p, q) }
+        else if let o = Order.match(q) { if o.stays { make(o, q) } else { leave(); o.carryOut() } }
+        else if Mind.clever, Control.sounds(q) { Marvin.shared.thinking = true; Task { let o = await Control.guess(q); Marvin.shared.thinking = false; if let o { make(o, q) } else { go(.question(q)) } } }
+        else { go(.question(q)) }
+    }
+    /// Changes something in the app, says what he did, and keeps the way back.
+    private func make(_ o: Order, _ q: String) {
+        let back = o.prepare?()
+        o.run(); Haptics.shared.double(); Marvin.shared.play(.aha)
+        var t = Turn(ask: q); t.reply = o.said ?? "Done."; t.done = true; if let back { t.change = Change(title: o.title, icon: o.icon, back: back) }
+        withAnimation(.spring(duration: 0.45)) { tab.talk.append(t); talking = true }
+    }
+    /// Picks out themes and shows them.
+    private func offer(_ p: Taste.Pick, _ q: String) {
+        let m = Marvin.shared; var t = Turn(ask: q); t.doing = "Looking through the themes…"
+        withAnimation(.spring(duration: 0.45)) { tab.talk.append(t); talking = true }
+        m.thinking = true; Haptics.shared.soft()
+        Task {
+            try? await Task.sleep(for: .seconds(0.8)); m.thinking = false; m.play(p.worlds.isEmpty ? .shrug : .starry); Sounds.shared.keep(); Haptics.shared.double()
+            guard let i = tab.talk.firstIndex(where: { $0.id == t.id }) else { return }
+            withAnimation(.spring(duration: 0.45, bounce: 0.2)) { tab.talk[i].reply = Taste.words(p); tab.talk[i].worlds = p.worlds.map(\.id); tab.talk[i].wants = p.wants; tab.talk[i].done = true }
+        }
     }
     /// Words picked out on the page: explained with the paragraphs around them.
     private func explain(_ words: String) {
