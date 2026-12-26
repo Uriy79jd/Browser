@@ -1,6 +1,6 @@
 from lib import *
 from s_land import mixs, aerial, water, wisps, range_
-from s_grow import blades, leafy, land, soil, together, pines
+from s_grow import blades, leafy, land, soil, together
 
 # ---------- ground ----------
 def sampler(H, sx, sy, at=(0, 0, 0)):
@@ -63,10 +63,10 @@ def sea(n, L, wind, angle, high, mat, tiles=((0, 0),), at=(0, 0, 0), seed=1, cho
     for i, j in tiles:
         if (i, j) != (0, 0): q = link(D.objects.new('sea', o.data)); q.pass_index = 1; q.location = (at[0] + i * L, at[1] + j * L, at[2])
     return o
-def seawater(deep, lit, high, foam=(0.45, 0.05), fog=None, rough=0.05, fine=14.0):
+def seawater(deep, lit, high, foam=(0.45, 0.05), fog=None, rough=0.05, fine=14.0, rip=0.30):
     def b(g):
         p = g.pos(); z = g.xyz(p)[2]; J = g.attr('fold'); lace = g.noise(3.2, 7, 0.68, g.vmath('ADD', p, g.scale(g.noise(1.2, 3, 0.5, p, color=True), 0.7))); f = g.mul(g.step(g.add(J, g.mul(lace, 0.9)), foam[0] + 0.45, foam[1] + 0.35), g.step(lace, 0.62, 0.40)); streak = g.mul(g.step(g.noise(2.0, 6, 0.65, g.scale(p, (0.35, 1.6, 1))), 0.60, 0.72), 0.22); f = g.math('MAXIMUM', f, g.mul(streak, g.step(J, 1.1, 0.7)))
-        c = g.mix(g.step(z, -high, high * 2.2), deep, lit); nm = g.bump(g.add(g.noise(fine, 5, 0.6, g.scale(p, (1, 1.7, 1))), g.mul(g.noise(fine * 4, 3, 0.6, p), 0.35)), 0.30, 0.05); s = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=rough, IOR=1.333, Normal=nm).outputs[0]; s = mixs(g, f, s, g('ShaderNodeBsdfDiffuse', Color=0xDDE6EA)); return aerial(g, s, *fog) if fog else s
+        c = g.mix(g.step(z, -high, high * 2.2), deep, lit); nm = g.bump(g.add(g.noise(fine, 5, 0.6, g.scale(p, (1, 1.7, 1))), g.mul(g.noise(fine * 4, 3, 0.6, p), 0.35)), rip, 0.05); s = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=rough, IOR=1.333, Normal=nm).outputs[0]; s = mixs(g, f, s, g('ShaderNodeBsdfDiffuse', Color=0xDDE6EA)); return aerial(g, s, *fog) if fog else s
     return material('seawater', b)
 
 # ---------- sky ----------
@@ -95,3 +95,26 @@ def halo(g, base, at, col, wide, power=1.0):
     a = g.math('ARCCOSINE', g.math('MINIMUM', g.vmath('DOT_PRODUCT', direction(g), tuple(Vector(at).normalized())), 1.0)); return g.mix(1.0, base, g.vmath('SCALE', col, scale=g.mul(g.math('EXPONENT', g.math('DIVIDE', a, -wide)), power)), 'ADD')
 def clearlights():
     for o in [o for o in bpy.context.scene.objects if o.type in ('LIGHT', 'CAMERA')]: D.objects.remove(o)
+
+# ---------- firs ----------
+def fir(rng, h, snow, needles=1.0):
+    """A conifer: whorls of branches that droop, twigs along them, needles along those."""
+    trunk = tube(np.stack([0.02 * np.sin(np.linspace(0, 3, 14)), np.zeros(14), np.linspace(0, h, 14)], 1), np.linspace(h * 0.016, 0.004, 14), 8); N, W = [], []; z = h * 0.09
+    while z < h * 0.985:
+        k = z / h; L = (h * 0.24) * (1 - k) ** 0.82 + 0.05; m = int(7 + 4 * rng.random()); a0 = rng.random() * TAU
+        for j in range(m):
+            a = a0 + j / m * TAU + rng.normal(0, 0.35); l = L * (0.55 + 0.6 * rng.random()); zj = z + rng.normal(0, 0.028) * h * (1 - k * 0.6); u = np.linspace(0, 1, 9); dr = 0.10 + 0.42 * (1 - k); px = u * l; pz = zj + l * ((0.10 + 0.40 * k + rng.normal(0, 0.10)) * u - dr * (0.8 + 0.5 * rng.random()) * u ** 1.5 + 0.30 * u ** 3 * dr * 2.2); dirx, diry = math.cos(a), math.sin(a); c = np.stack([dirx * px, diry * px, pz], 1); q = max(5, int(l * 120 * needles / math.sqrt(h / 4)))
+            for side in (-1, 1):
+                t = np.linspace(0.10, 1.0, q) + rng.normal(0, 0.02, q); t = np.clip(t, 0.05, 1); b = np.stack([np.interp(t, u, c[:, i]) for i in range(3)], 1); tl = l * 0.24 * (1.12 - t) ** 0.7 * (0.7 + 0.5 * rng.random(q)) + 0.03; fd = np.array([dirx, diry, 0]) * 0.75 + side * np.array([-diry, dirx, 0]) * 0.72; e = b + fd * tl[:, None] + np.array([0, 0, 1]) * (tl * rng.normal(-0.42, 0.42, q))[:, None]; sidev = np.cross(fd, [0, 0, 1.0]); w = tl * 0.075 + 0.0030 * h / 4
+                v = np.stack([b - sidev * (w * 0.35)[:, None], b + sidev * (w * 0.35)[:, None], (b + e) / 2 + sidev * w[:, None], e, (b + e) / 2 - sidev * w[:, None]], 1); v[:, 2:, 2] += 0.02 * tl[:, None]; N.append((v.reshape(-1, 3), (np.arange(q)[:, None] * 5 + np.array([[0, 1, 2, 4]])))); N.append((np.zeros((0, 3)), np.zeros((0, 4), int))); N.append((v[:, [4, 2, 3]].reshape(-1, 3), np.arange(q * 3).reshape(-1, 3)))
+                if snow: sv = v.copy(); sv[..., 2] += 0.010 + 0.05 * tl[:, None] * (rng.random(q) ** 0.6)[:, None]; W.append((sv.reshape(-1, 3), np.arange(q)[:, None] * 5 + np.array([[0, 1, 2, 4]]))); W.append((sv[:, [4, 2, 3]].reshape(-1, 3), np.arange(q * 3).reshape(-1, 3)))
+        z += (0.055 + 0.030 * (1 - k)) * h * (0.30 + 0.25 * rng.random()) * 0.95
+    return trunk, join([x for x in N if len(x[0])]), (join(W) if W else None)
+def pines(n, rng, snow, bark, needle, white=None, h=4.0, dense=1.0):
+    out = []
+    for i in range(n):
+        t, l, w = fir(rng, h, snow, dense); a = mesh(f'nd{i}', *l, needle, tag=2); parts = [a, mesh(f'tr{i}', *t, bark, tag=2)] + ([mesh(f'sn{i}', *w, white, tag=2)] if w else [])
+        for o in parts: o.select_set(True)
+        bpy.context.view_layer.objects.active = a; bpy.ops.object.join(); a.select_set(False); out.append(a)
+    return out
+
