@@ -20,11 +20,11 @@ def cloth(name, seed, along, cols, amp, sheen, rough, fine, spec=0.5, weave=0.10
     sheet(name, h, 1.25, 2.5, material(name, b)); return h
 
 def blush(fine):
-    cloth('satin', 3, 0.62, [(0.05, 0xF2A9B4), (0.4, 0xF3BFC9), (0.7, 0xCFC0E6), (1.0, 0xA9BCEB)], 0.34, 0.25, 0.30, fine, tint=(1, 0.9, 0.95)); plainworld((0.85, 0.86, 0.95), 0.45); area((-1.6, 1.6, 1.7), (0, 0, 0), 1.2, 34, 0xFFF0E8); area((2.0, -1.0, 1.2), (0, 0, 0), 0.8, 9, 0xCFD8FF); above(0.18, 4, 2.02); exposure(0.35, 'AgX - Base Contrast'); return {'spp': 96}
+    cloth('satin', 3, 0.62, [(0.05, 0xF2A9B4), (0.4, 0xF3BFC9), (0.7, 0xCFC0E6), (1.0, 0xA9BCEB)], 0.34, 0.25, 0.30, fine, tint=(1, 0.9, 0.95)); plainworld((0.85, 0.86, 0.95), 0.45); area((-1.6, 1.6, 1.7), (0, 0, 0), 1.2, 34, 0xFFF0E8); area((2.0, -1.0, 1.2), (0, 0, 0), 0.8, 9, 0xCFD8FF); above(0.18, 4, 2.02); exposure(0.85, 'AgX - Medium High Contrast'); return {'spp': 96}
 def plum(fine):
     cloth('velvet', 8, 0.85, [(0.0, 0x2A1440), (0.5, 0x4C1746), (1.0, 0x6A1E4A)], 0.36, 1.0, 0.75, fine, 0.2, 0.3, tint=(1.0, 0.45, 0.72)); plainworld((0.25, 0.18, 0.32), 0.25); area((-1.8, 1.5, 1.4), (0, 0, 0), 0.8, 46, 0xFFC4B0); area((1.9, -0.6, 0.8), (0, 0, 0), 0.5, 16, 0xA080FF); above(0.18, 4, 2.02); exposure(0.25); return {'spp': 128}
 def ink(fine):
-    cloth('silk', 14, 0.45, [(0.0, 0x05060A), (0.6, 0x090B14), (1.0, 0x0D0F1E)], 0.30, 0.0, 0.26, fine, 0.6, 0.06); plainworld((0.10, 0.12, 0.2), 0.12); area((-1.9, 1.9, 1.2), (0, 0, 0), 0.9, 34, 0xBFCBFF); area((1.9, -1.6, 0.7), (0, 0, 0), 0.5, 9, 0x7F6BE0); above(0.18, 4, 2.02); exposure(-0.1); return {'spp': 128}
+    cloth('silk', 14, 0.45, [(0.0, 0x05060A), (0.6, 0x090B14), (1.0, 0x0D0F1E)], 0.30, 0.0, 0.26, fine, 0.6, 0.06); plainworld((0.10, 0.12, 0.2), 0.12); area((-1.9, 1.9, 1.2), (0, 0, 0), 0.9, 34, 0xBFCBFF); area((1.9, -1.6, 0.7), (0, 0, 0), 0.5, 9, 0x7F6BE0); above(0.18, 4, 2.02); exposure(0.7); return {'spp': 128}
 
 def marble(fine):
     def b(g):
@@ -35,27 +35,27 @@ def marble(fine):
         return g('ShaderNodeBsdfPrincipled', Base_Color=c, Metallic=gold, Roughness=g.add(0.16, g.mul(gold, 0.16)), Subsurface_Weight=g.math('SUBTRACT', 0.22, g.mul(gold, 0.22)), Subsurface_Scale=0.03, Coat_Weight=0.5, Coat_Roughness=0.05, Normal=g.bump(g.add(g.mul(gold, -1.0), g.mul(g.noise(60, 3, 0.6), 0.02)), 0.35, 0.004))
     mesh('slab', [(-2, -3, 0), (2, -3, 0), (2, 3, 0), (-2, 3, 0)], [(0, 1, 2, 3)], material('marble', b)); plainworld((0.92, 0.95, 1.0), 0.55)
     for k in range(3): area((-1.3 + k * 0.9, 3.4, 2.6), (0, 0.3, 0), 0.62, 26, 0xFFF6EA, 1.7)      # a tall window, reflected in the polish
-    camera((0, -1.0, 2.6), (0, 0.06, 0), 47, 5.6); exposure(-0.1, 'AgX - Base Contrast'); return {'spp': 96}
+    camera((0, -1.0, 2.6), (0, 0.06, 0), 47, 5.6); exposure(0.75, 'AgX - Medium High Contrast'); return {'spp': 96}
 
 def paper(fine):
     cols = [0xF6D9B0, 0xF3BE93, 0xE79C7E, 0xC97F72, 0x9DA58E, 0x6F8C83, 0x4C6D6C]; n = 7
     def sheetmat(c, i):
-        return pbr(f'card{i}', lambda g: g.mix(g.step(g.noise(420, 3, 0.7), 0.4, 0.7, 0, 0.10), c, 0xFFFFFF), 0.92, Specular_IOR_Level=0.15, Normal=lambda g: g.bump(g.add(g.noise(240, 5, 0.7), g.mul(g.noise(900, 2, 0.6), 0.6)), 0.28, 0.0016))
+        return pbr(f'card{i}', lambda g: g.mix(g.step(g.noise(420, 3, 0.7), 0.4, 0.7, 0, 0.05), c, 0xFFFFFF), 0.92, Specular_IOR_Level=0.15, Normal=lambda g: g.bump(g.add(g.noise(240, 5, 0.7), g.mul(g.noise(900, 2, 0.6), 0.6)), 0.28, 0.0016))
     mesh('back', [(-2, -3, 0), (2, -3, 0), (2, 3, 0), (-2, 3, 0)], [(0, 1, 2, 3)], sheetmat(0xFBEBCB, 99)); rng = np.random.default_rng(5)
     for i in range(n):
         cu = D.curves.new(f'l{i}', 'CURVE'); cu.dimensions = '2D'; cu.fill_mode = 'BOTH'; cu.extrude = 0.0045; cu.bevel_depth = 0.0008; cu.bevel_resolution = 2
         def loop(pts): s = cu.splines.new('POLY'); s.points.add(len(pts) - 1); s.points.foreach_set('co', np.concatenate([pts, np.zeros((len(pts), 1)), np.ones((len(pts), 1))], 1).ravel()); s.use_cyclic_u = True
         loop(np.array([(-1.6, -2.4), (1.6, -2.4), (1.6, 2.4), (-1.6, 2.4)], float)); a = np.linspace(0, TAU, 700, endpoint=False); k = i / (n - 1)
-        rx, ry = 0.24 + 0.30 * k, 0.40 + 0.66 * k; w = sum(rng.normal(0, 0.075 / (m ** 0.75)) * np.cos(m * a + rng.random() * TAU) for m in range(1, 8)); loop(np.stack([(rx * (1 + w)) * np.cos(a) + 0.05 * math.sin(i * 1.7), (ry * (1 + w)) * np.sin(a) + 0.13 + 0.05 * math.cos(i * 1.3)], 1))
+        rx, ry = 0.20 + 0.27 * k, 0.40 + 0.60 * k; w = sum(rng.normal(0, 0.075 / (m ** 0.75)) * np.cos(m * a + rng.random() * TAU) for m in range(1, 8)); loop(np.stack([(rx * (1 + w)) * np.cos(a) + 0.05 * math.sin(i * 1.7), (ry * (1 + w)) * np.sin(a) + 0.13 + 0.05 * math.cos(i * 1.3)], 1))
         o = link(D.objects.new(f'layer{i}', cu)); o.location = (0, 0, 0.040 * (i + 1)); cu.materials.append(sheetmat(cols[i], i))
-    plainworld((1, 0.96, 0.92), 0.42); area((-1.5, 1.9, 1.7), (0, 0, 0), 0.35, 40, 0xFFF1DC); above(0.0, 4.6, 2.0); exposure(0.15, 'AgX - Base Contrast'); return {'spp': 128}
+    plainworld((1, 0.96, 0.92), 0.42); area((-1.5, 1.9, 1.7), (0, 0, 0), 0.35, 40, 0xFFF1DC); above(0.0, 4.6, 2.0); exposure(1.25, 'AgX - Medium High Contrast'); return {'spp': 128}
 
 def contour(fine):
     x, y = table(1.12, 2.24, 2400 if fine else 1100); h = fbm(x * 1.5 + 2.1, y * 1.5 + 0.2, 4, 0.42, seed=6); h = blur(h, 4); h = (h - h.min()) / (h.max() - h.min()); L = 13; q = h * L; f = q - np.floor(q); gy, gx = np.gradient(h, y[1, 0] - y[0, 0]); sl = np.hypot(gx, gy) + 1e-3; w = np.clip(sl * L * 0.0016, 0.004, 0.4); lev = np.floor(q) + sstep(1 - w, 1, f); H = lev * 0.026
     def wood(g):
         z = g.xyz(g.pos())[2]; lv = g.math('DIVIDE', z, 0.026 * L); up = g.xyz(g('ShaderNodeNewGeometry').outputs['Normal'])[2]; c = g.ramp(lv, [(0.0, 0x2C5D63), (0.18, 0x4F8C86), (0.24, 0xBFD0A8), (0.40, 0x93AE7C), (0.62, 0xD6C48E), (0.82, 0xC79B66), (1.0, 0xF3E8D2)])
         gr = g.noise(5, 6, 0.6, g.scale(g.pos(), (3.0, 34.0, 3.0))); c = g.mix(g.mul(g.step(gr, 0.42, 0.66), 0.25), c, 0x5A3E22); c = g.mix(g.step(up, 0.8, 0.3), c, 0x6B4526); return g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.62, Specular_IOR_Level=0.35, Normal=g.bump(gr, 0.12, 0.004))
-    sheet('relief', H, 1.12, 2.24, material('wood', wood)); plainworld((0.9, 0.95, 1), 0.38); area((-1.6, 1.5, 1.15), (0, 0, 0), 0.4, 30, 0xFFF0D8); above(0.0, 4.6, 2.0); exposure(0.2, 'AgX - Base Contrast'); return {'spp': 96}
+    sheet('relief', H, 1.12, 2.24, material('wood', wood)); plainworld((0.9, 0.95, 1), 0.38); area((-1.6, 1.5, 1.15), (0, 0, 0), 0.4, 30, 0xFFF0D8); above(0.0, 4.6, 2.0); exposure(0.7, 'AgX - Medium High Contrast'); return {'spp': 96}
 
 def crest(fine):
     x, y = table(1.12, 2.24, 2600 if fine else 1200); R = 0.115; px, py = 2 * R, R * 0.5; best = np.full(x.shape, -1.0); D2 = np.zeros_like(x); own = np.zeros_like(x); row0 = np.floor(y / py)
@@ -82,7 +82,7 @@ def facets(fine):
         p = g.xyz(g.pos()); f = g.add(g.add(g.mul(p[1], -0.45), 0.5), g.mul(p[0], 0.18)); c = g.ramp(f, [(0.0, 0x2B2A7C), (0.35, 0x5A3FB0), (0.6, 0xA24CB0), (0.82, 0xE8708F), (1.0, 0xF7A983)]); c = g.mix(g.step(g.noise(380, 4, 0.7), 0.4, 0.7, 0, 0.10), c, 0xFFFFFF)
         return g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.55, Specular_IOR_Level=0.4, Sheen_Weight=0.15, Normal=g.bump(g.add(g.noise(200, 6, 0.7), g.mul(g.noise(14, 3, 0.5), 1.2)), 0.22, 0.002))
     o = mesh('folds', P.reshape(-1, 3), tri, material('card', b), smooth=False); m = o.modifiers.new('b', 'BEVEL'); m.width = 0.0022; m.segments = 3; m.limit_method = 'NONE'
-    plainworld((0.75, 0.75, 1), 0.30); area((-1.7, 1.5, 0.95), (0, 0, 0), 0.35, 28, 0xFFEBD9); area((1.8, -1.4, 1.6), (0, 0, 0), 0.6, 6, 0xA8B0FF); above(0.0, 4.6, 2.0); exposure(0.25, 'AgX - Medium High Contrast'); return {'spp': 96}
+    plainworld((0.75, 0.75, 1), 0.30); area((-1.7, 1.5, 0.95), (0, 0, 0), 0.35, 28, 0xFFEBD9); area((1.8, -1.4, 1.6), (0, 0, 0), 0.6, 6, 0xA8B0FF); above(0.0, 4.6, 2.0); exposure(0.7, 'AgX - Medium High Contrast'); return {'spp': 96}
 
 def lava(fine):
     mb = D.metaballs.new('wax'); mb.resolution = mb.render_resolution = 0.018 if fine else 0.035; mb.threshold = 0.55; o = link(D.objects.new('wax', mb)); rng = np.random.default_rng(9)
@@ -90,12 +90,12 @@ def lava(fine):
         e = mb.elements.new(); e.co = (x, y, z); e.radius = r * 1.35
     def wax(g):
         z = g.xyz(g.pos())[2]; f = g.add(g.mul(z, 0.42), 0.5); c = g.ramp(f, [(0.0, 0xFFB03A), (0.35, 0xFF5A2A), (0.75, 0xF0304E), (1.0, 0xB81E5C)]); lw = g('ShaderNodeLayerWeight', Blend=0.35).outputs['Facing']; e = g.mul(g.ramp(f, [(0.0, 1.0), (0.4, 0.42), (1.0, 0.12)]), g.add(0.35, g.mul(g.math('SUBTRACT', 1.0, lw), 1.0)))
-        return g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.22, IOR=1.2, Subsurface_Weight=1.0, Subsurface_Scale=0.20, Subsurface_Radius=(1.0, 0.35, 0.15), Emission_Color=c, Emission_Strength=g.mul(e, 2.2))
+        return g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.22, IOR=1.2, Subsurface_Weight=1.0, Subsurface_Scale=0.20, Subsurface_Radius=(1.0, 0.35, 0.15), Emission_Color=c, Emission_Strength=g.mul(e, 0.95))
     mb.materials.append(material('wax', wax))
     def back(g): z = g.xyz(g.pos())[2]; x = g.xyz(g.pos())[0]; f = g.add(g.mul(z, 0.40), 0.5); c = g.ramp(f, [(0.0, 0xE0502E), (0.3, 0x8A1E46), (0.7, 0x3C0F46), (1.0, 0x1E0A34)]); return g('ShaderNodeEmission', Color=c, Strength=g.mul(1.15, g.math('SUBTRACT', 1.0, g.mul(g.math('POWER', g.math('ABSOLUTE', g.mul(x, 1.55)), 2.0), 0.72))))
     mesh('liquid', [(-2, 0.75, -3), (2, 0.75, -3), (2, 0.75, 3), (-2, 0.75, 3)], [(0, 1, 2, 3)], material('back', back))
-    v, f = lathe([(0.66, -1.9), (0.66, 1.9)], 128); mesh('glass', v, f, material('glass', lambda g: mixs(g, g.mul(g('ShaderNodeFresnel', IOR=1.35).outputs[0], 0.9), g('ShaderNodeBsdfTransparent'), g('ShaderNodeBsdfGlossy', Color=(1, 1, 1), Roughness=0.03))))
-    area((0, 0, -2.0), (0, 0, 0), 0.6, 30, 0xFFB060); area((-1.6, -2.2, 0.7), (0, 0, 0), 0.35, 26, 0xFFE6D0, 1.5); area((1.9, -1.6, 1.2), (0, 0, 0), 0.25, 10, 0xA080FF, 1.2); plainworld((0.08, 0.05, 0.12), 0.5); camera((0, -4.2, 0), (0, 0, 0), 73, 2.8, 4.1); exposure(0.0); return {'spp': 160, 'bounces': 10}
+    v, f = lathe([(0.66, -1.9), (0.66, 1.9)], 128); False and mesh('glass', v, f, material('glass', lambda g: mixs(g, g.mul(g('ShaderNodeFresnel', IOR=1.35).outputs[0], 0.9), g('ShaderNodeBsdfTransparent'), g('ShaderNodeBsdfGlossy', Color=(1, 1, 1), Roughness=0.03))))
+    area((0, 0, -2.0), (0, 0, 0), 0.6, 30, 0xFFB060); area((-2.6, -1.0, 1.4), (0, 0, 0), 0.5, 40, 0xFFE6D0, 1.0); area((2.4, -0.6, 1.6), (0, 0, 0), 0.4, 22, 0xA080FF, 0.8); plainworld((0.08, 0.05, 0.12), 0.5); camera((0, -4.2, 0), (0, 0, 0), 73, 2.8, 4.1); exposure(-0.1); return {'spp': 160, 'bounces': 10}
 
 def tide(fine):
     n = 2200 if fine else 1100; x, y = table(1.6, 3.0, n); bend = 0.10 * (fbm(x * 1.6 + 3, y * 0.5, 4, seed=4) - 0.5) * 2 + 0.05 * np.sin(x * 4.1 + 0.6) - 0.20 * x; e = y + 0.02 - bend          # above zero is water
@@ -123,7 +123,7 @@ def glass(fine):
     edge = (F2 - F1) / 2; pal = np.array([srgb(c)[:3] for c in (0xC8202E, 0x1B4FB8, 0x0E8F78, 0xE8A21C, 0x6A2BA8, 0x1F9BD1, 0xD8562A, 0x2E8F3A, 0xB51F6E)]); cid = rng.integers(0, len(pal), len(pts)); tone = 0.55 + 0.8 * rng.random(len(pts)); col = pal[cid[I]] * tone[I][..., None]; L = 0.0105; came = np.sqrt(np.maximum(0, 1 - (edge / L) ** 2)); H = 0.011 * came + 0.0012 * fbm(x * 26 + I * 3.1, y * 26, 4, seed=5) * (edge > L)
     def pane(g):
         lead = g.step(g.attr('edge'), L * 1.02, L * 0.94); c = g.attr('col', 'Vector'); p = g.pos(); xy = g.xyz(p); gl = g.noise(7, 6, 0.6, g.scale(p, (1, 0.35, 1)), 1.5); bub = g.step(g.voro(95, 'F1'), 0.10, 0.04); sunny = g.math('EXPONENT', g.mul(g.vmath('LENGTH', g.vmath('SUBTRACT', p, (0.10, 0.40, 0.0))), -1.9))
-        outside = g.add(g.mul(sunny, 3.4), g.add(0.22, g.mul(g.step(g.noise(2.3, 4, 0.55, p), 0.38, 0.68), 0.85))); k = g.mul(outside, g.add(g.add(0.55, g.mul(gl, 0.95)), g.mul(bub, 0.5))); gls = mixs(g, 0.12, g('ShaderNodeEmission', Color=c, Strength=k), g('ShaderNodeBsdfGlossy', Color=(1, 1, 1), Roughness=0.08, Normal=g.bump(gl, 0.6, 0.02)))
+        outside = g.add(g.mul(sunny, 3.4), g.add(0.22, g.mul(g.step(g.noise(2.3, 4, 0.55, p), 0.38, 0.68), 0.85))); k = g.mul(outside, g.add(g.add(0.25, g.mul(g.step(gl, 0.25, 0.75), 1.5)), g.mul(bub, 0.8))); gls = mixs(g, 0.12, g('ShaderNodeEmission', Color=c, Strength=k), g('ShaderNodeBsdfGlossy', Color=(1, 1, 1), Roughness=0.08, Normal=g.bump(gl, 0.6, 0.02)))
         metal = g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g.noise(40, 5, 0.6), 0x1D1E21, 0x54565B), Metallic=0.85, Roughness=0.42, Normal=g.bump(g.noise(110, 4, 0.6), 0.25, 0.004)); return mixs(g, lead, gls, metal)
     sheet('window', H, 1.12, 2.24, material('pane', pane), tag=3, attrs={'edge': edge, 'col': col.reshape(-1, 3)} if False else {'edge': edge}); m = D.objects['window'].data; m.attributes.new('col', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', col.astype(np.float32).ravel())
     plainworld((0.5, 0.55, 0.7), 0.25); area((-1.4, 1.2, 1.2), (0, 0, 0), 0.4, 9, 0xFFE9CC); above(0.0, 4.6, 2.0); exposure(0.0); return {'spp': 96}

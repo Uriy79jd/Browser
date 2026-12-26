@@ -246,18 +246,18 @@ def haze(density, color=(1, 1, 1), aniso=0.5, size=(200, 200, 60), at=(0, 0, 0),
 def exposure(ev=0.0, look='AgX - Medium High Contrast', gamma=1.0):
     v = bpy.context.scene.view_settings; v.view_transform = 'AgX'; v.look = look; v.exposure = ev; v.gamma = gamma
 
-def shoot(path, w, h, spp, bounces=8, masks=True):
+def shoot(path, w, h, spp, bounces=8, masks=True, volume=1):
     s = bpy.context.scene; r = s.render; c = s.cycles; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100
     c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = 0.015; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
-    c.max_bounces = bounces; c.diffuse_bounces = min(4, bounces); c.glossy_bounces = min(6, bounces); c.transmission_bounces = bounces + 4; c.transparent_max_bounces = 24; c.volume_bounces = 1; c.sample_clamp_indirect = 8; c.caustics_reflective = False; c.blur_glossy = 0.5
+    c.max_bounces = bounces; c.diffuse_bounces = min(4, bounces); c.glossy_bounces = min(6, bounces); c.transmission_bounces = bounces + 4; c.transparent_max_bounces = 24; c.volume_bounces = volume; c.sample_clamp_indirect = 8; c.caustics_reflective = False; c.blur_glossy = 0.5
     c.volume_step_rate = 1; c.volume_max_steps = 256; r.use_persistent_data = False; r.film_transparent = False
     r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.filepath = path + '.png'
     t = time.time(); bpy.ops.render.render(write_still=True); print('RENDERED', path, round(time.time() - t), 's')
     if not masks: return
-    # what is where: red water, green things that sway, blue nearness, and the sky left out
+    # what is where: red says which kind of thing (1 water, 2 sways, 3 glows, 4 clouds, 5 fish, 6 floats), blue how near, and the sky is left out
     def b(g):
         i = g('ShaderNodeObjectInfo').outputs['Object Index']; z = g('ShaderNodeCameraData').outputs['View Z Depth']; k = s.get('near', 4.0)
-        return g('ShaderNodeEmission', Color=g('ShaderNodeCombineColor', Red=g.math('COMPARE', i, 1.0, 0.1), Green=g.math('COMPARE', i, 2.0, 0.1), Blue=g.math('DIVIDE', k, g.add(z, k))).outputs[0], Strength=1.0)
+        return g('ShaderNodeEmission', Color=g('ShaderNodeCombineColor', Red=g.mul(i, 0.1), Green=0.0, Blue=g.math('DIVIDE', k, g.add(z, k))).outputs[0], Strength=1.0)
     for o in list(s.objects):
         if o.name.startswith(('haze', 'hide')): o.hide_render = True
     bpy.context.view_layer.material_override = material('mask', b); r.film_transparent = True; r.image_settings.color_mode = 'RGBA'; s.view_settings.view_transform = 'Raw'; s.view_settings.look = 'None'; s.view_settings.exposure = 0

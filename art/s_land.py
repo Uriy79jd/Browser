@@ -23,7 +23,7 @@ def peaks(fine):
         r = fbm(wx * 3.4 + 2.2, wy * 3.4 + 0.4, 8, 0.48, seed=11, ridge=True); env = sstep(0.30, 0.62, y + 0.05 * np.sin(x * 9)) * (0.62 + 0.55 * np.exp(-((x - 0.55) / 0.16) ** 2) * np.exp(-((y - 0.72) / 0.16) ** 2) + 0.18 * np.exp(-((x - 0.26) / 0.1) ** 2))
         return -0.03 + env * (0.05 + 0.40 * r ** 1.25) + 0.014 * fbm(x * 9, y * 9, 5, seed=3) + 0.02 * sstep(0.33, 0.2, y) * 0
     H = range_(n, 3, shape, 260 if fine else 160, rain=0.010); S = 24.0
-    H = H * S; H = H - 0.0
+    H = H * S; k = sstep(0.17, 0.33, np.linspace(0, 1, n))[:, None]; H = H * k - 0.7 * (1 - k)      # the lake: nothing stands at the near edge
     def rock(g):
         N = g('ShaderNodeNewGeometry').outputs['Normal']; up = g.xyz(N)[2]; p = g.pos(); z = g.xyz(p)[2]
         n1 = g.noise(1.6, 8, 0.62, p); n2 = g.noise(9, 8, 0.65, p); strata = g.noise(3.0, 6, 0.6, g.scale(p, (0.6, 0.6, 5.0)))
@@ -44,6 +44,7 @@ def wisps(g, c, amount, scale=2.6, col=(1.0, 0.93, 0.90), power=3.2):
 
 def dunes(fine):
     n = 1500 if fine else 700; y, x = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, n), indexing='ij'); X, Y = x * 9, y * 9
+    X, Y = 0.86 * X + 0.50 * Y, -0.50 * X + 0.86 * Y + 6
     wx = X + 0.9 * (fbm(X * 0.5, Y * 0.5, 3, seed=2) - 0.5); wy = Y + 1.1 * (fbm(X * 0.45 + 7, Y * 0.45, 3, seed=4) - 0.5)
     def dune(px, py, L, seed):        # long gentle windward side, steep face, a crest like a knife
         ph = py / L + 1.1 * (vnoise(px * 0.42 / L, py * 0.12 / L, seed) - 0.5) + 0.35 * vnoise(px * 1.1 / L, py * 0.2 / L, seed + 3); f = ph - np.floor(ph); k = 0.70; up = np.where(f < k, (f / k) ** 1.35, (1 - (f - k) / (1 - k)) ** 1.25); a = 0.45 + 0.75 * vnoise(px * 0.35 / L, np.floor(ph) * 3.7, seed + 9); return up * a
@@ -54,8 +55,8 @@ def dunes(fine):
         up = g.xyz(g('ShaderNodeNewGeometry').outputs['Normal'])[2]; flat = g.step(up, 0.80, 0.94); h = g.add(g.mul(g.add(r, g.mul(r2, 0.35)), g.mul(flat, 0.0055)), g.mul(g.noise(420, 3, 0.7, p), 0.0022))
         c = g.mix(g.noise(2.0, 5, 0.6, p), 0xD39A63, 0xE6B883); c = g.mix(g.step(g.noise(260, 2, 0.6, p), 0.55, 0.75, 0, 0.35), c, 0xA86B3C)
         s = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.86, Specular_IOR_Level=0.25, Sheen_Weight=0.12, Normal=g.bump(h, 1.0, 1.0)); return aerial(g, s, 34.0, (0.95, 0.60, 0.40), 1.5, 0.75)
-    sheet('sand', H, 13, 13, material('sand', sand), at=(0, 5.2, 0)); sky(9, 62, 0.20, dust=2.2, disc=False, extra=lambda g, c: wisps(g, c, 0.35, 2.0, (1, 0.8, 0.66))); sun(9, 62, 4.4, (1, 0.66, 0.38), 0.7)
-    z = float(H[int(n * 0.03), n // 2]); camera((0, -1.1, z + 0.95), (0.05, 6, 1.75), 27); exposure(0.1); return {'spp': 128, 'bounces': 5}
+    sheet('sand', H, 13, 13, material('sand', sand), at=(0, 5.2, 0)); sky(10, 84, 0.20, dust=2.2, disc=False, extra=lambda g, c: wisps(g, c, 0.35, 2.0, (1, 0.8, 0.66))); sun(10, 84, 5.2, (1, 0.66, 0.38), 0.7)
+    z = float(H[:int(n * 0.12), int(n * 0.4):int(n * 0.6)].max()); camera((0, -1.0, z + 0.75), (0.05, 6, z + 0.72), 27); exposure(0.1); return {'spp': 128, 'bounces': 5}
 
 def balloons(fine):
     n = 900 if fine else 560
@@ -85,12 +86,12 @@ def lanterns(fine):
     def paper(g):
         q = g.coord('Object'); z = g.xyz(q)[2]; f = g.math('DIVIDE', z, 1.3); fib = g.noise(9, 6, 0.65, g.scale(q, (1, 1, 0.5))); ribs = g.step(g.math('ABSOLUTE', g.math('SUBTRACT', g.math('FRACT', g.mul(z, 3.1)), 0.5)), 0.47, 0.5)
         c = g.ramp(f, [(0.0, 0xFFE9A8), (0.22, 0xFFB648), (0.6, 0xF27A1E), (1.0, 0xA63A10)]); p = g.ramp(f, [(0.0, 1.0), (0.25, 0.55), (0.7, 0.20), (1.0, 0.09)]); r = g('ShaderNodeObjectInfo').outputs['Random']
-        k = g.mul(g.mul(p, g.add(0.75, g.mul(fib, 0.5))), g.math('SUBTRACT', 1.0, g.mul(ribs, 0.35))); return g('ShaderNodeEmission', Color=c, Strength=g.mul(k, g.add(6.0, g.mul(r, 5.0))))
+        k = g.mul(g.mul(p, g.add(0.75, g.mul(fib, 0.5))), g.math('SUBTRACT', 1.0, g.mul(ribs, 0.35))); return g('ShaderNodeEmission', Color=c, Strength=g.mul(k, g.add(3.2, g.mul(r, 2.6))))
     m = material('paper', paper); kinds = []
     for i in range(4):
         v, f = lathe(prof, 64); a = np.arctan2(v[:, 1], v[:, 0]); r = 1 + 0.03 * np.sin(a * 4 + i) + 0.018 * np.sin(a * 9 + i * 2 + v[:, 2] * 5); v[:, 0] *= r; v[:, 1] *= r; kinds.append(mesh(f'lan{i}', v, f, m)); 
-    rng = np.random.default_rng(12); n = 210; y = 5 + 60 * rng.random(n) ** 1.4; x = (rng.random(n) - 0.5) * (y * 0.75 + 1.5); z = 0.6 + rng.random(n) ** 1.1 * (y * 0.78 + 2.0); keep = ~((np.abs(x / y) < 0.10) & (z / y > 0.25) & (z / y < 0.52) & (y < 20)); P = np.stack([x, y, z], 1)[keep]
-    P = np.concatenate([P, [(-1.45, 5.6, 1.15), (1.55, 6.6, 3.5), (1.3, 8.4, 0.55), (-2.3, 9.5, 4.9)]]); k = len(P); scatter('lanterns', kinds, P, np.stack([rng.normal(0, 0.10, k), rng.normal(0, 0.10, k), rng.random(k) * TAU], 1), 0.62 + 0.2 * rng.random(k), tag=3)
+    rng = np.random.default_rng(12); n = 230; y = 9 + 60 * rng.random(n) ** 1.4; x = (rng.random(n) - 0.5) * (y * 0.75 + 1.5); z = 0.6 + rng.random(n) ** 1.1 * (y * 0.78 + 2.0); keep = ~((np.abs(x / y) < 0.10) & (z / y > 0.25) & (z / y < 0.52) & (y < 20)); P = np.stack([x, y, z], 1)[keep]
+    P = np.concatenate([P, [(-1.55, 6.6, 1.3), (1.75, 8.4, 5.0), (1.5, 9.6, 1.0)]]); k = len(P); scatter('lanterns', kinds, P, np.stack([rng.normal(0, 0.10, k), rng.normal(0, 0.10, k), rng.random(k) * TAU], 1), 0.62 + 0.2 * rng.random(k), tag=3)
     h = 500; yy, xx = np.meshgrid(np.linspace(0, 1, h), np.linspace(0, 1, h), indexing='ij'); H = (fbm(xx * 5 + 3, yy * 2.5, 7, 0.52, seed=14, ridge=True) * 14 - 2.5) * sstep(0.0, 0.35, yy) - 0.6
     sheet('hills', H, 240, 90, material('hill', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x0A0C16, Roughness=1.0), 120.0, (0.10, 0.075, 0.20), 20, 0.75)), at=(0, 118, 0)); water('lake', 150, (0, 60, -0.25), 0x03060F, 0.03, 0.10, 1.6, (1, 2.4, 1))
     def dusk(g):
