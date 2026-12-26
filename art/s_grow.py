@@ -18,19 +18,24 @@ def land(name, size, amp, seed, mat, n=300, at=(0, 0, 0), freq=3.0):
     sheet(name, f(x, y), size, size, mat, at=at); return lambda X, Y: f(np.asarray(X, float) - at[0], np.asarray(Y, float) - at[1]) + at[2]
 def soil(c1=0x2A2016, c2=0x4A3A26): return pbr('soil', lambda g: g.mix(g.noise(9, 7, 0.65, g.pos()), c1, c2), 0.95, Normal=lambda g: g.bump(g.noise(26, 7, 0.7, g.pos()), 0.8, 0.05))
 
+def together(a, more):
+    """Several meshes as one, each keeping its material."""
+    import time as _t; v, f, mi, mats, n = [], [], [], [], 0
+    for k, o in enumerate([a] + more):
+        me = o.data; c = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', c); c = c.reshape(-1, 3); v.append(c)
+        for p in me.polygons: f.append([q + n for q in p.vertices]); mi.append(k)
+        n += len(c); mats.append(me.materials[0]); D.objects.remove(o)
+    me = D.meshes.new('one'); me.from_pydata(np.concatenate(v).tolist(), [], f); [me.materials.append(x) for x in mats]; me.polygons.foreach_set('material_index', np.array(mi, np.int32)); me.update(); return link(D.objects.new('one', me))
 def meadow(fine):
     rng = np.random.default_rng(3); gm = leafy('grass', 0x46601F, 0x7E8A36, 0.55, 0.5, (0xB9A24E, 0.32, 0.62)); kinds = [mesh(f'tuft{i}', *blades(70, 0.52, 0.16, 0.0032, 0.75, rng), gm, tag=2) for i in range(6)]; H = land('hill', 60, 0.9, 5, soil(0x1E2210, 0x35381A), at=(0, 24, -0.35))
-    n = 46000 if fine else 26000; y = 0.35 + 34 * rng.random(n) ** 2.1; x = (rng.random(n) - 0.5) * (y * 1.05 + 1.5); P = np.stack([x, y, H(x, y)], 1); scatter('grass', kinds, P, np.stack([rng.normal(0, 0.12, n), rng.normal(0, 0.12, n), rng.random(n) * TAU], 1), 0.65 + 0.75 * rng.random(n) + 0.012 * y, tag=2)
+    n = 34000 if fine else 20000; y = 0.55 + 34 * rng.random(n) ** 1.9; x = (rng.random(n) - 0.5) * (y * 1.05 + 1.5); P = np.stack([x, y, H(x, y)], 1); scatter('grass', kinds, P, np.stack([rng.normal(0, 0.12, n), rng.normal(0, 0.12, n), rng.random(n) * TAU], 1), 0.65 + 0.75 * rng.random(n) + 0.012 * y, tag=2)
     fl = []
     for k, (pc, cc, np_, L, W) in enumerate([(0xF6F3EA, 0xE8B020, 17, 0.026, 0.0062), (0xD94A2B, 0x2A1410, 5, 0.030, 0.021), (0x7E6AD0, 0xF2D060, 8, 0.020, 0.0085), (0xF2C230, 0x9A5A14, 11, 0.020, 0.0075)]):
         ps = []; h = 0.50 + 0.08 * k
         for j in range(np_): a = j / np_ * TAU; t = np.linspace(0, 1, 6); w = W * np.sin(np.pi * (0.12 + 0.86 * t)) ** 0.7; c = np.stack([np.cos(a) * L * t, np.sin(a) * L * t, h + 0.010 * t * (1.6 - t) * (3 if k == 1 else 1)], 1); s = np.array([-math.sin(a), math.cos(a), 0.15]); v = np.stack([c - s * w[:, None], c + s * w[:, None]], 1).reshape(-1, 3); i = np.arange(5) * 2; ps.append((v, np.stack([i, i + 1, i + 3, i + 2], 1)))
         pv, pf = join(ps); a = mesh(f'pet{k}', pv, pf, leafy(f'petal{k}', pc, pc, 0.45, 0.5), tag=2); st = tube([(0, 0, 0), (0.01, 0, h * 0.5), (0, 0, h)], 0.0022, 6); hd = lathe([(0.001, h + 0.009), (0.007, h + 0.006), (0.008, h), (0.001, h - 0.004)], 12); b = mesh(f'stem{k}', *st, leafy(f'stem{k}', 0x4E6B26, 0x5E7A2E, 0.2), tag=2); c = mesh(f'heart{k}', *hd, pbr(f'heart{k}', cc, 0.8), tag=2)
-        # one mesh with three materials
-        for o in (a, b, c): o.select_set(True)
-        bpy.context.view_layer.objects.active = a; bpy.ops.object.join(); fl.append(a); a.select_set(False)
+        fl.append(together(a, [b, c]))
     m = 1500; y = 0.75 + 16 * rng.random(m) ** 1.7; x = (rng.random(m) - 0.5) * (y * 1.0 + 0.8); scatter('flowers', fl, np.stack([x, y, H(x, y) + 0.03], 1), np.stack([rng.normal(0, 0.16, m), rng.normal(0, 0.16, m) - 0.12, rng.random(m) * TAU], 1), 0.75 + 0.6 * rng.random(m), rng.choice(4, m, p=[0.45, 0.18, 0.22, 0.15]), tag=2)
-    b = [ball('fly', 0.0065, (0, 0, 0), glow('fly', 0xFFE27A, 60), tag=3, seg=10)]; m = 60; y = 1.0 + 9 * rng.random(m) ** 1.4; scatter('flies', b, np.stack([(rng.random(m) - 0.5) * (y * 0.8), y, 0.18 + rng.random(m) * (0.35 + 0.09 * y)], 1), scale=0.6 + rng.random(m), tag=3)
     h = 400; yy, xx = np.meshgrid(np.linspace(0, 1, h), np.linspace(0, 1, h), indexing='ij'); sheet('far', (fbm(xx * 6, yy * 3, 7, 0.5, seed=8) * 9 - 2) * sstep(0, 0.4, yy) - 0.8, 150, 60, material('far', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x1E2A1C, Roughness=1.0), 60, (0.62, 0.30, 0.30), 10, 0.8)), at=(0, 82, 0))
     sky(3.5, 16, 0.17, dust=2.0, disc=False, extra=lambda g, c: wisps(g, c, 0.6, 2.4, (1.0, 0.52, 0.42), 2.4)); sun(5, 16, 3.0, (1, 0.58, 0.30), 1.0); camera((0, -0.1, 0.50), (0, 5, 1.36), 30, 2.2, 1.7); exposure(0.15); return {'spp': 128, 'bounces': 6}
 

@@ -105,7 +105,7 @@ def city(fine):
 
 def foil(fine):
     x, y = table(1.12, 2.24, 2000 if fine else 1000); h = np.zeros_like(x); rng = np.random.default_rng(3)
-    for n, size, a in [(26, 0.9, 0.050), (90, 0.42, 0.030), (330, 0.20, 0.0165), (900, 0.095, 0.0075)]:       # every crease is a straight fold that dies out at its ends
+    for n, size, a in [(20, 1.0, 0.055), (44, 0.52, 0.034), (90, 0.28, 0.017), (120, 0.14, 0.007)]:       # every crease is a straight fold that dies out at its ends
         for _ in range(n):
             cx, cy, t = rng.uniform(-0.65, 0.65), rng.uniform(-1.2, 1.2), rng.random() * math.pi; L, wd = size * (0.5 + rng.random()), size * (0.18 + 0.25 * rng.random()); i0, i1 = np.searchsorted(y[:, 0], [cy - L - wd, cy + L + wd]); j0, j1 = np.searchsorted(x[0], [cx - L - wd, cx + L + wd])
             if i1 - i0 < 3 or j1 - j0 < 3: continue

@@ -79,7 +79,7 @@ def facets(fine):
         for i in range(nx - 1):
             a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1; tri += [(a, b, c), (b, d, c)] if j % 2 == 0 else [(a, b, d), (a, d, c)]
     def b(g):
-        p = g.xyz(g.pos()); f = g.add(g.add(g.mul(p[1], -0.45), 0.5), g.mul(p[0], 0.18)); c = g.ramp(f, [(0.0, 0x2B2A7C), (0.35, 0x5A3FB0), (0.6, 0xA24CB0), (0.82, 0xE8708F), (1.0, 0xF7A983)]); c = g.mix(g.step(g.noise(380, 4, 0.7), 0.4, 0.7, 0, 0.10), c, 0xFFFFFF)
+        p = g.xyz(g.pos()); f = g.add(g.add(g.mul(p[1], -0.45), 0.5), g.mul(p[0], 0.18)); c = g.ramp(f, [(0.0, 0x2B2A7C), (0.35, 0x5A3FB0), (0.6, 0xA24CB0), (0.82, 0xE8708F), (1.0, 0xF7A983)]); c = g.mix(g.step(g.noise(1400, 4, 0.7), 0.4, 0.7, 0, 0.05), c, 0xFFFFFF)
         return g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.55, Specular_IOR_Level=0.4, Sheen_Weight=0.15, Normal=g.bump(g.add(g.noise(200, 6, 0.7), g.mul(g.noise(14, 3, 0.5), 1.2)), 0.22, 0.002))
     o = mesh('folds', P.reshape(-1, 3), tri, material('card', b), smooth=False); m = o.modifiers.new('b', 'BEVEL'); m.width = 0.0022; m.segments = 3; m.limit_method = 'NONE'
     plainworld((0.75, 0.75, 1), 0.30); area((-1.7, 1.5, 0.95), (0, 0, 0), 0.35, 28, 0xFFEBD9); area((1.8, -1.4, 1.6), (0, 0, 0), 0.6, 6, 0xA8B0FF); above(0.0, 4.6, 2.0); exposure(0.7, 'AgX - Medium High Contrast'); return {'spp': 96}
