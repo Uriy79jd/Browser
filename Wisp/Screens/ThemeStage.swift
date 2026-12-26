@@ -59,6 +59,7 @@ private struct ThemeStage: View {
                     }
                     .frame(width: r.width, height: r.height)
                     .clipShape(.rect(cornerRadius: grown ? 38 : open.corner, style: .continuous))
+                    .opacity(!grown && id != open.id ? 0 : 1)        // a theme you swiped to has no picture here to go back to
                     .offset(x: r.minX, y: r.minY)
                 } else {
                     ThemePage(start: open.id, among: open.among, at: Binding(get: { at }, set: { at = $0 }), safe: safe, close: close)
