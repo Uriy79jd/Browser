@@ -127,6 +127,7 @@ struct RootView: View {
         guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
         if full != w.bounds.size { full = w.bounds.size }
         if safe != w.safeAreaInsets { safe = w.safeAreaInsets }
+        if Demo.on { let line = "\(w.bounds.size) safe \(w.safeAreaInsets) screen \(UIScreen.main.bounds.size)\n", u = URL(fileURLWithPath: "/tmp/duo-shots/measure.txt"); let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + line).write(to: u, atomically: true, encoding: .utf8) }
         browser.width = w.bounds.width
     }
     /// Opens with the keyboard up, if that is how you like your new tabs.

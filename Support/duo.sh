@@ -11,10 +11,11 @@ r=[x for x in json.load(sys.stdin)['runtimes'] if x['isAvailable'] and x['name']
 r.sort(key=lambda x:[int(v) for v in x['version'].split('.')]); print(r[-1]['identifier'] if r else '')"); echo "RUNTIME $RT"
 ID=$(xcrun simctl create DuoTest com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "$RT"); echo "DEVICE $ID"
 xcodegen generate >/dev/null
+xcodebuild -downloadComponent MetalToolchain 2>&1 | tail -c 300
 xcodebuild -project Wisp.xcodeproj -scheme Wisp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim ARCHS=arm64 build-for-testing 2>&1 | grep -E "error:|BUILD"
 time (xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1)
 mkdir -p /tmp/duo-shots
 for t in ${TESTS:-testBook testClosed testOpen testUpright}; do
   xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -only-testing:WispUITests/DuoTests/$t test-without-building 2>&1 | grep -E "error:|' (passed|failed|skipped)|skipped"
 done
-cd /tmp/duo-shots; for f in *.png; do sips -Z 1300 "$f" --out "$OLDPWD/out/$f" >/dev/null; done; ls -la
+cp /tmp/duo-shots/measure.txt out/measure.txt; cd /tmp/duo-shots; for f in *.png; do sips -Z 1300 "$f" --out "$OLDPWD/out/$f" >/dev/null; done; ls -la
