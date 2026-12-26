@@ -26,7 +26,6 @@ def meadow(fine):
         ps = []; h = 0.50 + 0.08 * k
         for j in range(np_): a = j / np_ * TAU; t = np.linspace(0, 1, 6); w = W * np.sin(np.pi * (0.12 + 0.86 * t)) ** 0.7; c = np.stack([np.cos(a) * L * t, np.sin(a) * L * t, h + 0.010 * t * (1.6 - t) * (3 if k == 1 else 1)], 1); s = np.array([-math.sin(a), math.cos(a), 0.15]); v = np.stack([c - s * w[:, None], c + s * w[:, None]], 1).reshape(-1, 3); i = np.arange(5) * 2; ps.append((v, np.stack([i, i + 1, i + 3, i + 2], 1)))
         pv, pf = join(ps); a = mesh(f'pet{k}', pv, pf, leafy(f'petal{k}', pc, pc, 0.45, 0.5), tag=2); st = tube([(0, 0, 0), (0.01, 0, h * 0.5), (0, 0, h)], 0.0022, 6); hd = lathe([(0.001, h + 0.009), (0.007, h + 0.006), (0.008, h), (0.001, h - 0.004)], 12); b = mesh(f'stem{k}', *st, leafy(f'stem{k}', 0x4E6B26, 0x5E7A2E, 0.2), tag=2); c = mesh(f'heart{k}', *hd, pbr(f'heart{k}', cc, 0.8), tag=2)
-        for o in (b, c): o.parent = a
         # one mesh with three materials
         for o in (a, b, c): o.select_set(True)
         bpy.context.view_layer.objects.active = a; bpy.ops.object.join(); fl.append(a); a.select_set(False)

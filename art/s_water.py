@@ -5,10 +5,10 @@ from s_grow import leafy
 
 def fish(i, n=48, m=22):
     """A koi, seen from above: broad shoulders, a body mid-turn, fins like silk."""
-    t = np.linspace(0, 1, n); bend = [0.5, -0.45, 0.25, -0.2][i % 4]; w = 0.075 * np.clip(np.sin(np.pi * np.clip(t * 0.93 + 0.055, 0, 1) ** 0.62), 0, 1) ** 0.85 * (1 - 0.35 * t) * np.sqrt(1 - np.clip(1 - t / 0.13, 0, 1) ** 2 * 0.97) + 0.004; hh = w * 1.05 + 0.004; ang = bend * np.sin(t * 3.4) * t; x = np.cumsum(np.cos(ang)) / n * 0.62; y = np.cumsum(np.sin(ang)) / n * 0.62; th = np.linspace(0, TAU, m, endpoint=False); nx, ny = -np.sin(ang), np.cos(ang)
+    t = np.linspace(0, 1, n); bend = [0.5, -0.45, 0.25, -0.2][i % 4]; w = 0.075 * np.clip(np.sin(np.pi * np.clip(t * 0.93 + 0.055, 0, 1) ** 0.62), 0, 1) ** 0.85 * (1 - 0.35 * t) * np.sqrt(1 - np.clip(1 - t / 0.13, 0, 1) ** 2 * 0.97) + 0.010 * t + 0.004; hh = w * 1.05 + 0.004; ang = bend * np.sin(t * 3.4) * t; x = np.cumsum(np.cos(ang)) / n * 0.62; y = np.cumsum(np.sin(ang)) / n * 0.62; th = np.linspace(0, TAU, m, endpoint=False); nx, ny = -np.sin(ang), np.cos(ang)
     v = np.stack([x[:, None] + nx[:, None] * w[:, None] * np.cos(th), y[:, None] + ny[:, None] * w[:, None] * np.cos(th), hh[:, None] * np.sin(th) * np.where(np.sin(th) > 0, 1.0, 0.8)], -1).reshape(-1, 3); body = (v, quads(n, m, True)); F = []
     def fin(base, a, ln, wd, droop, k=9): r = np.linspace(0, 1, 9); s = np.linspace(-1, 1, k); A = a + s[None] * wd * (0.35 + 0.65 * r[:, None]); L = ln * r[:, None] * (1 - 0.22 * s[None] ** 2 + 0.05 * np.sin(s[None] * 9 + i)); F.append((np.stack([base[0] + np.cos(A) * L, base[1] + np.sin(A) * L, base[2] + droop * r[:, None] ** 2 + 0.006 * np.sin(s[None] * 7 + r[:, None] * 4)], -1).reshape(-1, 3), quads(9, k)))
-    h = ang[-1]; fin((x[-1], y[-1], 0), h + 0.40, 0.17, 0.42, -0.015); fin((x[-1], y[-1], 0), h - 0.40, 0.17, 0.42, -0.015); j = int(n * 0.24)
+    h = ang[-1]; fin((x[-1], y[-1], 0), h + 0.38, 0.21, 0.42, -0.015); fin((x[-1], y[-1], 0), h - 0.38, 0.21, 0.42, -0.015); j = int(n * 0.24)
     for s in (-1, 1): a = ang[j] + s * (math.pi / 2 - 0.55); fin((x[j] + nx[j] * w[j] * 0.8 * s, y[j] + ny[j] * w[j] * 0.8 * s, -0.02), a, 0.115, 0.50, -0.03); j2 = int(n * 0.58); fin((x[j2] + nx[j2] * w[j2] * 0.8 * s, y[j2] + ny[j2] * w[j2] * 0.8 * s, -0.02), ang[j2] + s * (math.pi / 2 - 0.9), 0.06, 0.4, -0.02)
     d = np.arange(int(n * 0.34), int(n * 0.66)); dv = np.stack([np.stack([x[d], y[d], hh[d] * 0.95], 1), np.stack([x[d] + 0.02, y[d] + 0.004 * np.sin(d), hh[d] + 0.030 * np.sin(np.linspace(0.25, np.pi, len(d)))], 1)], 1).reshape(-1, 3); q = np.arange(len(d) - 1) * 2; F.append((dv, np.stack([q, q + 1, q + 3, q + 2], 1))); eye = [(int(n * 0.075), s) for s in (-1, 1)]; E = []
     for (e, s) in eye: tt = np.linspace(0, np.pi, 7); bv, bf = lathe(np.stack([np.sin(tt) * 0.0065 + 1e-5, -np.cos(tt) * 0.0065], 1), 10); E.append((bv + np.array([x[e] + nx[e] * w[e] * 0.86 * s, y[e] + ny[e] * w[e] * 0.86 * s, hh[e] * 0.45]), bf))
@@ -19,7 +19,7 @@ def koi(fine):
         z = g.xyz(g.pos())[2]; return mixs(g, g.math('SUBTRACT', 1.0, g.math('EXPONENT', g.mul(z, k))), sh, g('ShaderNodeEmission', Color=0x0B3A3C, Strength=0.40))
     def skin(kind):
         def b(g):
-            q = g.coord('Object'); r = g('ShaderNodeObjectInfo').outputs['Random']; o = g.vmath('ADD', g.scale(q, 1.0), g.vec(g.mul(r, 90.0), 0.0, 0.0)); n = g.noise(5.2, 3, 0.5, o); n2 = g.noise(7.5, 3, 0.5, g.vmath('ADD', o, (7, 3, 1))); W, R_, K = 0xF6EEE4, (0xE0420F if kind != 2 else 0xF2A21C), 0x14110F; c = g.mix(g.step(n, 0.49, 0.515), W, R_) if kind != 2 else g.mix(g.noise(9, 3, 0.5, o), 0xF6A623, 0xE8780F)
+            q = g.coord('Object'); r = g('ShaderNodeObjectInfo').outputs['Random']; o = g.vmath('ADD', g.scale(q, 1.0), g.vec(g.mul(r, 90.0), 0.0, 0.0)); n = g.noise(5.2, 3, 0.5, o); n2 = g.noise(7.5, 3, 0.5, g.vmath('ADD', o, (7, 3, 1))); W, R_, K = 0xF6EEE4, (0xE0420F if kind != 2 else 0xF2A21C), 0x14110F; c = g.mix(g.step(n, 0.49, 0.515) if kind != 2 else g.step(n, 0.40, 0.43), W, R_ if kind != 2 else g.mix(g.noise(9, 3, 0.5, o), 0xF6A623, 0xE8780F))
             if kind == 1: c = g.mix(g.step(n2, 0.58, 0.60), c, K)
             sc = g.voro(95, 'F1', g.scale(q, (1, 1.15, 1))); c = g.mix(g.mul(g.step(sc, 0.35, 0.62), 0.25), c, 0x5A2A14); return deep(g, g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=0.28, Coat_Weight=0.5, Coat_Roughness=0.1, Subsurface_Weight=0.15, Subsurface_Scale=0.02, Normal=g.bump(sc, 0.18, 0.003)))
         return material(f'skin{kind}', b)
@@ -105,14 +105,15 @@ def city(fine):
 
 def foil(fine):
     x, y = table(1.12, 2.24, 2000 if fine else 1000); h = np.zeros_like(x); rng = np.random.default_rng(3)
-    for k, (n, a) in enumerate([(40, 0.050), (170, 0.034), (700, 0.019)]):       # creases: flat facets meeting at sharp folds
-        c = np.stack([rng.uniform(-0.7, 0.7, n), rng.uniform(-1.3, 1.3, n)], 1); sl = rng.normal(0, 1, (n, 2)) * a * (n ** 0.5) * 0.42; of = rng.normal(0, a, n); best = np.full(x.shape, -9.0); wx, wy = x + 0.02 * (fbm(x * 5, y * 5, 2, seed=k) - 0.5), y + 0.02 * (fbm(x * 5 + 9, y * 5, 2, seed=k + 3) - 0.5); D1 = np.full(x.shape, 9.0)
-        for i in range(n): d = np.hypot(wx - c[i, 0], wy - c[i, 1]); v = of[i] + sl[i, 0] * (wx - c[i, 0]) + sl[i, 1] * (wy - c[i, 1]); m = v - d * a * n ** 0.5 * 0.55; best = np.maximum(best, m)
-        h += best - best.mean()
+    for n, size, a in [(26, 0.9, 0.050), (90, 0.42, 0.030), (330, 0.20, 0.0165), (900, 0.095, 0.0075)]:       # every crease is a straight fold that dies out at its ends
+        for _ in range(n):
+            cx, cy, t = rng.uniform(-0.65, 0.65), rng.uniform(-1.2, 1.2), rng.random() * math.pi; L, wd = size * (0.5 + rng.random()), size * (0.18 + 0.25 * rng.random()); i0, i1 = np.searchsorted(y[:, 0], [cy - L - wd, cy + L + wd]); j0, j1 = np.searchsorted(x[0], [cx - L - wd, cx + L + wd])
+            if i1 - i0 < 3 or j1 - j0 < 3: continue
+            X, Y = x[i0:i1, j0:j1] - cx, y[i0:i1, j0:j1] - cy; u, v = X * math.cos(t) + Y * math.sin(t), -X * math.sin(t) + Y * math.cos(t); q = 0.35 + 0.65 * rng.random(); f = np.where(v > 0, np.maximum(0, 1 - v / wd), np.maximum(0, 1 + v / (wd * q))); h[i0:i1, j0:j1] += a * (1 if rng.random() < 0.6 else -1) * (0.4 + rng.random()) * f * np.maximum(0, 1 - np.abs(u) / L)
     h = blur(h, 1)
     def b(g):
         p = g.pos(); N = g('ShaderNodeNewGeometry').outputs['Normal']; V = g('ShaderNodeNewGeometry').outputs['Incoming']; f = g.add(g.mul(g.vmath('DOT_PRODUCT', N, V), 2.3), g.add(g.mul(g.xyz(p)[1], 0.35), g.mul(g.noise(1.2, 3, 0.5, p), 0.9))); f = g.math('FRACT', f); c = g.ramp(f, [(0.0, 0xF7C2E4), (0.2, 0xC9B8FF), (0.4, 0xA6DCFF), (0.6, 0xB8F5DE), (0.8, 0xFFF1BE), (1.0, 0xF7C2E4)]); return g('ShaderNodeBsdfPrincipled', Base_Color=c, Metallic=1.0, Roughness=0.17, Normal=g.bump(g.noise(170, 3, 0.6, p), 0.03, 0.002))
-    sheet('foil', h * 0.62, 1.12, 2.24, material('foil', b)); plainworld(lambda g: g.mix(g.step(g.noise(1.7, 2, 0.5, g('ShaderNodeTexCoord').outputs['Generated']), 0.38, 0.62), (0.35, 0.30, 0.52), (1.0, 0.97, 1.0)), 0.9); area((-1.4, 1.5, 1.5), (0, 0, 0), 0.7, 22, 0xFFF4FA); area((1.6, -0.8, 1.2), (0, 0, 0), 0.5, 12, 0xBFE4FF); area((0.4, -1.8, 1.0), (0, 0, 0), 0.5, 9, 0xFFC4E8); above(0.0, 4.6, 2.0); exposure(0.35, 'AgX - Medium High Contrast'); return {'spp': 96}
+    sheet('foil', h, 1.12, 2.24, material('foil', b)); plainworld(lambda g: g.mix(g.step(g.noise(1.7, 2, 0.5, g('ShaderNodeTexCoord').outputs['Generated']), 0.38, 0.62), (0.35, 0.30, 0.52), (1.0, 0.97, 1.0)), 0.9); area((-1.4, 1.5, 1.5), (0, 0, 0), 0.7, 22, 0xFFF4FA); area((1.6, -0.8, 1.2), (0, 0, 0), 0.5, 12, 0xBFE4FF); area((0.4, -1.8, 1.0), (0, 0, 0), 0.5, 9, 0xFFC4E8); above(0.0, 4.6, 2.0); exposure(0.35, 'AgX - Medium High Contrast'); return {'spp': 96}
 def agate(fine):
     cx, cy = 0.20, -0.36
     def b(g):

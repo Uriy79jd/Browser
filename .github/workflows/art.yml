@@ -18,7 +18,7 @@ jobs:
   render:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     strategy:
       fail-fast: false
       max-parallel: 18
@@ -35,6 +35,6 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           S=${{ matrix.scene }}; mkdir -p out
-          (time timeout 5400 blender/blender -b --factory-startup -P art/main.py -- $S $(cat art/quality.txt)) > out/$S.log 2>&1 || true
+          (time timeout 18000 blender/blender -b --factory-startup -P art/main.py -- $S $(cat art/quality.txt)) > out/$S.log 2>&1 || true
           grep -vE "^Fra:|Mem:" out/$S.log | tail -c 6000 > out/$S.txt; rm out/$S.log; ls -la out; tail -30 out/$S.txt
           for i in 1 2 3 4 5; do gh release upload wisp-art out/* --clobber && break; sleep $((RANDOM % 8 + 3)); done

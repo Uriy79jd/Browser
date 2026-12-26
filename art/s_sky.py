@@ -40,7 +40,7 @@ def seamat(deep, foam=1.0, fog=None, rough=0.06):
 def storm(fine):
     ocean('sea', (0, 34, 0), 80, 1024 if fine else 640, 0.85, 9, 4, seamat(0x0A1A20, 1.0, (70, (0.13, 0.17, 0.21), 8, 1.0)), 1.0)
     cloudsea(16, 4.0, 0.085, 0.80, 0.85, 5.0, None, size=(150, 130), at=(0, 62), color=(0.90, 0.94, 1.0), aniso=0.3); plainworld(lambda g: g.ramp(g.math('MAXIMUM', g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.0), [(0, (0.46, 0.50, 0.48)), (0.07, (0.24, 0.29, 0.32)), (0.35, (0.07, 0.09, 0.12)), (1, (0.10, 0.13, 0.17))]), 0.8); sun(26, 24, 2.6, (0.86, 0.93, 1.0), 4.0)
-    haze(0.004, (0.8, 0.88, 0.95), 0.3, (150, 130, 5), (0, 62, 2.2)); camera((0, -3.5, 1.9), (0, 12, 4.4), 26); exposure(0.75); return dict(OPT)
+    haze(0.004, (0.8, 0.88, 0.95), 0.3, (150, 130, 5), (0, 62, 2.2)); camera((0, -3.5, 1.9), (0, 12, 4.4), 26); exposure(0.75); return dict(OPT, spp=70)
 def rain(fine):
     n = 760 if fine else 480; H = range_(n, 9, lambda x, y: -0.02 + sstep(0.26, 0.70, y + 0.10 * np.abs(x - 0.5)) * (0.04 + 0.20 * fbm(x * 4 + 5, y * 4, 7, 0.5, seed=61, ridge=True)), 120, talus=1.1) * 34; k = sstep(0.15, 0.30, np.linspace(0, 1, n))[:, None]; H = H * k - 0.6 * (1 - k); from s_grow import pines, leafy
     def hill(g): p = g.pos(); return aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g.step(g.noise(1.4, 8, 0.65, p), 0.4, 0.65), 0x16301F, 0x3C5A34), Roughness=0.9, Normal=g.bump(g.noise(5, 8, 0.75, p), 1.0, 0.5)), 34.0, (0.34, 0.44, 0.40), 4.0, 1.0)
