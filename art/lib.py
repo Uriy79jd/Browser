@@ -4,6 +4,7 @@ from mathutils import Vector, Matrix, Euler
 D = bpy.data
 TAU = math.tau
 WIDE = False
+def WIDE_(): return WIDE
 def wd(a, b):
     """One number for a tall picture, another for a wide one."""
     return b if WIDE else a

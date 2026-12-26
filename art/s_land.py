@@ -86,8 +86,8 @@ def lanterns(fine):
     m = material('paper', paper); kinds = []
     for i in range(4):
         v, f = lathe(prof, 64); a = np.arctan2(v[:, 1], v[:, 0]); r = 1 + 0.03 * np.sin(a * 4 + i) + 0.018 * np.sin(a * 9 + i * 2 + v[:, 2] * 5); v[:, 0] *= r; v[:, 1] *= r; kinds.append(mesh(f'lan{i}', v, f, m)); 
-    rng = np.random.default_rng(12); n = 230; y = 9 + 60 * rng.random(n) ** 1.4; x = (rng.random(n) - 0.5) * (y * 0.75 + 1.5); z = 0.6 + rng.random(n) ** 1.1 * (y * 0.78 + 2.0); keep = ~((np.abs(x / y) < 0.10) & (z / y > 0.25) & (z / y < 0.52) & (y < 20)); P = np.stack([x, y, z], 1)[keep]
-    P = np.concatenate([P, [(-1.55, 6.6, 1.3), (1.75, 8.4, 5.0), (1.5, 9.6, 1.0)]]); k = len(P); scatter('lanterns', kinds, P, np.stack([rng.normal(0, 0.10, k), rng.normal(0, 0.10, k), rng.random(k) * TAU], 1), 0.62 + 0.2 * rng.random(k), tag=3)
+    rng = np.random.default_rng(12); n = wd(230, 520); y = 9 + 60 * rng.random(n) ** 1.4; x = (rng.random(n) - 0.5) * (y * wd(0.75, 1.85) + 1.5); z = 0.6 + rng.random(n) ** 1.1 * (y * 0.78 + 2.0); keep = ~((np.abs(x / y) < 0.10) & (z / y > 0.25) & (z / y < 0.52) & (y < 20)); keep = keep & ~((x / y > 0.02) & (x / y < 0.76) & (z / y > 0.24) & (z / y < 0.78)) if WIDE_() else keep; P = np.stack([x, y, z], 1)[keep]
+    P = np.concatenate([P, wd([(-1.55, 6.6, 1.3), (1.75, 8.4, 5.0), (1.5, 9.6, 1.0)], [(-4.6, 6.6, 1.2), (-5.6, 8.4, 4.6), (4.9, 7.4, 1.0), (1.2, 10.5, 1.1)])]); k = len(P); scatter('lanterns', kinds, P, np.stack([rng.normal(0, 0.10, k), rng.normal(0, 0.10, k), rng.random(k) * TAU], 1), 0.62 + 0.2 * rng.random(k), tag=3)
     h = 500; yy, xx = np.meshgrid(np.linspace(0, 1, h), np.linspace(0, 1, h), indexing='ij'); H = (fbm(xx * 5 + 3, yy * 2.5, 7, 0.52, seed=14, ridge=True) * 14 - 2.5) * sstep(0.0, 0.35, yy) - 0.6
     sheet('hills', H, 240, 90, material('hill', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x0A0C16, Roughness=1.0), 120.0, (0.10, 0.075, 0.20), 20, 0.75)), at=(0, 118, 0)); water('lake', 150, (0, 60, -0.25), 0x03060F, 0.03, 0.10, 1.6, (1, 2.4, 1))
     def dusk(g):
