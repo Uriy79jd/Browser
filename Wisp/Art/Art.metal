@@ -80,10 +80,10 @@ fragment float4 platePass(Screen in [[stage_in]], constant PlateUniforms &u [[bu
     float blur = u.lift * 3.0; float3 c;
     if (u.drift > 0.0 && m.a > 0.004) {                                                // the sky slides, and quietly starts over
         float k = fract(t * 0.022), k2 = fract(k + 0.5), w = abs(k * 2.0 - 1.0); float2 d = float2(1.0, -0.10) * u.drift * 0.060 * m.a;
-        c = mix(plate.sample(smooth, p + off - d * (k - 0.5), bias(blur)).rgb, plate.sample(smooth, p + off - d * (k2 - 0.5), bias(blur)).rgb, w);
-    } else c = plate.sample(smooth, p + off, bias(blur)).rgb;
+        c = mix(plate.sample(smooth, p + off - d * (k - 0.5), level(blur)).rgb, plate.sample(smooth, p + off - d * (k2 - 0.5), level(blur)).rgb, w);
+    } else c = plate.sample(smooth, p + off, level(blur)).rgb;
     if (u.shine > 0.0) {                                                                // stars, lamps and wet light breathe a little
-        float3 calm = plate.sample(smooth, p, bias(4.5)).rgb; float l = dot(max(c - calm, 0.0), float3(0.35)); c += c * l * u.shine * (noise2(p * float2(70.0, 140.0) + t * 1.3) - 0.42) * 2.4;
+        float3 calm = plate.sample(smooth, p, level(4.5)).rgb; float l = dot(max(c - calm, 0.0), float3(0.35)); c += c * l * u.shine * (noise2(p * float2(70.0, 140.0) + t * 1.3) - 0.42) * 2.4;
         c *= 1.0 + u.shine * 0.05 * (noise2(p * 3.0 + t * 0.55) - 0.5);
     }
     if (u.sheen > 0.0) { float s = p.x * 0.8 + p.y - 0.5 - 1.9 * sin(t * 0.11 + u.tilt.x); c += c * u.sheen * 0.22 * exp(-s * s * 9.0); }       // light passing over silk and stone

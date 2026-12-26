@@ -51,17 +51,19 @@ enum Control {
     /// Works out a change from what was said, or gives nil when it isn't about the app.
     static func read(_ text: String) -> Order? {
         let whole = tidy(text); guard whole.count > 3, !ask.contains(where: whole.hasPrefix) else { return nil }
-        if let one = single(whole) { return one }
         // "darken websites and turn off the sounds"
         let parts = whole.replacingOccurrences(of: " and then ", with: ",").replacingOccurrences(of: " and ", with: ",").replacingOccurrences(of: " then ", with: ",").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        guard parts.count > 1, parts.count < 6 else { return nil }
-        let all = parts.compactMap(single); guard all.count == parts.count else { return nil }
+        let all = parts.count > 1 && parts.count < 6 ? parts.compactMap(single) : []
+        guard all.count > 1, all.count == parts.count, Set(all.map(\.title)).count > 1 else { return single(whole) }
         return Order(title: "Make \(all.count) changes", icon: "slider.horizontal.3", stays: true, said: all.compactMap(\.said).joined(separator: " "), prepare: { let backs = all.map { $0.prepare?() }; return { for b in backs.reversed() { b?() } } }) { for o in all { o.run() } }
     }
 
     static func tidy(_ text: String) -> String {
         var s = " " + text.lowercased().replacingOccurrences(of: "’", with: "'").trimmingCharacters(in: CharacterSet(charactersIn: " .!?\n")) + " "
-        for w in [" " + Style.shared.marvin.lowercased() + " ", " " + Style.shared.marvin.lowercased() + ", ", " hey ", " please ", " can you ", " could you ", " would you ", " will you ", " i want you to ", " i'd like you to ", " just ", " for me "] { s = s.replacingOccurrences(of: w, with: " ") }
+        let name = Style.shared.marvin.lowercased()
+        for lead in [" hey " + name + ", ", " hey " + name + " ", " ok " + name + " ", " " + name + ", ", " " + name + " please ", " " + name + " can you "] where s.hasPrefix(lead) { s = " " + s.dropFirst(lead.count) }
+        if s.hasSuffix(", " + name + " ") { s = String(s.dropLast(name.count + 3)) + " " }
+        for w in [" hey ", " please ", " can you ", " could you ", " would you ", " will you ", " i want you to ", " i'd like you to ", " just ", " for me "] { s = s.replacingOccurrences(of: w, with: " ") }
         return s.trimmingCharacters(in: .whitespaces)
     }
 

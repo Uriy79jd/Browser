@@ -60,7 +60,7 @@ final class WispTests: XCTestCase {
     /// The panel keeps the buttons you chose, and Marvin is never in a private tab.
     func testPanel() {
         let s = Style.shared, was = s.quick; s.quick = [.find, .share]; XCTAssertEqual(UserDefaults.standard.stringArray(forKey: "quick"), ["find", "share"]); s.quick = was
-        s.hubAsk = true; s.hushed = true; XCTAssertFalse(s.asks); XCTAssertEqual(s.world.id, "private"); XCTAssertNil(Order.match("remember that I like tea")); s.hushed = false; XCTAssertTrue(s.asks); XCTAssertNotNil(Order.match("remember that I like tea"))
+        s.here = true; s.hubAsk = true; s.hushed = true; XCTAssertFalse(s.asks); XCTAssertEqual(s.world.id, "private"); XCTAssertNil(Order.match("remember that I like tea")); s.hushed = false; XCTAssertTrue(s.asks); XCTAssertNotNil(Order.match("remember that I like tea"))
     }
 
     /// A photo becomes a theme with colours of its own, and text you can read on it.

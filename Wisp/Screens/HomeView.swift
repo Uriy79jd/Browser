@@ -32,7 +32,7 @@ struct HomeView: View {
                 Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).foregroundStyle(style.soft)
                 Spacer()
             }
-            .shadow(color: style.world.dark ? .black.opacity(0.30) : .clear, radius: 7).padding(.top, wide ? 4 : 18).arrive(0, on).allowsHitTesting(false)
+            .shadow(color: style.world.dark ? .black.opacity(0.55) : .white.opacity(0.45), radius: 9).padding(.top, wide ? 4 : 18).arrive(0, on).allowsHitTesting(false)
 
             if browser.isPrivate {
                 VStack(spacing: 26) {

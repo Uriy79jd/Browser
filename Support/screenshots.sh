@@ -40,18 +40,17 @@ one)      # everything that matters just now, on a single phone
   shot() { local n=$1 w=$2; shift 2; xcrun simctl terminate "$ID" com.camren.wisp 2>/dev/null || true
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
   shot 0-warm 20 -demo home -world balloons
-  for w in dawn day dusk ember cotton pearl night rain storm peaks lanterns tide koi reef dunes meadow lavender grove bamboo snowfall blossom maple city arcade orbit lava glass blush plum ink foil marble agate crest mint paper contour facets; do shot "n-$w" 5 -demo home -world $w; done
+  for w in dawn meadow storm orbit lavender arcade; do shot "n-$w" 6 -demo home -world $w; done
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks
   cp shots/* "$OUT/"; send looks
   shot n-customize 7 -demo customize -world crest
   shot n-settings 7 -demo settings -world crest
   xcrun simctl terminate "$ID" com.camren.wisp || true
-  xcrun simctl io "$ID" recordVideo --codec h264 --force shots/move.mp4 & REC=$!
-for w in rain snowfall blossom reef lanterns; do xcrun simctl terminate "$ID" com.camren.wisp || true; xcrun simctl launch "$ID" com.camren.wisp -demo home -world $w -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 7; done; kill -INT $REC; wait $REC || true
   cp shots/* "$OUT/"; send shots
-  xcrun simctl io "$ID" recordVideo --codec h264 --force "$OUT/store.mp4" & REC=$!
-  ui testPanel; kill -INT $REC; wait $REC || true; send store ;;
+  xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
+  ui testPanel; kill -INT $REC; wait $REC || true
+  avconvert --source /tmp/store.mp4 --output "$OUT/store.mp4" --preset Preset960x540 --replace || true; ls -la /tmp/store.mp4 "$OUT/store.mp4"; send store ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
   xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100

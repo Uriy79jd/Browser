@@ -39,8 +39,8 @@ struct World: Identifiable, Equatable {
     var step: UInt32 { photo ? ink : Self.lightStep.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
 
     // where the picture is light, low down behind the labels and at the very bottom
-    static let lightFoot: Set<String> = ["agate", "arcade", "balloons", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "ember", "foil", "marble", "mint", "orbit", "paper", "pearl", "tide"]
-    static let lightStep: Set<String> = ["agate", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "ember", "foil", "koi", "lava", "marble", "mint", "pearl", "reef", "tide"]
+    static let lightFoot: Set<String> = ["agate", "balloons", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "ember", "foil", "marble", "mint", "paper", "pearl", "tide"]
+    static let lightStep: Set<String> = ["agate", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "foil", "marble", "mint", "pearl", "reef", "tide"]
     static func == (a: World, b: World) -> Bool { a.id == b.id && a.dark == b.dark }
 
     var colors: WorldColors {
@@ -81,13 +81,13 @@ struct World: Identifiable, Equatable {
         World(id: "cotton", name: "Cotton", line: "Clouds the color of candy", dark: false, ink: 0x35275A, accent: 0x7A3F9E, onAccent: 0xFFFFFF,
               sky: [0x9993D2, 0xBA9BD2, 0xE3D5E3, 0xF3E9EE, 0xF2EAEF, 0x8585D0, 0x8384D0], weather: [0.10, 0, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
         World(id: "storm", name: "Storm", line: "Rough sea, heavy sky", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
-              sky: [0x65798E, 0x8090A3, 0x707E89, 0xA9B3BE, 0xAAB3BD, 0x050A0F, 0x596F87], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
+              sky: [0x66798E, 0x8090A3, 0x7B8893, 0xA9B3BE, 0xAAB4BC, 0x0E151C, 0x5A7088], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
         World(id: "peaks", name: "Peaks", line: "Snowy mountains on still water", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
               sky: [0x879DB0, 0x99AAB7, 0x586573, 0xB0BFC8, 0xB3C0C7, 0x1C2833, 0x7F98AF], weather: [0.2, 0, 0.8, 0, 1, 0, 0.8, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 7),
         World(id: "orbit", name: "Orbit", line: "High above a blue planet", dark: true, ink: 0xF1F3FF, accent: 0x9CD4FF, onAccent: 0x070A20,
               sky: [0x090708, 0x070607, 0x0D0D0F, 0x3589C4, 0xB8C8D9, 0x000000, 0x1E79B4], weather: [0.3, 0, 1, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 8),
         World(id: "meadow", name: "Meadow", line: "Wildflowers and fireflies", dark: false, ink: 0x2E2416, accent: 0x7A5A12, onAccent: 0xFFFFFF,
-              sky: [0x9D9D9F, 0xDFD3C4, 0xA47E47, 0xEAC39A, 0xFFF4E3, 0x090A00, 0xA26A0C], weather: [0.2, 0, 0, 0, 1, 0, 0.8, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 9),
+              sky: [0x9D9D9F, 0xDFD2C4, 0xA27D47, 0xEDC6A1, 0xFFF4E3, 0x090A00, 0xA16A0E], weather: [0.2, 0, 0, 0, 1, 0, 0.8, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 9),
         World(id: "snowfall", name: "Snowfall", line: "Quiet pines, slow snow", dark: true, ink: 0xF3F7FF, accent: 0xBFD8FF, onAccent: 0x14253C,
               sky: [0x4C70AF, 0x5D7299, 0x222F4C, 0x899DC4, 0x90A2C4, 0x071023, 0x4A6DAE], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 3, 5, 7, 10], scene: 10),
         World(id: "blossom", name: "Blossom", line: "Cherry blossom, petals falling", dark: false, ink: 0x4A2433, accent: 0xB23A63, onAccent: 0xFFFFFF,
