@@ -27,7 +27,7 @@ struct TabsView: View {
                 }
                 .padding(.horizontal, 44).frame(width: full.width, height: shape.card.height).offset(y: shape.top)
             } else {
-                if let o = deck.origin { let f = deck.form(0, shape); Neck(from: o, card: f.rect, corner: f.corner, e: deck.birth(0), color: liquid) }
+                if let o = deck.origin { let f = deck.form(0, shape); Neck(from: o, card: f.rect, corner: f.corner, e: deck.enter.x, color: liquid, words: o.width > 100 && browser.current.url != nil ? browser.current.host : nil) }
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
                     if d > -3.6, d < 2.8 {
@@ -62,7 +62,7 @@ struct TabsView: View {
           // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
           VStack(spacing: 0) {
             Spacer(minLength: 0)
-            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(browser.grid && !deck.attached ? 1 : 0).allowsHitTesting(browser.grid && !deck.attached)
+            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(deck.buttonsIn).allowsHitTesting(browser.grid)
           }
         }
         .onAppear {
@@ -86,7 +86,7 @@ struct TabsView: View {
     /// The colour the first card is made of before its picture appears. It matches the bar.
     private var liquid: Color {
         let t = browser.current
-        if t.url == nil { return .white.opacity(style.world.dark ? 0.30 : 0.62) }
+        if t.url == nil { let s = Color(style.world.sky[1]); return style.world.dark ? s.mix(with: .white, by: 0.20) : s.mix(with: .white, by: 0.62) }
         return t.light ? Color(white: 0.985) : Color(white: 0.15)
     }
 

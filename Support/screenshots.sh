@@ -44,7 +44,7 @@ photos)
     sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null
   }
   shot 0-warm 25 -demo home
-  for at in 0.18 0.34 0.50 0.64 0.80; do shot 7-melt-$at 17 -demo melt -at $at -world peaks; done
+  for at in 0.10 0.26 0.44 0.66 0.82; do shot 7-melt-$at 17 -demo melt -at $at -world peaks; done
   xcrun simctl terminate "$ID" com.camren.wisp || true
   xcrun simctl io "$ID" recordVideo --codec h264 --force shots/pour.mp4 & REC=$!
   xcrun simctl launch "$ID" com.camren.wisp -demo pour -world peaks -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 24; kill -INT $REC; wait $REC || true

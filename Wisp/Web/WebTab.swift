@@ -421,7 +421,7 @@ extension WebTab: WKNavigationDelegate {
             let agent = wide ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(Self.system) Safari/605.1.15" : nil
             if webView.customUserAgent != agent, !((webView.customUserAgent ?? "").isEmpty && agent == nil) { webView.customUserAgent = agent }
             // New in iOS 27: tells every site not to sell or share your data.
-            if Style.shared.privacySignal, preferences.responds(to: NSSelectorFromString("setGlobalPrivacyControlEnabled:")) { preferences.setValue(true, forKey: "globalPrivacyControlEnabled") }
+            if Style.shared.privacySignal, !Self.signsIn(u), preferences.responds(to: NSSelectorFromString("setGlobalPrivacyControlEnabled:")) { preferences.setValue(true, forKey: "globalPrivacyControlEnabled") }
             if action.navigationType == .linkActivated { Browser.shared.followed(self, u) }
         }
         return (.allow, preferences)

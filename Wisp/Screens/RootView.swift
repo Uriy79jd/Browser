@@ -53,14 +53,14 @@ struct RootView: View {
                     VeilView(world: style.world, style: v.style, tint: v.tint, progress: browser.current.progress, opening: v.opening) { browser.veilOpened() }
                         .id(v.id).ignoresSafeArea().allowsHitTesting(!v.opening).transition(.asymmetric(insertion: .opacity, removal: .identity))
                 }
-                if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).transition(.opacity).zIndex(2) }
-                if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(3) }
+                if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).allowsHitTesting(browser.grid).transition(.opacity).zIndex(deck.arrived || deck.origin == nil ? 2 : 6.2) }
+                if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(deck.arrived || deck.origin == nil ? 3 : 6.3) }
                 if let b = browser.briefing { BriefView(brief: b, safe: safe).transition(.opacity.combined(with: .offset(y: 30))).zIndex(4) }
                 if browser.asking, let t = Optional(browser.current), t.url != nil {
                     AskView(tab: t, top: $askTop).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
-                if !browser.grid || deck.attached, browser.briefing == nil, !browser.asking {
-                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).allowsHitTesting(!browser.grid).transition(.opacity).zIndex(6)
+                if !browser.grid, browser.briefing == nil, !browser.asking {
+                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).modifier(StepAside(deck: deck, on: browser.rising)).transition(.opacity).zIndex(6)
                 }
             }
             droid.zIndex(browser.asking || browser.briefing != nil ? 5.5 : 6.5)
