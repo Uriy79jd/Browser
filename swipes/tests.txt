@@ -1,5 +1,12 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : Failed to not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
-Test Case '-[WispUITests.FlowTests testSwipes]' failed (53.873 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 00:05:18.799.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:05:18.800.
-Test Suite 'Selected tests' failed at 2026-12-26 00:05:18.800.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - opens two pages: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - left edge goes back: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - right edge goes forward: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - back again: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - and the right edge returns: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - sliding the other way comes back: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:116: error: -[WispUITests.FlowTests testSwipes] : XCTAssertTrue failed - swiping up from the bar draws the tabs out
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:117: error: -[WispUITests.FlowTests testSwipes] : Failed to tap "card-0" Any: No matches found for first query match sequence: `Descendants matching type Any` -> `Elements matching predicate '"card-0" IN identifiers'`, given input App element pid: 5263
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (197.329 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 01:18:39.041.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 01:18:39.089.
+Test Suite 'Selected tests' failed at 2026-12-26 01:18:39.093.
