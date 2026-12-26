@@ -6,12 +6,15 @@ struct PageView: View {
     var tab: WebTab
     var safe: UIEdgeInsets
     var collapsed: Bool
+    @State private var window = Room.window.size
+    private var room: Room { Room(full: window, safe: safe) }
     var body: some View {
         ZStack(alignment: .top) {
-            WebHost(tab: tab, insets: UIEdgeInsets(top: safe.top, left: 0, bottom: max(safe.bottom - 8, 10) + 66, right: 0))
+            WebHost(tab: tab, insets: UIEdgeInsets(top: safe.top, left: room.left, bottom: max(safe.bottom - 8, 10) + 66, right: room.right))
             // The strip under the clock, in the page's own colour.
             edge.frame(height: safe.top).allowsHitTesting(false)
-            IslandDrop(pull: tab.pull, busy: tab.refreshing, top: safe.top)
+            if room.sided { edge.frame(width: room.column).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: room.trailing ? .trailing : .leading).allowsHitTesting(false) }
+            IslandDrop(pull: tab.pull, busy: tab.refreshing, top: safe.top).offset(x: (room.left - room.right) / 2)
             if let f = tab.failure { FailureView(tab: tab, failure: f, safe: safe).transition(.opacity) }
         }
         .animation(.easeInOut(duration: 0.3), value: tab.failure)
@@ -101,7 +104,7 @@ struct FailureView: View {
                 }
                 .padding(.top, 10)
             }
-            .padding(.horizontal, 34).padding(.top, UIScreen.main.bounds.height * 0.30).shadow(color: s.world.dark ? .black.opacity(0.45) : .clear, radius: 8)
+            .padding(.horizontal, 34).padding(.top, Room.window.height * 0.30).shadow(color: s.world.dark ? .black.opacity(0.45) : .clear, radius: 8)
         }
         .foregroundStyle(s.ink)
     }

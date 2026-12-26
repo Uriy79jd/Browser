@@ -100,7 +100,7 @@ final class WebTab: NSObject, Identifiable {
             c.applicationNameForUserAgent = "Version/\(Self.system) Mobile/15E148 Safari/604.1"
         } else { c.userContentController = WKUserContentController() }      // a window opened by a page gets rules of its own, not its opener's
         c.userContentController.add(PageMessages.shared, contentWorld: Scripts.world, name: "wisp")
-        let w = PageWeb(frame: UIScreen.main.bounds, configuration: c)
+        let w = PageWeb(frame: Room.window, configuration: c)
         w.navigationDelegate = self; w.uiDelegate = self
         w.allowsBackForwardNavigationGestures = true
         w.isFindInteractionEnabled = true
@@ -306,10 +306,10 @@ final class WebTab: NSObject, Identifiable {
     /// Straight off the screen, moving parts included, and done before the next frame.
     @discardableResult func grab(_ width: CGFloat = 300) -> Bool {
         guard let web, web.window != nil, web.bounds.width > 0 else { return false }
-        let k = width / web.bounds.width, top = insets.top, size = CGSize(width: width, height: max(100, web.bounds.height - top) * k)
+        let seen = max(100, web.bounds.width - insets.left - insets.right), k = width / seen, top = insets.top, size = CGSize(width: width, height: max(100, web.bounds.height - top) * k)
         let f = UIGraphicsImageRendererFormat(); f.scale = 2.5; f.opaque = true
         var drawn = false
-        let i = UIGraphicsImageRenderer(size: size, format: f).image { _ in drawn = web.drawHierarchy(in: CGRect(x: 0, y: -top * k, width: width, height: web.bounds.height * k), afterScreenUpdates: false) }
+        let i = UIGraphicsImageRenderer(size: size, format: f).image { _ in drawn = web.drawHierarchy(in: CGRect(x: -insets.left * k, y: -top * k, width: web.bounds.width * k, height: web.bounds.height * k), afterScreenUpdates: false) }
         guard drawn, !i.blank else { return false }
         keep(i)
         return true
@@ -319,7 +319,7 @@ final class WebTab: NSObject, Identifiable {
         if grab(width) { return }
         guard let web, web.window != nil, web.bounds.width > 0 else { return }
         let c = WKSnapshotConfiguration()
-        c.rect = CGRect(x: 0, y: insets.top, width: web.bounds.width, height: max(100, web.bounds.height - insets.top))
+        c.rect = CGRect(x: insets.left, y: insets.top, width: max(100, web.bounds.width - insets.left - insets.right), height: max(100, web.bounds.height - insets.top))
         c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
         if let s = try? await web.takeSnapshot(configuration: c) { keep(s) }
     }

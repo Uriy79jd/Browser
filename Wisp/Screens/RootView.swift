@@ -18,6 +18,7 @@ struct RootView: View {
     @State private var holding: Task<Void, Never>?
     @State private var petted = false
     private var style: Style { .shared }
+    private var room: Room { Room(full: full, safe: safe) }
 
     var body: some View {
         let page = !browser.isHome && !browser.grid, still = !browser.turning && browser.sliding == 0 && browser.side == 0 && browser.squeeze == 0 && browser.lift == 0 && !browser.grid
@@ -26,7 +27,7 @@ struct RootView: View {
         let stand = (browser.grid || browser.rising) && deck.origin != nil && browser.current.url != nil && browser.current.snapshot != nil && flight == .none
         let far = full.width + 14, round: CGFloat = still ? 0 : 44
         ZStack {
-            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { _ in measure() }.ignoresSafeArea().ignoresSafeArea(.keyboard)
+            Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { _ in measure(); for wait in [0.05, 0.3, 0.8] { after(wait) { measure() } } }.ignoresSafeArea().ignoresSafeArea(.keyboard)
 
             SkyView(world: style.world, paused: page && still && browser.veil == nil && browser.briefing == nil && !browser.searching && browser.sheet == nil,
                     lift: browser.searching ? 0.5 : browser.grid ? 0.8 : 0, dim: 0, touch: touch)
@@ -65,7 +66,7 @@ struct RootView: View {
                 if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(deck.pouring ? 6.3 : 3) }
                 if let b = browser.briefing { BriefView(brief: b, safe: safe).transition(.opacity.combined(with: .offset(y: 30))).zIndex(4) }
                 if browser.asking {
-                    Hub(tab: browser.current, full: full, top: $askTop).id(browser.currentID).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
+                    Hub(tab: browser.current, room: room, top: $askTop).id(browser.currentID).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
                 if browser.briefing == nil, !browser.asking {
                     Bar(panelTop: $panelTop, deck: deck, full: full, safe: safe, openGrid: openGrid, rise: riseTabs, drop: dropTabs).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
@@ -145,27 +146,30 @@ struct RootView: View {
     static let perch = 0.352
 
     private var spot: Spot {
-        let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : Self.perch)
-        if !style.welcomed, !style.here { return Spot(x: w / 2, y: -big, size: big * 0.7, shown: false) }
-        if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
-        if style.alone || browser.isPrivate { return Spot(x: w / 2, y: at, size: big * 0.9, shown: false) }       // private means private
+        let r = room, broad = r.broad, w = r.area.maxX, m = r.mid, h = full.height, big = broad ? min(full.width * 0.42, h * 0.58, 400) : min(r.area.width * 0.92, h * 0.46, 400), wide = r.low, at = h * (wide || broad ? 0.46 : Self.perch), own = broad ? r.half : m
+        if !style.welcomed, !style.here { return Spot(x: own, y: -big, size: big * 0.7, shown: false) }
+        if !style.welcomed { return naming ? Spot(x: own, y: h * (broad ? 0.30 : 0.32), size: big * (broad ? 0.62 : 0.72)) : Spot(x: own, y: at, size: big) }
+        if style.alone || browser.isPrivate { return Spot(x: own, y: at, size: big * 0.9, shown: false) }       // private means private
         if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
         if browser.grid {        // the cards have the screen to themselves, so he fades where he stands
-            if browser.isHome { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, shown: false) }
+            if browser.isHome { return Spot(x: own, y: at, size: wide ? h * 0.62 : big, shown: false) }
             return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: browser.seat == .zero ? h - 60 : browser.seat.midY, size: 94, shown: false, tucked: true, weight: 1.15)
         }
         if browser.asking {
             if !style.hubAsk { return Spot(x: 58, y: h + 90, size: 80, shown: false) }
-            return Spot(x: 58 + max(0, (w - 580) / 2), y: max(askTop, safe.top) + 45, size: 92, weight: 1.15)
+            return Spot(x: Hub.frame(r).minX + 48, y: max(askTop, safe.top) + 45, size: 92, weight: 1.15)
+        }
+        if browser.searching, r.sided {        // the list needs the height, so he waits in the column, under the clock
+            return Spot(x: r.trailing ? full.width - r.column / 2 : r.column / 2, y: broad ? 170 : 214, size: 92, cloud: .below, weight: 1.15)
         }
         if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, cloud: .left, weight: 1.1) }
-        if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: at, size: big) }
-        if browser.atStart { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, cloud: .below) }
-        if browser.current.failure != nil { return Spot(x: w / 2, y: at, size: big * 0.86) }
+        if let v = browser.veil, !v.opening { return Spot(x: m, y: at, size: big) }
+        if browser.atStart { return Spot(x: own, y: at, size: wide ? h * 0.62 : big, cloud: .below) }
+        if browser.current.failure != nil { return Spot(x: m, y: broad ? h * 0.30 : at, size: big * (broad ? 0.7 : 0.86)) }
         if !style.marvinOnPages { return Spot(x: w - 40, y: h + 90, size: 80, shown: false) }
-        let seat = browser.seat == .zero ? CGRect(x: w - 66, y: h - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.seat
-        if browser.collapsed { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, tucked: true, cloud: .over, weight: 1.25) }
-        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, tucked: true, cloud: .above, weight: 1.15)
+        let seat = browser.seat == .zero ? CGRect(x: r.sided ? (r.trailing ? full.width - r.column / 2 : r.column / 2) - 26 : w - 66, y: h - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.seat
+        if browser.collapsed, !r.sided { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, tucked: true, cloud: .over, weight: 1.25) }
+        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, tucked: true, cloud: r.sided && r.trailing ? .left : .above, weight: 1.15)
     }
 
     /// In the bar, the button underneath takes the taps.
@@ -268,7 +272,7 @@ struct RootView: View {
     // MARK: Into and out of the tab overview
 
     /// Pictures of pages leave out the strip under the clock, so they start just below it.
-    private var whole: CGRect { CGRect(x: 0, y: safe.top, width: full.width, height: full.height - safe.top) }
+    private var whole: CGRect { CGRect(x: room.left, y: safe.top, width: room.area.width, height: full.height - safe.top) }
 
     /// From a control, the cards pour out of it. From a pinch, the page itself shrinks down into its card.
     private func openGrid(_ from: CGRect?) {
@@ -402,17 +406,19 @@ struct TabPeek: View {
     var tab: WebTab?
     var full: CGSize
     var safe: UIEdgeInsets
+    private var room: Room { Room(full: full, safe: safe) }
     var body: some View {
+        let own = room.broad ? room.half : room.mid, size = room.broad ? min(full.width * 0.42, full.height * 0.58, 400) : min(room.area.width * 0.92, full.height * 0.46, 400), at = full.height * (room.broad || room.low ? 0.46 : RootView.perch)
         ZStack(alignment: .top) {
             if let tab, tab.url != nil {
                 tab.isPrivate ? Style.shared.pane : tab.edge.map { Color($0) } ?? tab.tint.map { Color($0) } ?? (tab.light ? .white : Color(0x121212))
-                if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill().frame(width: full.width, height: max(0, full.height - safe.top), alignment: .top).clipped().offset(y: safe.top) }
+                if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill().frame(width: room.area.width, height: max(0, full.height - safe.top), alignment: .top).clipped().position(x: room.mid, y: safe.top + max(0, full.height - safe.top) / 2) }
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
                 WorldPicture(world: Style.shared.world, tall: true).frame(width: full.width, height: full.height).clipped()
-                if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: full.width / 2, y: full.height * RootView.perch) } else if Style.shared.here {
-                MarvinStill(look: Look()).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
-                    .position(x: full.width / 2, y: full.height * RootView.perch)
+                if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: own, y: at) } else if Style.shared.here {
+                MarvinStill(look: Look()).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: size, height: size)
+                    .position(x: own, y: at)
                 }
             }
         }

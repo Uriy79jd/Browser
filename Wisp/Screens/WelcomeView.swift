@@ -13,9 +13,11 @@ struct WelcomeView: View {
     static var poked: () -> Void = {}
 
     var body: some View {
+        let room = Room(full: full, safe: safe)
         ZStack {
             if step == 0 { Color.clear.contentShape(.rect).ignoresSafeArea().onTapGesture { wake() }.accessibilityIdentifier("wake").accessibilityLabel("Wake \(style.marvin)").accessibilityAddTraits(.isButton) }
             VStack(spacing: 10) {
+                if room.broad { Spacer(minLength: 0) }
                 Group {
                     if step == 0 { heading("Someone is asleep here", "Tap to wake him.") }
                     else if step == 1 { heading("This is \(style.marvin)", "He sits in the bar while you browse. Tap him to ask about a page, or tell him what to do.") }
@@ -23,7 +25,7 @@ struct WelcomeView: View {
                     else { heading(name.isEmpty ? "Choose a theme" : "Choose a theme, \(name)", style.here ? "You can change it whenever you like." : "\(style.marvin) and all AI are off. You can turn him on in Customize.") }
                 }
                 .padding(.top, 34).transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 14)), removal: .opacity))
-                Spacer()
+                if room.broad { Spacer().frame(height: 26) } else { Spacer() }
                 if step == 2 {
                     TextField("Your name", text: $name).display(24, .medium).multilineTextAlignment(.center).textContentType(.givenName).textInputAutocapitalization(.words).autocorrectionDisabled().submitLabel(.done)
                         .focused($typing).onSubmit { next() }.frame(height: 62).padding(.horizontal, 24).glass(.capsule).padding(.horizontal, 28).padding(.bottom, 4).accessibilityIdentifier("name")
@@ -39,7 +41,9 @@ struct WelcomeView: View {
                             .accessibilityHint("Turns off everything AI").transition(.opacity)
                     }
                 }
+                if room.broad { Spacer(minLength: 0) }
             }
+            .padding(.bottom, room.broad ? 24 : 0).frame(maxWidth: 600).frame(maxWidth: .infinity).padding(.leading, room.broad ? full.width / 2 - safe.left : 0)     // open like a book, he has one half and this has the other
             .multilineTextAlignment(.center).opacity(on ? 1 : 0)
         }
         .foregroundStyle(style.ink)
@@ -76,7 +80,7 @@ struct WelcomeView: View {
         guard step == 0 else { return }
         let m = Marvin.shared
         m.rouse(); m.play(.stretch); Sounds.shared.wake(); Haptics.shared.arrive()
-        Motes.shared.pop(CGPoint(x: full.width / 2, y: full.height * 0.4), 40, force: 190)
+        Motes.shared.pop(CGPoint(x: Room(full: full, safe: safe).broad ? Room(full: full, safe: safe).half : Room(full: full, safe: safe).mid, y: full.height * 0.4), 40, force: 190)
         withAnimation(.spring(duration: 0.8, bounce: 0.2)) { step = 1 }
         Task { try? await Task.sleep(for: .seconds(1.7)); m.play(.wave); Sounds.shared.say(.hello); Haptics.shared.double() }
     }
