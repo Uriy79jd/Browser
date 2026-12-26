@@ -1,0 +1,122 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispTests" "-skip-testing:WispTests/WispTests/testRealListsCompile" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 13:01:11.766 xcodebuild[14074:46424] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-26 13:01:26.443799+0000 Wisp[14394:47332] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x10abe9080> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-26 13:01:26.576428+0000 Wisp[14394:48844] [EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:658   EnhanceDialogueProcessor has no tuning for unrecognized device type
+2026-12-26 13:01:26.576568+0000 Wisp[14394:48844] [EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:268   EnhanceDialogueProcessor() - Product does not have valid tuning at ''
+2026-12-26 13:01:26.576660+0000 Wisp[14394:48844] [EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:658   EnhanceDialogueProcessor has no tuning for unrecognized device type
+2026-12-26 13:01:26.576724+0000 Wisp[14394:48844] [EnhanceDialogueProcessor] EnhanceDialogueProcessor.cpp:268   EnhanceDialogueProcessor() - Product does not have valid tuning at ''
+2026-12-26 13:01:26.772496+0000 Wisp[14394:48703] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+2026-12-26 13:01:26.806365+0000 Wisp[14394:48703] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Connection has no local endpoint
+Test Suite 'Selected tests' started at 2026-12-26 13:01:29.509.
+Test Suite 'WispTests.xctest' started at 2026-12-26 13:01:29.512.
+Test Suite 'WispTests' started at 2026-12-26 13:01:29.513.
+Test Case '-[WispTests.WispTests testAddresses]' started.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.037 seconds).
+Test Case '-[WispTests.WispTests testContext]' started.
+Test Case '-[WispTests.WispTests testContext]' passed (0.007 seconds).
+Test Case '-[WispTests.WispTests testControl]' started.
+Test Case '-[WispTests.WispTests testControl]' passed (0.025 seconds).
+Test Case '-[WispTests.WispTests testFilters]' started.
+Test Case '-[WispTests.WispTests testFilters]' passed (0.003 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' started.
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' started.
+2026-12-26 13:01:30.947471+0000 Wisp[14394:48714] [error] building pipeline plane_color-ca15jbebaba2 took 1.289726 seconds
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.131 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' started.
+2026-12-26 13:01:31.781131+0000 Wisp[14394:48713] [AudioConverter]     AudioConverterOOP.cpp:1156  Failed to prepare AudioConverterService: -304
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testOrders]' started.
+Test Case '-[WispTests.WispTests testOrders]' passed (0.003 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' started.
+2026-12-26 13:01:31.816549+0000 Wisp[14394:48844] [aqme]        MEMixerChannel.cpp:5044  GetParameters unimplemented for param 14
+2026-12-26 13:01:31.817063+0000 Wisp[14394:48844] [aqme]        MEMixerChannel.cpp:5044  GetParameters unimplemented for param 14
+2026-12-26 13:01:33.200373+0000 Wisp[14394:47332] [availability] Failed to get or decode unavailable reasons
+2026-12-26 13:01:33.204080+0000 Wisp[14394:47332] [availability] Failed to get or decode unavailable reasons
+2026-12-26 13:01:33.204233+0000 Wisp[14394:47332] [availability] Failed to get or decode unavailable reasons
+2026-12-26 13:01:33.620342+0000 Wisp[14394:47332] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-26 13:01:34.086595+0000 Wisp[14394:47332] [Process] GPU process (0x15e6f4200) took 1.027733 seconds to launch
+2026-12-26 13:01:35.173080+0000 Wisp[14394:47332] [Process] Networking process (0x15e720180) took 1.448720 seconds to launch
+2026-12-26 13:01:35.460409+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-26 13:01:35.460646+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-26 13:01:35.460715+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-26 13:01:35.465584+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-26 13:01:35.465976+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-26 13:01:35.466107+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:35.466731+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:35.466820+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:35.467211+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:35.467428+0000 Wisp[14394:47332] [cfprefsd] WebContent[15140] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-26 13:01:36.641554+0000 Wisp[14394:48705] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-26 13:01:37.561880+0000 Wisp[14394:49263] [ResourceLoadStatistics] WebContent[15140] Unable to hide query parameters from script (missing data)
+Test Case '-[WispTests.WispTests testPageEdges]' passed (8.776 seconds).
+Test Case '-[WispTests.WispTests testPanel]' started.
+2026-12-26 13:01:40.590603+0000 Wisp[14394:49263] [ProcessSuspension] WebContent[15140] 0x10f068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[WispTests.WispTests testPanel]' passed (0.030 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' started.
+2026-12-26 13:01:40.609994+0000 Wisp[14394:49263] [ProcessSuspension] WebContent[15140] 0x10f068100 - [sessionID=1] WebProcess::markAllLayersVolatile: Failed to mark layers as volatile for webPageID=6
+2026-12-26 13:01:40.716146+0000 Wisp[14394:48703] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-26 13:01:40.716662+0000 Wisp[14394:48703] [ProcessSuspension] 0x15e71c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15140, error: (null)
+2026-12-2026-12-26 13:01:40.740940+0000 Wisp[14394:48712] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 15141 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 15141 does not exist}>
+26 13:01:40.738677+0000 Wisp[14394:47332] [Process] 0x15e6f4200 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-26 13:01:41.077635+0000 Wisp[14394:48712] [ProcessSuspension] 0x15e71c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15141, error: (null)
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.506 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' started.
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' started.
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testReadingAndRanking]' started.
+2026-12-26 13:01:42.972731+0000 Wisp[14394:47332] [Process] WebContent process (0x15e6c00c0) took 1.351098 seconds to launch
+2026-12-26 13:01:42.973882+0000 Wisp[14394:47332] [Process] GPU process (0x15e6f4200) took 1.345649 seconds to launch
+2026-12-26 13:01:43.074414+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-26 13:01:43.074671+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-26 13:01:43.123300+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-26 13:01:43.123543+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-26 13:01:43.123760+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-26 13:01:43.260721+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:43.260847+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.LSbEOG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:43.260939+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:43.303834+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-26 13:01:43.303947+0000 Wisp[14394:47332] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/F852F897-E237-4900-A00E-504F5C61EED1/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-26 13:01:44.426352+0000 Wisp[14394:49232] [availability] Failed to get or decode unavailable reasons
+2026-12-26 13:01:44.435563+0000 Wisp[14394:49232] [availability] Failed to get or decode unavailable reasons
+2026-12-26 13:01:44.442115+0000 Wisp[14394:49306] [availability] Failed to get or decode unavailable reasons
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (4.293 seconds).
+2026-12-26 13:01:45.889487+0000 Wisp[14394:49263] [ProcessSuspension] WebContent[15158] 0x112068100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' started.
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.006 seconds).
+Test Case '-[WispTests.WispTests testTaste]' started.
+Test Case '-[WispTests.WispTests testTaste]' passed (0.006 seconds).
+Test Case '-[WispTests.WispTests testThemes]' started.
+Test Case '-[WispTests.WispTests testThemes]' passed (0.070 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' started.
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.004 seconds).
+Test Suite 'WispTests' passed at 2026-12-26 13:01:45.979.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 15.925 (16.466) seconds
+Test Suite 'WispTests.xctest' passed at 2026-12-26 13:01:45.979.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 15.925 (16.468) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 13:01:45.980.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 15.925 (16.471) seconds
+2026-12-26 13:01:45.991260+0000 Wisp[14394:49263] [ProcessSuspension] WebContent[15158] 0x112068100 - [sessionID=1] WebProcess::markAllLayersVolatile: Failed to mark layers as volatile for webPageID=22
+2026-12-26 13:01:46.043205+0000 Wisp[14394:49306] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-26 13:01:46.164616+0000 Wisp[14394:49306] [ProcessSuspension] 0x15e71c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15158, error: (null)
+2026-12-26 13:01:47.179 xcodebuild[14074:46424] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 13:01:47.181 xcodebuild[14074:46424] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 13:01:47.186 xcodebuild[14074:46424] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 13:01:47.591 xcodebuild[14074:46424] [MT] IDETestOperationsObserverDebug: 36.192 elapsed -- Testing started completed.
+2026-12-26 13:01:47.591 xcodebuild[14074:46424] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 13:01:47.591 xcodebuild[14074:46424] [MT] IDETestOperationsObserverDebug: 36.192 sec, +36.192 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_13-01-11-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
