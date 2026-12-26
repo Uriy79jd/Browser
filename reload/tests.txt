@@ -5,3 +5,7 @@ Test Case '-[WispUITests.FlowTests testReload]' failed (101.596 seconds).
 Test Suite 'FlowTests' failed at 2026-12-26 00:06:46.345.
 Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:06:46.346.
 Test Suite 'Selected tests' failed at 2026-12-26 00:06:46.347.
+Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' passed (43.905 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 00:09:13.348.
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 00:09:13.349.
+Test Suite 'Selected tests' passed at 2026-12-26 00:09:13.349.
