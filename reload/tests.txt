@@ -1,11 +1,11 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:88: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - pull 0 reloads
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:88: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - pull 2 reloads
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:92: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - the button reloads
-Test Case '-[WispUITests.FlowTests testReload]' failed (101.596 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 00:06:46.345.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:06:46.346.
-Test Suite 'Selected tests' failed at 2026-12-26 00:06:46.347.
-Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' passed (43.905 seconds).
-Test Suite 'FlowTests' passed at 2026-12-26 00:09:13.348.
-Test Suite 'WispUITests.xctest' passed at 2026-12-26 00:09:13.349.
-Test Suite 'Selected tests' passed at 2026-12-26 00:09:13.349.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://en.m.wikipedia.org/wiki/Cloud pull 1: Reloads 0
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://en.m.wikipedia.org/wiki/Cloud pull 2: Reloads 1
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://en.m.wikipedia.org/wiki/Cloud pull 3: Reloads 1
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://en.m.wikipedia.org/wiki/Cloud the button: Reloads 2
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://www.apple.com pull 2: Reloads 1
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://www.apple.com pull 3: Reloads 2
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:84: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - https://www.apple.com the button: Reloads 3
+Test Case '-[WispUITests.FlowTests testReload]' failed (410.197 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 01:20:41.066.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 01:20:41.077.
+Test Suite 'Selected tests' failed at 2026-12-26 01:20:41.078.
