@@ -13,7 +13,9 @@ struct HomeView: View {
     private var browser: Browser { .shared }
 
     var body: some View {
-        let wide = full.width > full.height
+        let room = Room(full: full, safe: safe), wide = room.low, broad = room.broad
+        // Places in here are counted from the corner of the safe area.
+        let own = (broad ? room.half : room.mid) - safe.left, gap = max(24, full.width / 2 - safe.left)
         ZStack {
             Color.clear.contentShape(.rect)
                 .gesture(DragGesture(minimumDistance: 0).onChanged { g in
@@ -22,33 +24,33 @@ struct HomeView: View {
                     touch = p
                     Sounds.shared.pluck(1 - p.y, volume: 0.20, pan: Float(p.x) * 1.2 - 0.6)
                     guard !browser.isPrivate else { return }
-                    let c = CGPoint(x: full.width / 2, y: full.height * 0.37)
+                    let c = CGPoint(x: broad ? room.half : room.mid, y: full.height * (broad ? 0.46 : 0.37))
                     Marvin.shared.interest = CGPoint(x: max(-1, min(1, (g.location.x - c.x) / (full.width * 0.42))), y: max(-1, min(1, (c.y - g.location.y) / (full.height * 0.28))))
                 }.onEnded { _ in touch = nil; Marvin.shared.interest = nil })
                 .ignoresSafeArea()
 
             VStack(spacing: 6) {
+                if broad { Spacer(minLength: 0) }
+                VStack(spacing: 6) {
                 Text(browser.isPrivate ? "Private" : greeting).display(wide ? 24 : 34, .semibold).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 24).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
                 Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).foregroundStyle(style.soft)
-                Spacer()
+                }.shadow(color: style.world.dark ? .black.opacity(0.55) : .white.opacity(0.45), radius: 9).allowsHitTesting(false)
+                if broad, browser.isPrivate { notes.padding(.top, 24).fixedSize(horizontal: false, vertical: true) }
+                if broad, style.showFavorites, !browser.isPrivate { places.padding(.top, 30).frame(maxWidth: 440).allowsHitTesting(true) }
+                Spacer(minLength: 0)
             }
-            .shadow(color: style.world.dark ? .black.opacity(0.55) : .white.opacity(0.45), radius: 9).padding(.top, wide ? 4 : 18).arrive(0, on).allowsHitTesting(false)
+            .padding(.bottom, broad ? 60 : 0).padding(.leading, broad ? gap : 0)
+           .padding(.top, wide || broad ? 4 : 18).arrive(0, on).allowsHitTesting(broad)
 
             if browser.isPrivate {
                 VStack(spacing: 26) {
                     PrivateMark()
-                    if !wide {
-                        VStack(alignment: .leading, spacing: 16) {
-                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "clock.badge.xmark").frame(width: 24); Text("Your history and searches aren't saved") }
-                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "trash").frame(width: 24); Text("Cookies go when you close your private tabs") }
-                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
-                        }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
-                    }
-                }.position(x: full.width / 2, y: full.height * (wide ? 0.42 : 0.42)).arrive(2, on).allowsHitTesting(false)
+                    if !wide, !broad { notes }
+                }.position(x: own, y: full.height * 0.42 - (broad ? safe.top : 0)).arrive(2, on).allowsHitTesting(false)
             }
-            if !style.here, !browser.isPrivate { Clock().position(x: full.width / 2, y: full.height * (wide ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
-            if style.showFavorites, !browser.isPrivate, !wide {
-                VStack { Spacer(); places }.padding(.bottom, 92).arrive(3, on)
+            if !style.here, !browser.isPrivate { Clock().position(x: own, y: full.height * (wide || broad ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
+            if style.showFavorites, !browser.isPrivate, !wide, !broad {
+                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 92).arrive(3, on)
             }
         }
         .onAppear { on = true; resume() }
@@ -73,6 +75,13 @@ struct HomeView: View {
         }
     }
 
+    private var notes: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "clock.badge.xmark").frame(width: 24); Text("Your history and searches aren't saved") }
+            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "trash").frame(width: 24); Text("Cookies go when you close your private tabs") }
+            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
+        }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
+    }
     private var places: some View {
         let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8))
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 14) {

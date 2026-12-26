@@ -4,7 +4,7 @@ import WebKit
 /// The one panel for everything: ask Marvin, use the buttons you picked, and get to the rest of the app.
 struct Hub: View {
     var tab: WebTab
-    var full: CGSize
+    var room: Room
     @Binding var top: CGFloat
     @State private var talking = false          // the conversation is open
     @State private var draft = ""
@@ -19,9 +19,15 @@ struct Hub: View {
     private var style: Style { .shared }
     private var browser: Browser { .shared }
 
+    /// Where it stands from side to side. On a phone that opens like a book it keeps to one half, so the page stays in view.
+    static func frame(_ r: Room) -> CGRect {
+        let l = r.sided ? r.left : r.safe.left, e = r.full.width - (r.sided ? r.right : r.safe.right), w = min(e - l - 20, r.broad ? 440 : 560)
+        return CGRect(x: r.broad ? e - 10 - w : (l + e - w) / 2, y: 0, width: w, height: 0)
+    }
+
     var body: some View {
-        let ask = style.asks, page = tab.url != nil, order = ask ? Order.match(draft) : nil, low = full.height < 620, open = talking && !tab.talk.isEmpty
-        ZStack(alignment: .bottom) {
+        let ask = style.asks, page = tab.url != nil, order = ask ? Order.match(draft) : nil, low = room.full.height < 620, open = talking && !tab.talk.isEmpty
+        ZStack(alignment: room.broad ? .bottomTrailing : .bottom) {
             Color.black.opacity(0.10).ignoresSafeArea().onTapGesture { if typing { typing = false } else { leave() } }.accessibilityLabel("Close").accessibilityAddTraits(.isButton)
             VStack(alignment: .leading, spacing: 12) {
                 Capsule().fill(style.ink.opacity(0.22)).frame(width: 38, height: 5).frame(maxWidth: .infinity).padding(.top, -8).padding(.bottom, -6).accessibilityHidden(true)
@@ -43,7 +49,7 @@ struct Hub: View {
             .padding(16)
             .glassEffect(.regular.tint(style.pane.opacity(page ? 0.58 : 0.34)), in: .rect(cornerRadius: 36, style: .continuous))
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
-            .frame(maxWidth: 560)
+            .frame(maxWidth: room.broad ? 440 : 560)
             .padding(.horizontal, 10).padding(.bottom, 4)
             .offset(y: max(0, down))
             .animation(.spring(duration: 0.4, bounce: 0.15), value: typing)
@@ -165,7 +171,7 @@ struct Hub: View {
                     Color.clear.frame(height: 1).id("end")
                 }.padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxHeight: min(380, full.height * 0.42)).fixedSize(horizontal: false, vertical: tab.talk.count == 1 && (tab.talk.last?.reply.count ?? 0) < 420)
+            .frame(maxHeight: min(380, room.full.height * 0.42)).fixedSize(horizontal: false, vertical: tab.talk.count == 1 && (tab.talk.last?.reply.count ?? 0) < 420)
             .onChange(of: tab.talk.last?.reply) { _, _ in r.scrollTo("end", anchor: .bottom) }
             .onChange(of: tab.talk.last?.done) { _, _ in Task { try? await Task.sleep(for: .seconds(0.25)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }
             .onChange(of: tab.talk.count) { _, _ in Task { try? await Task.sleep(for: .seconds(0.45)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }

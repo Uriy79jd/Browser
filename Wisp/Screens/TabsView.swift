@@ -25,7 +25,7 @@ struct TabsView: View {
                         Text("Private tabs keep no history, and forget cookies when you close them.").label(16).foregroundStyle(style.soft).multilineTextAlignment(.center)
                     }
                 }
-                .padding(.horizontal, 44).frame(width: full.width, height: shape.card.height).offset(y: shape.top)
+                .padding(.horizontal, 44).frame(width: Room(full: full, safe: safe).area.width, height: shape.card.height).offset(x: Room(full: full, safe: safe).left, y: shape.top)
             } else {
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
@@ -73,7 +73,7 @@ struct TabsView: View {
             begin(); check()
         }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
-        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52); check(); begin() }        // out of the glasses button
+        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = browser.flip == .zero ? CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.flip; check(); begin() }        // out of the glasses button
     }
 
     /// Closes a tab. When there are none left, a new one opens by itself.

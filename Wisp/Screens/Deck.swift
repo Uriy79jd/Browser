@@ -4,21 +4,21 @@ import UIKit
 /// Where each card sits. The page in focus is centred, the next one overlaps it from the right, and older ones pile up at the left edge.
 struct DeckShape: Equatable {
     var card: CGSize, left: CGFloat, top: CGFloat, bottom: CGFloat
-    private var reach: Double, bend: Double
+    private var reach: Double, bend: Double, start: CGFloat
     private static let a = 0.45
 
     init(full: CGSize, safe: UIEdgeInsets) {
-        let tall = full.height > full.width, room = full.height - safe.top - 46 - max(safe.bottom, 12) - 54 - 22
-        let ratio: CGFloat = tall ? 2.0 : 0.62
-        var w = min(full.width * 0.735, 460)
+        let place = Room(full: full, safe: safe), wide = place.area.width, tall = full.height > full.width, room = full.height - safe.top - 46 - max(safe.bottom, 12) - 54 - 22
+        let ratio: CGFloat = tall ? max(1.2, min(2.0, full.height / wide * 0.92)) : 0.62      // a card is the shape of the page it stands for
+        var w = min(wide * 0.735, place.broad || tall && wide > 560 ? 600 : 460)
         if w * ratio > room { w = max(80, room / ratio) }
         card = CGSize(width: w, height: w * ratio)
-        left = (full.width - w) / 2; top = safe.top + 46 + max(0, room - w * ratio) * 0.42; bottom = top + w * ratio
+        start = place.left; left = (wide - w) / 2; top = safe.top + 46 + max(0, room - w * ratio) * 0.42; bottom = top + w * ratio
         reach = Double(max(left - 1, 1)) / log(1 + Self.a)
-        bend = log(max(1.5, (exp(Double(full.width * 0.70 - 1) / reach) - 1) / Self.a))
+        bend = log(max(1.5, (exp(Double(wide * 0.70 - 1) / reach) - 1) / Self.a))
     }
     /// `d` counts cards from the one in focus: 0 is centred, 1 is the next, -1 the one before.
-    func x(_ d: Double) -> CGFloat { 1 + reach * log(1 + Self.a * exp(bend * min(d, 4))) }
+    func x(_ d: Double) -> CGFloat { start + 1 + reach * log(1 + Self.a * exp(bend * min(d, 4))) }
     func scale(_ d: Double) -> CGFloat { 1 + 0.024 * max(-4, min(1.6, d)) }
     var slot: CGFloat { x(1) - x(0) }
     func rect(_ d: Double) -> CGRect {

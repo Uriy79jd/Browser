@@ -17,6 +17,7 @@ struct Bar: View {
     @FocusState private var typing: Bool
     @State private var began = Date.distantPast
     private var style: Style { .shared }
+    private var room: Room { Room(full: full, safe: safe) }
 
     var body: some View {
         let searching = browser.searching, home = browser.atStart, small = browser.collapsed && !home && !searching && !browser.grid && !browser.rising
@@ -30,7 +31,7 @@ struct Bar: View {
                     Matches(draft: browser.draft, words: words) { fill in browser.draft = fill }
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { panelTop = $0 }
                 }
-                .padding(.bottom, 72)
+                .padding(.bottom, 72).padding(.leading, room.left).padding(.trailing, room.right)
                 .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             }
             liquid(home: home, small: small, searching: searching)
@@ -40,6 +41,7 @@ struct Bar: View {
         .springs(.spring(duration: 0.55, bounce: 0.26), on: small)
         .springs(.spring(duration: 0.5, bounce: 0.22), on: home)
         .ignoresSafeArea(searching ? [] : .keyboard, edges: .bottom)
+        .ignoresSafeArea(.container, edges: room.sided ? .horizontal : [])        // the buttons stand in the column, beside the safe area
         .onChange(of: searching) { _, on in
             if on { Sounds.shared.open(); Haptics.shared.soft(); focus() } else { typing = false; words = [] }
         }
@@ -58,7 +60,7 @@ struct Bar: View {
 
     /// Everything made of glass, in one container so the pieces flow together by themselves.
     private func liquid(home: Bool, small: Bool, searching: Bool) -> some View {
-        let tab = browser.current, away = small || searching, size: CGFloat = small ? 30 : 52, t = deck.turn.x
+        let sided = room.sided, tab = browser.current, away = small && !sided || searching, size: CGFloat = small && !sided ? 30 : 52, t = deck.turn.x
         func ease(_ a: Double, _ b: Double) -> Double { Deck.smooth(a, b, t) }
         let grid = browser.grid, private_ = browser.showsPrivate, tapped = (deck.origin?.width ?? 99) < 60
         // The everyday buttons sink into the bar first. Once the card has let go, the buttons for the cards bud back out.
@@ -80,6 +82,32 @@ struct Bar: View {
                     }
                     .allowsHitTesting(false).accessibilityHidden(true).transition(.identity)
                 }
+                if sided {
+                    // iPhone Duo keeps its clock in a column down one side. The buttons stand at the foot of it, and the page has the rest to itself.
+                    VStack(spacing: 0) {
+                    Orb(icon: later ? (private_ ? "sunglasses.fill" : "sunglasses") : "chevron.left", label: grid ? (private_ ? "Show normal tabs" : "Show private tabs") : "Back", size: size, seen: later ? iconIn : iconOut, faded: away || home && !later) {
+                        if grid { flip() } else { self.back(tab) }
+                    }
+                    .contextMenu { if !home, !away, !grid { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
+                    .pageGlass(.circle, solid, later && private_ ? style.accent.opacity(0.35 * iconIn) : nil).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51, first > 0.98 { browser.flip = $0 } }
+                        .melted(first, size, sided ? .bottom : .trailing)
+
+                    Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", seen: tapped ? 1 - ease(0, 0.2) : iconOut, faded: away) { openGrid(browser.stack) }
+                        .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if deck.turn.x < 0.02 { browser.stack = $0 } }.melted(stack, size, sided ? .bottom : .leading)
+
+                    // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
+                    Orb(icon: "ellipsis", label: seated ? "\(style.marvin) and everything else" : "Menu", size: size, seen: later ? iconIn : iconOut, faded: away || seated && !later) { seated ? self.open() : menu() }
+                        .contextMenu { if !away, !grid { if seated, style.asks { Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } }; Button("Themes", systemImage: "paintpalette") { browser.sheet = .themes }; Button("Change the panel", systemImage: "square.grid.2x2") { browser.sheet = .panel }; Button("Settings", systemImage: "gearshape") { browser.sheet = .settings } } }
+                        .pageGlass(.circle, solid)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51, deck.turn.x < 0.02 { browser.seat = $0 } }
+                        .accessibilityIdentifier("seat").accessibilityHidden(grid)
+                        .overlay { if grid { more } }
+                        .melted(last, size, sided ? .bottom : .leading)
+                    }
+                    .padding(.bottom, -8).frame(width: room.column).frame(maxWidth: .infinity, alignment: room.trailing ? .trailing : .leading)
+                    address(tab, small: small, solid: solid, t: t).frame(maxWidth: room.broad ? 520 : .infinity).frame(maxWidth: .infinity)
+                        .padding(.leading, room.left + (room.trailing ? 14 : 0)).padding(.trailing, room.right + (room.trailing ? 0 : 14)).padding(.bottom, searching ? 10 : 2)
+                } else {
                 HStack(spacing: 0) {
                     Orb(icon: later ? (private_ ? "sunglasses.fill" : "sunglasses") : "chevron.left", label: grid ? (private_ ? "Show normal tabs" : "Show private tabs") : "Back", size: size, seen: later ? iconIn : iconOut, faded: away || home && !later) {
                         if grid { flip() } else { self.back(tab) }
@@ -98,7 +126,8 @@ struct Bar: View {
                         .overlay { if grid { more } }
                         .melted(last, size, .leading)
                 }
-                .padding(.horizontal, 14).padding(.bottom, searching ? 10 : 2)
+                .frame(maxWidth: full.width > 600 && !room.low ? 600 : .infinity).padding(.horizontal, 14).padding(.bottom, searching ? 10 : 2)
+                }
             }
             .frame(maxHeight: deck.pouring ? .infinity : nil, alignment: .bottom)      // only as tall as it needs to be, so it never lies over the page
         }
@@ -155,7 +184,7 @@ struct Bar: View {
                             Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).minimumScaleFactor(0.82).truncationMode(.middle)
                         }
                     }
-                    .padding(.leading, small ? 16 : home ? 20 : browser.isPrivate ? 12 : 16).padding(.trailing, small ? (seated ? 42 : 16) : home ? 20 : 38)
+                    .padding(.leading, small ? 16 : home ? 20 : browser.isPrivate ? 12 : 16).padding(.trailing, small ? (seated && !room.sided ? 42 : 16) : home ? 20 : 38)
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .opacity(old).blur(radius: 6 * (1 - old)).offset(y: -14 * (1 - old))

@@ -30,6 +30,7 @@ final class Browser {
     var seat = CGRect.zero              // Marvin's place in the bar, and the small bar he peeks over
     var pill = CGRect.zero
     var address = CGRect.zero           // the address, and the tabs button
+    var flip = CGRect.zero              // the button that turns the cards over to the private ones
     var stack = CGRect.zero
     /// Where the tab cards come from, and whether a finger is still drawing them out.
     @ObservationIgnored var origin: CGRect?
