@@ -1,0 +1,7 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:88: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - pull 0 reloads
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:88: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - pull 2 reloads
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:92: error: -[WispUITests.FlowTests testReload] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - the button reloads
+Test Case '-[WispUITests.FlowTests testReload]' failed (101.596 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 00:06:46.345.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:06:46.346.
+Test Suite 'Selected tests' failed at 2026-12-26 00:06:46.347.
