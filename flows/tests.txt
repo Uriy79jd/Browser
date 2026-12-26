@@ -2,3 +2,9 @@ Test Case '-[WispUITests.FlowTests testMarvinDoes]' passed (135.030 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 20:07:22.333.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 20:07:22.337.
 Test Suite 'Selected tests' passed at 2026-12-26 20:07:22.338.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:138: error: -[WispUITests.FlowTests testPanel] : XCTAssertFalse failed - pulled down, it goes back to the shelf
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:139: error: -[WispUITests.FlowTests testPanel] : Failed to not hittable: Button, {{20.0, 515.7}, {124.0, 204.3}}, label: 'Waterfall. Cool mist and mossy rock'
+Test Case '-[WispUITests.FlowTests testPanel]' failed (295.512 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 20:14:00.065.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 20:14:00.102.
+Test Suite 'Selected tests' failed at 2026-12-26 20:14:00.105.
