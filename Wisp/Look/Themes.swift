@@ -14,7 +14,7 @@ final class SkyCanvas: Canvas3 {
     private var wide = false
     override func layoutSubviews() {
         super.layoutSubviews()
-        let w = bounds.width > bounds.height
+        let w = bounds.width > bounds.height * 1.15
         if bounds.width > 20, w != wide { wide = w; if let world { load(world) } }
     }
     func show(_ w: World) {

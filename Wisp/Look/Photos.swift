@@ -111,9 +111,10 @@ struct PhotoBackdrop: View {
 struct WorldPicture: View {
     var world: World
     var tall = false
+    var wide = false
     var body: some View {
         if world.photo { if let i = Photos.shared.image(world.id, small: true) { Image(uiImage: i).resizable().scaledToFill() } else { Color(world.sky[1]) } }
-        else { Image((tall ? "home-" : "world-") + world.id).resizable().scaledToFill() }
+        else { Image((wide ? "wide-" : tall ? "home-" : "world-") + world.id).resizable().scaledToFill() }
     }
 }
 

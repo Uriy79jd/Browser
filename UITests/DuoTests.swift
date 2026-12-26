@@ -24,30 +24,41 @@ final class DuoTests: XCTestCase {
     }
     func testClosed() throws { launch("-demo", "home"); try fold(0); app.terminate(); tour("a") }
     func testOpen() throws { launch("-demo", "home"); sleep(3); try fold(180); app.terminate(); tour("b") }
-    func testWorlds() throws {
-        launch("-demo", "home"); sleep(3); try fold(180)
-        for w in ["arcade", "lava", "koi", "blossom", "orbit", "ink", "tide", "day", "glass", "reef"] { launch("-demo", "home", "-world", w); sleep(6); save("w-" + w); app.terminate() }
-    }
+    /// Stops one camera and starts the other, just before the phone is folded.
+    private func film(_ d: String) { ask("film-" + d, 160); note("film " + d) }
+    private func tap(_ x: Double, _ y: Double) { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap() }
 
     /// The film: used closed, opened in the middle of a page, used open, and closed again.
     func testFilm() throws {
-        launch("-demo", "home", "-world", "peaks"); try fold(0); app.terminate(); sleep(1)
-        ask("film-start", 80); note("start")
-        launch("-demo", "home", "-world", "peaks", "-dots", "YES"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); note("shown"); sleep(5)
-        let wiki = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Wikipedia'")).firstMatch; wiki.tap(); sleep(11)
-        app.swipeUp(velocity: .slow); sleep(2); app.swipeUp(velocity: .slow); sleep(2)
-        try fold(180, wait: 6)
+        launch("-demo", "search"); try fold(0); app.terminate(); launch("-demo", "search"); sleep(6)
+        if app.buttons["Continue"].exists { app.buttons["Continue"].tap(); sleep(2) }; app.terminate(); sleep(1)
+        launch("-demo", "home", "-world", "peaks", "-dots", "YES"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); sleep(6)
+        film("primary"); sleep(3)
+        any("address").tap(); let field = app.textFields["search"]; XCTAssertTrue(field.waitForExistence(timeout: 8)); sleep(1); note("type"); field.typeText("nasa.gov"); sleep(1); note("go"); field.typeText("\n"); sleep(12); note("read")
+        app.swipeUp(velocity: .slow); sleep(1); app.swipeUp(velocity: .slow); sleep(2); app.swipeDown(velocity: .slow); sleep(2); note("shut-end")
+        film("primary-1"); try fold(180, wait: 5); note("open")
         app.swipeUp(velocity: .slow); sleep(2); app.swipeDown(velocity: .slow); sleep(2)
-        any("seat").tap(); sleep(4)
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap(); sleep(2)
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch.tap(); sleep(4)
-        any("new").tap(); sleep(3)
-        if app.keyboards.firstMatch.exists { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.3)).tap(); sleep(2) }
-        sleep(3); app.buttons["Menu"].tap(); sleep(2)
-        let a = any("ask"); a.tap(); sleep(1); a.typeText("something calm with the ocean"); app.buttons["Ask"].tap(); sleep(4)
-        let c = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'choice-'")).firstMatch; if c.waitForExistence(timeout: 8) { c.tap() }; sleep(5)
-        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.12)).tap(); sleep(2)
-        if any("ask").exists { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.12)).tap() }; sleep(5)
-        try fold(0, wait: 6); note("end"); ask("film-stop", 200)
+        note("panel"); any("seat").tap(); sleep(3); tap(0.2, 0.5); sleep(2)
+        note("tabs"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch.tap(); sleep(3); any("new").tap(); sleep(3)
+        if app.keyboards.firstMatch.exists { tap(0.08, 0.3); sleep(2) }
+        note("home"); sleep(2); app.buttons["Menu"].tap(); sleep(2)
+        let a = any("ask"); a.tap(); sleep(1); note("ask"); a.typeText("something calm with the ocean"); app.buttons["Ask"].tap(); sleep(3); note("answer")
+        let c = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'choice-'")).firstMatch; if c.waitForExistence(timeout: 8) { c.tap() }; sleep(4)
+        tap(0.2, 0.12); sleep(2); if any("ask").exists { tap(0.2, 0.12) }; sleep(4); note("open-end")
+        film("primary"); try fold(0, wait: 5); note("shut"); sleep(1); app.buttons["Menu"].tap(); sleep(3); tap(0.3, 0.1); sleep(3); note("end"); ask("film-stop", 200)
+    }
+    func testExtra() throws {
+        launch("-demo", "home"); try fold(0); app.terminate(); launch("-demo", "tabs", "-world", "lanterns"); sleep(26); save("x-a-before"); sleep(7); save("x-a-tabs"); app.terminate()
+        launch("-demo", "themes", "-world", "koi"); sleep(5); app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil'")).firstMatch.tap(); sleep(4); save("x-a-theme"); app.terminate()
+        launch("-demo", "page"); sleep(16); save("x-a-page"); app.terminate()
+        launch("-demo", "welcome", "-world", "dawn"); sleep(6); any("wake").tap(); sleep(4); app.buttons["Hello, Marvin"].tap(); sleep(3); save("x-a-name"); app.terminate()
+        launch("-demo", "home"); sleep(2); try fold(180); app.terminate(); launch("-demo", "tabs", "-world", "lanterns"); sleep(26); save("x-b-before"); sleep(7); save("x-b-tabs"); app.terminate()
+        launch("-demo", "themes", "-world", "koi"); sleep(5); app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil'")).firstMatch.tap(); sleep(4); save("x-b-theme"); app.terminate()
+        launch("-demo", "page"); sleep(16); save("x-b-page"); app.terminate()
+        launch("-demo", "library"); sleep(5); save("x-b-library"); app.terminate(); launch("-demo", "settings"); sleep(5); save("x-b-settings"); app.terminate()
+    }
+    func testWorlds() throws {
+        launch("-demo", "home"); sleep(3); try fold(180)
+        for w in ["arcade", "lava", "koi", "contour", "peaks", "ember", "tide", "day", "glass", "grove", "lanterns", "balloons"] { launch("-demo", "home", "-world", w); sleep(6); save("w-" + w); app.terminate() }
     }
 }

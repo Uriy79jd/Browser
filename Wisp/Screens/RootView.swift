@@ -141,7 +141,7 @@ struct RootView: View {
 
     private struct Spot: Equatable { var x, y, size: CGFloat; var shown = true; var tucked = false; var cloud = Cloud.none; var weight = 1.0 }
     /// Where his thoughts float, seen from him.
-    private enum Cloud { case none, below, left, above, over }
+    private enum Cloud { case none, below, left, above, over, aside }
 
     /// How far down the screen he floats.
     static let perch = 0.352
@@ -149,6 +149,7 @@ struct RootView: View {
     private var spot: Spot {
         let r = room, broad = r.broad, w = r.area.maxX, m = r.mid, h = full.height, big = broad ? min(full.width * 0.42, h * 0.58, 400) : min(r.area.width * 0.92, h * 0.46, 400), wide = r.low, at = h * (wide || broad ? 0.46 : Self.perch), own = broad ? r.half : m
         if !style.welcomed, !style.here { return Spot(x: own, y: -big, size: big * 0.7, shown: false) }
+        if !style.welcomed, naming, r.sided, !broad { return Spot(x: own, y: h * 0.262, size: 96, weight: 1.1) }        // between the question and the keyboard
         if !style.welcomed { return naming ? Spot(x: own, y: h * (broad ? 0.30 : 0.32), size: big * (broad ? 0.62 : 0.72)) : Spot(x: own, y: at, size: big) }
         if style.alone || browser.isPrivate { return Spot(x: own, y: at, size: big * 0.9, shown: false) }       // private means private
         if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
@@ -170,7 +171,7 @@ struct RootView: View {
         if !style.marvinOnPages { return Spot(x: w - 40, y: h + 90, size: 80, shown: false) }
         let seat = browser.seat == .zero ? CGRect(x: r.sided ? (r.trailing ? full.width - r.column / 2 : r.column / 2) - 26 : w - 66, y: h - max(safe.bottom, 12) - 54, width: 52, height: 52) : browser.seat
         if browser.collapsed, !r.sided { return Spot(x: browser.pill == .zero ? w / 2 : browser.pill.maxX - 22, y: browser.pill == .zero ? seat.midY : browser.pill.midY, size: 58, tucked: true, cloud: .over, weight: 1.25) }
-        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, tucked: true, cloud: r.sided && r.trailing ? .left : .above, weight: 1.15)
+        return Spot(x: seat.midX, y: seat.midY + 0.5, size: 94, tucked: true, cloud: r.sided && r.trailing ? .aside : .above, weight: 1.15)
     }
 
     /// In the bar, the button underneath takes the taps.
@@ -213,6 +214,7 @@ struct RootView: View {
         let (at, puffs, side): (CGPoint, [CGPoint], Alignment) = switch s.cloud {
         case .below: (CGPoint(x: s.x, y: s.y + r * 0.42), [CGPoint(x: s.x - 5, y: s.y + r * 0.42 - 33), CGPoint(x: s.x + 3, y: s.y + r * 0.42 - 45)], .center)
         case .left: (CGPoint(x: s.x - r * 0.40, y: s.y - r * 0.02), [CGPoint(x: s.x - r * 0.33, y: s.y + 1), CGPoint(x: s.x - r * 0.25, y: s.y + 3)], .trailing)
+        case .aside: (CGPoint(x: s.x - 38, y: s.y - 62), [CGPoint(x: s.x - 40, y: s.y - 34), CGPoint(x: s.x - 31, y: s.y - 24)], .trailing)        // clear of the address and of the buttons above him
         case .over: (CGPoint(x: w / 2, y: s.y - 58), [CGPoint(x: s.x - 8, y: s.y - 30), CGPoint(x: s.x - 3, y: s.y - 20)], .center)
         default: (CGPoint(x: min(w - edge, s.x + 26), y: s.y - 66), [CGPoint(x: s.x - 5, y: s.y - 38), CGPoint(x: s.x + 1, y: s.y - 28)], .trailing)
         }
@@ -416,7 +418,7 @@ struct TabPeek: View {
                 if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill().frame(width: room.area.width, height: max(0, full.height - safe.top), alignment: .top).clipped().position(x: room.mid, y: safe.top + max(0, full.height - safe.top) / 2) }
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
-                WorldPicture(world: Style.shared.world, tall: true).frame(width: full.width, height: full.height).clipped()
+                WorldPicture(world: Style.shared.world, tall: true, wide: room.broad).frame(width: full.width, height: full.height).clipped()
                 if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: own, y: at) } else if Style.shared.here {
                 MarvinStill(look: Look()).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: size, height: size)
                     .position(x: own, y: at)
