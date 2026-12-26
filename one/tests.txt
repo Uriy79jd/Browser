@@ -1,5 +1,0 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:127: error: -[WispUITests.FlowTests testPanel] : XCTAssertFalse failed
-Test Case '-[WispUITests.FlowTests testPanel]' failed (130.330 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 05:39:35.303.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 05:39:35.328.
-Test Suite 'Selected tests' failed at 2026-12-26 05:39:35.328.
