@@ -30,7 +30,7 @@ struct HomeView: View {
                 .ignoresSafeArea()
 
             if broad {        // a breath of mist behind the words and behind him, so both can be read over any picture
-                let mist: Color = style.world.dark ? .black : .white
+                let mist: Color = style.world.openDark ? .black : .white
                 ForEach(0..<2, id: \.self) { i in
                     Ellipse().fill(RadialGradient(colors: [mist.opacity(i == 0 ? 0.40 : 0.26), mist.opacity(i == 0 ? 0.26 : 0.13), .clear], center: .center, startRadius: 0, endRadius: 200)).frame(width: 400, height: 400)
                         .scaleEffect(x: i == 0 ? 1.35 : 0.9, y: i == 0 ? 1.0 : 0.9).position(x: i == 0 ? gap + (room.area.maxX - safe.left - gap) / 2 : own, y: full.height * (i == 0 ? 0.31 : 0.46))
@@ -39,8 +39,8 @@ struct HomeView: View {
             VStack(spacing: 6) {
                 VStack(spacing: 6) {
                 Text(browser.isPrivate ? "Private" : greeting).display(wide ? 24 : 34, .semibold).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 24).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
-                Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).foregroundStyle(style.soft)
-                }.shadow(color: style.world.dark ? .black.opacity(0.55) : .white.opacity(0.45), radius: 9).allowsHitTesting(false)
+                Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).opacity(0.78)
+                }.foregroundStyle(broad ? Color(style.world.openInk) : style.ink).shadow(color: (broad ? style.world.openDark : style.world.dark) ? .black.opacity(0.55) : .white.opacity(0.45), radius: 9).allowsHitTesting(false)
                 if broad, browser.isPrivate { notes.padding(.top, 24).fixedSize(horizontal: false, vertical: true) }
                 if broad, style.showFavorites, !browser.isPrivate { places.padding(.top, 30).frame(maxWidth: 440).allowsHitTesting(true) }
                 Spacer(minLength: 0)
@@ -90,7 +90,7 @@ struct HomeView: View {
     }
     /// The names under the places. On an open phone they sit high up, in the greeting's colour; lower down the picture may need another.
     private var under: Color {
-        let ink = Room(full: full, safe: safe).broad ? style.world.ink : style.world.foot
+        let ink = Room(full: full, safe: safe).broad ? (World.shadedNames.contains(style.world.id) ? 0xFFFFFF : style.world.ink) : style.world.foot
         return ink == 0xFFFFFF || style.world.dark && ink != style.world.foot ? .white : Color(ink)
     }
     private var places: some View {
@@ -100,7 +100,7 @@ struct HomeView: View {
                 Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
                     VStack(spacing: 7) {
                         SiteIcon(url: f.url, size: 40).padding(11).glass(.rect(cornerRadius: 20, style: .continuous))
-                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(under).shadow(color: under == .white ? .black.opacity(0.55) : .clear, radius: 4)
+                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(under).shadow(color: under == .white ? .black.opacity(0.55) : .white.opacity(0.75), radius: under == .white ? 4 : 3)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
                 }

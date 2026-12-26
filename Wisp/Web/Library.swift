@@ -216,5 +216,5 @@ enum Demo {
     static let screen = UserDefaults.standard.string(forKey: "demo")
     static var on: Bool { screen != nil }
     /// Notes for the test phone. Nothing is written in the real app.
-    static func say(_ s: @autoclosure () -> String) { if on { NSLog("%@", "WISPLOG " + s()) } }
+    static func say(_ s: @autoclosure () -> String) { if on { let t = s(); NSLog("%@", "WISPLOG " + t); if let f = fopen("/tmp/wisp-shots/said.txt", "a") { fputs("\(Date.now.timeIntervalSince1970) \(t)\n", f); fclose(f) } } }
 }

@@ -66,7 +66,7 @@ private struct ThemeStage: View {
                     ThemePage(start: open.id, among: open.among, at: Binding(get: { at }, set: { at = $0 }), safe: safe, close: close)
                         .clipShape(.rect(cornerRadius: pull == .zero ? 0 : 38, style: .continuous))
                         .scaleEffect(k).offset(pull)
-                        .gesture(PullAway { moved($0) })
+                        .background(PullAway(moved: moved))
                 }
             }
         }
@@ -99,19 +99,23 @@ private struct ThemeStage: View {
 }
 
 /// A finger pulling down, or in from the left edge. Anything else is left to whoever wants it.
-private struct PullAway: UIGestureRecognizerRepresentable {
+/// It listens on the window, above the page and its buttons, so it hears every pull no matter what the finger lands on.
+private struct PullAway: UIViewRepresentable {
     var moved: (UIPanGestureRecognizer) -> Void
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-            guard let p = g as? UIPanGestureRecognizer else { return true }
-            let v = p.velocity(in: nil), t = p.translation(in: nil), d = hypot(t.x, t.y) > 1 ? t : v
-            Demo.say("PULL begin? v \(v) t \(t) in \(type(of: p.view!))")
-            return d.y > abs(d.x) * 1.2 || p.location(in: nil).x < 40 && d.x > abs(d.y)
+    final class Ear: UIView, UIGestureRecognizerDelegate {
+        var moved: (UIPanGestureRecognizer) -> Void = { _ in }
+        private lazy var pan: UIPanGestureRecognizer = { let g = UIPanGestureRecognizer(target: self, action: #selector(heard)); g.maximumNumberOfTouches = 1; g.delegate = self; return g }()
+        override func willMove(toWindow new: UIWindow?) { super.willMove(toWindow: new); pan.view?.removeGestureRecognizer(pan); new?.addGestureRecognizer(pan) }
+        @objc private func heard(_ g: UIPanGestureRecognizer) { moved(g) }
+        override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard g === pan else { return true }
+            let v = pan.velocity(in: nil), t = pan.translation(in: nil), d = hypot(t.x, t.y) > 1 ? t : v, yes = d.y > abs(d.x) * 1.2 || pan.location(in: nil).x < 40 && d.x > abs(d.y)
+            Demo.say("PULL begin \(yes) v \(v) t \(t)"); return yes
         }
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }        // so the sheet itself stays where it is
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { !(other.view is UIScrollView) }        // and if it won't wait, it can't stop this either
     }
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer { let g = UIPanGestureRecognizer(); g.maximumNumberOfTouches = 1; g.delegate = context.coordinator; return g }
-    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) { moved(g) }
+    func makeUIView(context: Context) -> Ear { let e = Ear(); e.isUserInteractionEnabled = false; return e }
+    func updateUIView(_ e: Ear, context: Context) { e.moved = moved }
+    static func dismantleUIView(_ e: Ear, coordinator: ()) { e.moved = { _ in } }
 }

@@ -43,6 +43,11 @@ struct World: Identifiable, Equatable {
     var foot: UInt32 { photo ? ink : Self.lightFoot.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
     var step: UInt32 { photo ? ink : Self.lightStep.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
 
+    // An open phone shows more of the scene, so the words can land on something else than they do upright: here on dark rock or trees.
+    static let shadedOpen: Set<String> = ["canyon"]
+    static let shadedNames: Set<String> = ["canyon", "falls", "snowfall"]
+    var openDark: Bool { dark || Self.shadedOpen.contains(id) }
+    var openInk: UInt32 { !dark && openDark ? 0xFFF8F0 : ink }
     // where the picture is light, low down behind the labels and at the very bottom
     static let lightFoot: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "ember", "falls", "lagoon", "mint", "pearl", "sunflower", "tide"]
     static let lightStep: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "lagoon", "mint", "pearl", "reef", "snowfall", "tide"]
@@ -116,7 +121,7 @@ struct World: Identifiable, Equatable {
         World(id: "valley", name: "Alpine Valley", line: "Wildflowers below snowy peaks", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
               sky: [0x7A92AD, 0x9EB0C2, 0x424B49, 0xB0A38E, 0xB5C1C9, 0x101B0B, 0x7C702D], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "redwood", name: "Redwoods", line: "Giant trees with the sun behind them", dark: false, ink: 0x2C1A10, accent: 0x7A3E1E, onAccent: 0xFFFFFF,
-              sky: [0x8C8374, 0x7E7262, 0x625646, 0xF1EEE4, 0xF2EEE5, 0x18120A, 0x9B8D6F], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
+              sky: [0xBBB3A4, 0xA09685, 0x635646, 0xF6F3EB, 0xF7F4EE, 0x18120A, 0xA69A7C], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
         World(id: "autumn", name: "Autumn Lake", line: "Every tree on fire, twice", dark: false, ink: 0x33200F, accent: 0x9A4312, onAccent: 0xFFFFFF,
               sky: [0x7891AA, 0x9FB0BF, 0x7D3D08, 0xBF6715, 0xB0BDC7, 0x160B03, 0xB55B10], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 48, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "milkyway", name: "Milky Way", line: "A whole galaxy over a quiet lake", dark: true, ink: 0xF2F0FF, accent: 0xE2C6A2, onAccent: 0x1C1410,
