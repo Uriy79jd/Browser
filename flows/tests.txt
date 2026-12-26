@@ -7,3 +7,27 @@ Test Case '-[WispUITests.FlowTests testPanel]' failed (104.980 seconds).
 Test Suite 'FlowTests' failed at 2026-12-26 14:27:04.184.
 Test Suite 'WispUITests.xctest' failed at 2026-12-26 14:27:04.192.
 Test Suite 'Selected tests' failed at 2026-12-26 14:27:04.192.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.037 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.027 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.597 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.013 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (8.464 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.039 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.253 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.003 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (10.336 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.007 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.067 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.002 seconds).
+Test Suite 'WispTests' passed at 2026-12-26 14:32:25.439.
+Test Suite 'WispTests.xctest' passed at 2026-12-26 14:32:25.440.
+Test Suite 'Selected tests' passed at 2026-12-26 14:32:25.440.
+2026-12-26 14:32:27.049690+0000 Wisp[18863:60816] [ProcessSuspension] 0x11d198600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=19406, error: (null)
+2026-12-26 14:32:27.052669+0000 Wisp[18863:60816] [ProcessSuspension] 0x11d198300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=19377, error: (null)
