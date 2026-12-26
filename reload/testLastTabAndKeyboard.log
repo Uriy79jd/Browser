@@ -1,0 +1,23 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testLastTabAndKeyboard" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 01:22:13.537 xcodebuild[9879:36689] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 01:22:18.298379+0000 WispUITests-Runner[10114:37392] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 01:22:27.897.
+Test Suite 'WispUITests.xctest' started at 2026-12-26 01:22:27.899.
+Test Suite 'FlowTests' started at 2026-12-26 01:22:27.899.
+Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' started.
+    t =     0.03s Start Test at 2026-12-26 01:22:27.932
+    t =     0.13s Set Up
+    t =     0.14s Open com.camren.wisp
+    t =     0.14s     Launch com.camren.wisp
+2026-12-26 01:22:29.639 xcodebuild[9879:36689] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 01:22:29.639 xcodebuild[9879:36689] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[10114]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.HFpjvD/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1063c8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.HFpjvD/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106c0c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-26 01:22:30.449 xcodebuild[9879:36689] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     8.11s         Setting up automation session
+    t =    16.38s         Wait for com.camren.wisp to idle
