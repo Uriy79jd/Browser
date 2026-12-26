@@ -27,7 +27,6 @@ struct TabsView: View {
                 }
                 .padding(.horizontal, 44).frame(width: full.width, height: shape.card.height).offset(y: shape.top)
             } else {
-                if let o = deck.origin { let f = deck.form(0, shape); Neck(from: o, card: f.rect, corner: f.corner, e: deck.enter.x, color: liquid, words: o.width > 100 && browser.current.url != nil ? browser.current.host : nil) }
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
                     if d > -3.6, d < 2.8 {
@@ -59,11 +58,6 @@ struct TabsView: View {
               if g.magnification > 1.18, !shut, list.indices.contains(i) { choose(list[i]) }
           })
           }
-          // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
-          VStack(spacing: 0) {
-            Spacer(minLength: 0)
-            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(deck.buttonsIn).allowsHitTesting(browser.grid)
-          }
         }
         .onAppear {
             deck.passed = { i, _ in
@@ -78,16 +72,8 @@ struct TabsView: View {
             }
             begin(); check()
         }
-        .onDisappear { deck.stop() }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
-        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52); begin() }        // out of the glasses button
-    }
-
-    /// The colour the first card is made of before its picture appears. It matches the bar.
-    private var liquid: Color {
-        let t = browser.current
-        if t.url == nil { let s = Color(style.world.sky[1]); return style.world.dark ? s.mix(with: .white, by: 0.20) : s.mix(with: .white, by: 0.62) }
-        return t.light ? Color(white: 0.985) : Color(white: 0.15)
+        .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52); check(); begin() }        // out of the glasses button
     }
 
     /// Closes a tab. When there are none left, a new one opens by itself.
@@ -106,15 +92,6 @@ struct TabsView: View {
         let list = browser.tabs(private: browser.showsPrivate)
         deck.open(list.map(\.id), at: list.firstIndex { $0.id == browser.currentID } ?? max(list.count - 1, 0), from: browser.origin, held: browser.rising)
     }
-    /// Sends several cards off one after another. The ones out of sight just close.
-    private func tidy(_ extra: [WebTab]) {
-        let shape = DeckShape(full: full, safe: safe)
-        Haptics.shared.arrive(); Sounds.shared.phrase([9, 7, 5], volume: 0.2, gap: 0.07)
-        let seen = extra.filter { let d = deck.distance($0.id); return d > -3.6 && d < 2.8 }
-        for t in extra where !seen.contains(where: { $0.id == t.id }) { browser.close(t) }
-        for (i, t) in seen.reversed().enumerated() { Task { try? await Task.sleep(for: .seconds(Double(i) * 0.07)); deck.dismiss(t.id, shape: shape) } }
-    }
-
     @ViewBuilder private func menu(_ t: WebTab, _ shape: DeckShape) -> some View {
         Button("Duplicate", systemImage: "plus.square.on.square") { browser.insert(WebTab(url: t.url, title: t.title, isPrivate: t.isPrivate), after: t, show: false) }
         if let u = t.url {
@@ -125,27 +102,6 @@ struct TabsView: View {
         Button("Close", systemImage: "xmark", role: .destructive) { deck.dismiss(t.id, shape: shape) }
     }
 
-    private var controls: some View {
-        let extra = browser.clutter(private: browser.showsPrivate)
-        return GlassEffectContainer(spacing: 4) {
-            HStack(spacing: 10) {
-                Orb(icon: browser.showsPrivate ? "sunglasses.fill" : "sunglasses", label: browser.showsPrivate ? "Show normal tabs" : "Show private tabs", size: 52) {
-                    Sounds.shared.toggle(!browser.showsPrivate); Haptics.shared.soft()
-                    withAnimation(.spring(duration: 0.45)) { browser.showsPrivate.toggle() }
-                    Marvin.shared.hiding = browser.showsPrivate; check()
-                }.glass(.circle, tint: browser.showsPrivate ? style.accent.opacity(0.35) : nil)
-                Button { browser.new(private: browser.showsPrivate); withAnimation(.spring(duration: 0.5)) { browser.grid = false } } label: {
-                    Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 52).contentShape(.capsule)
-                }.buttonStyle(Press()).glass(.capsule, tint: style.accent)
-                Menu {
-                    if !extra.isEmpty { Button("Close \(extra.count) duplicate\(extra.count == 1 ? "" : "s")", systemImage: "square.stack.3d.up") { tidy(extra) } }
-                    Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); tidy(browser.tabs(private: browser.showsPrivate)) }
-                    if !browser.closed.isEmpty { Section("Closed recently") { ForEach(browser.closed.prefix(6)) { c in Button(c.title) { browser.reopen(c); withAnimation { browser.grid = false } } } } }
-                } label: { Image(systemName: "ellipsis").font(.system(size: 19, weight: .medium)).frame(width: 52, height: 52).contentShape(.circle) }
-                .foregroundStyle(style.ink).glass(.circle).accessibilityLabel("More")
-            }
-        }
-    }
     private func check() {
         locked = style.lockPrivate && !browser.unlocked && !browser.tabs(private: true).isEmpty
         if locked, browser.showsPrivate { Task { let ok = await browser.unlock(); withAnimation { locked = !ok }; if ok { begin() } } }
@@ -168,7 +124,7 @@ struct TabCard: View {
             .frame(width: size.width, height: size.height, alignment: .top).clipped().scaleEffect(k, anchor: .top)
             .frame(width: now.width, height: now.height, alignment: .top).opacity(shown).clipShape(shape)
             .overlay { shape.fill(.black.opacity(min(0.16, max(0, -d) * 0.07))) }
-            .overlay { shape.strokeBorder(.white.opacity(style.world.dark ? 0.16 : 0.45), lineWidth: 0.7) }
+            .overlay { shape.strokeBorder(.white.opacity((style.world.dark ? 0.16 : 0.45) * shown), lineWidth: 0.7) }
             .shadow(color: .black.opacity(0.20 * shown), radius: 22, x: -3, y: 12)
             .overlay(alignment: .topLeading) {
                 HStack(spacing: 9) {

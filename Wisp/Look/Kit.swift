@@ -14,7 +14,11 @@ struct Stage<C: View>: View {
 
 extension View {
     /// Glass that sits over web pages, a little more solid so text stays readable on anything.
-    func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32) -> some View { glassEffect(.regular.tint(Color(uiColor: .systemBackground).opacity(solid)).interactive(), in: shape) }
+    /// `ink` colours it, as far as `much`.
+    func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32, _ ink: Color? = nil, _ much: Double = 1) -> some View {
+        let plain = Color(uiColor: .systemBackground).opacity(solid)
+        return glassEffect(.regular.tint(ink.map { much >= 1 ? $0 : plain.mix(with: $0, by: max(0, much)) } ?? plain).interactive(), in: shape)
+    }
     func glass<S: Shape>(_ shape: S, tint: Color? = nil) -> some View { glassEffect(tint.map { .regular.tint($0).interactive() } ?? .regular.interactive(), in: shape) }
     /// Animates a change even when the rest of the screen is being swapped without one.
     func springs<V: Equatable>(_ a: Animation, on v: V) -> some View { transaction(value: v) { $0.disablesAnimations = false; $0.animation = a } }
@@ -30,6 +34,7 @@ struct Orb: View {
     var icon: String, label: String
     var size: CGFloat = 54
     var badge: String? = nil
+    var seen = 1.0              // how much of the icon shows
     var faded = false           // the icon is gone but the glass stays, while it melts into something else
     var action: () -> Void
     var body: some View {
@@ -40,6 +45,7 @@ struct Orb: View {
                 else { Image(systemName: icon).font(.system(size: size * 0.35, weight: .medium)).contentTransition(.symbolEffect(.replace)) }
             }
             .foregroundStyle(.primary).fixedSize().opacity(faded ? 0 : 1).scaleEffect(faded ? 0.4 : 1).blur(radius: faded ? 5 : 0)
+            .opacity(seen).scaleEffect(0.6 + 0.4 * seen).blur(radius: 4 * (1 - seen))
             .frame(width: size, height: size).contentShape(.circle)
         }
         .buttonStyle(Press()).accessibilityLabel(label)

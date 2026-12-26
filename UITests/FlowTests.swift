@@ -127,7 +127,7 @@ final class FlowTests: XCTestCase {
         let level = tabs.frame
         tabs.tap(); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 8)); sleep(2); save("t20-one-card")
         let done = app.buttons["More"].firstMatch.frame, menu = level.offsetBy(dx: 62, dy: 0)
-        XCTAssertFalse(any(app, "marvin").isHittable, "Marvin stays out of the tab cards"); XCTAssertGreaterThan(any(app, "card-0").frame.minY, 90, "the cards start below the clock")
+        XCTAssertFalse(any(app, "marvin").exists, "Marvin stays out of the tab cards"); XCTAssertGreaterThan(any(app, "card-0").frame.minY, 90, "the cards start below the clock")
         XCTAssertEqual(done.midY, level.midY, accuracy: 1, "the buttons stay at the same height"); XCTAssertEqual(done.midX, menu.midX, accuracy: 1.5); XCTAssertFalse(app.buttons["Done"].exists)
         let w = app.windows.firstMatch
         w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)), withVelocity: .fast, thenHoldForDuration: 0)

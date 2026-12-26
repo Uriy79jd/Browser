@@ -53,14 +53,14 @@ struct RootView: View {
                     VeilView(world: style.world, style: v.style, tint: v.tint, progress: browser.current.progress, opening: v.opening) { browser.veilOpened() }
                         .id(v.id).ignoresSafeArea().allowsHitTesting(!v.opening).transition(.asymmetric(insertion: .opacity, removal: .identity))
                 }
-                if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).allowsHitTesting(browser.grid).transition(.opacity).zIndex(deck.arrived || deck.origin == nil ? 2 : 6.2) }
-                if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(deck.arrived || deck.origin == nil ? 3 : 6.3) }
+                if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).allowsHitTesting(browser.grid).transition(.opacity).zIndex(deck.pouring ? 6.2 : 2) }
+                if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(deck.pouring ? 6.3 : 3) }
                 if let b = browser.briefing { BriefView(brief: b, safe: safe).transition(.opacity.combined(with: .offset(y: 30))).zIndex(4) }
                 if browser.asking, let t = Optional(browser.current), t.url != nil {
                     AskView(tab: t, top: $askTop).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
-                if !browser.grid, browser.briefing == nil, !browser.asking {
-                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).modifier(StepAside(deck: deck, on: browser.rising)).transition(.opacity).zIndex(6)
+                if browser.briefing == nil, !browser.asking {
+                    Bar(panelTop: $panelTop, deck: deck, full: full, safe: safe, openGrid: openGrid, rise: riseTabs, drop: dropTabs).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
                 }
             }
             droid.zIndex(browser.asking || browser.briefing != nil ? 5.5 : 6.5)
@@ -71,6 +71,7 @@ struct RootView: View {
         .gesture(EdgeSwipe(side: .right, on: free && browser.isHome && browser.current.ahead != nil) { edgeMoved($0, back: false) })
         .foregroundStyle(style.ink)
         .onChange(of: brightness, initial: true) { _, b in style.pageLight = b }
+        .onChange(of: browser.grid) { _, on in if !on { deck.fold() } }
         .onChange(of: style.world) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.world.dark ? .dark : .light } }
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.asking)
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.briefing == nil)
@@ -133,7 +134,10 @@ struct RootView: View {
         let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : Self.perch)
         if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
         if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
-        if browser.grid { return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: h + 70, size: 96, shown: false) }        // the cards have the screen to themselves
+        if browser.grid {        // the cards have the screen to themselves, so he fades where he stands
+            if browser.isHome { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, shown: false) }
+            return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: browser.seat == .zero ? h - 60 : browser.seat.midY, size: 94, shown: false, tucked: true, weight: 1.15)
+        }
         if browser.asking { return Spot(x: 62, y: max(askTop, safe.top) + 42, size: 92, weight: 1.15) }
         if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, cloud: .left, weight: 1.1) }
         if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: at, size: big) }
@@ -161,14 +165,15 @@ struct RootView: View {
                 .frame(width: s.size, height: s.size)
                 .shadow(color: s.tucked || browser.asking ? .clear : style.world.dark ? .black.opacity(0.38) : .white.opacity(0.55), radius: 12)      // keeps him readable on anything, without a shape behind him
                 .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                    .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) }.accessibilityHidden(seated) }
+                    .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) }.accessibilityHidden(seated || !s.shown) }
                 .allowsHitTesting(!seated && s.shown)
                 .offset(carry)
                 .position(x: s.x, y: s.y)
             if let t = marvin.thought, s.shown, s.cloud != .none, browser.sheet == nil { cloud(t, s) }
         }
-        .opacity(s.shown ? 1 - Double(browser.lift) : 0)
         .springs(.spring(duration: 0.85, bounce: 0.24), on: s)
+        .animation(s.shown ? .easeOut(duration: 0.3).delay(0.28) : .easeOut(duration: 0.14)) { $0.opacity(s.shown ? 1 : 0) }
+        .opacity(1 - min(1, Double(browser.lift) * 5))
         .ignoresSafeArea()
         .ignoresSafeArea(.keyboard)
         .onChange(of: s, initial: true) { a, b in marvin.tucked = b.tucked; marvin.push = CGSize(width: (b.x - a.x) * 2.6, height: (b.y - a.y) * 2.0) }
@@ -310,7 +315,13 @@ struct RootView: View {
         case "pull": browser.go(page); after(10) { withAnimation(.easeOut(duration: 0.3)) { browser.current.pull = UserDefaults.standard.double(forKey: "at") } }
         case "island": browser.go(page); after(10) { withAnimation(.spring(duration: 0.35)) { browser.current.refreshing = true } }
         case "melt": browser.go(page); after(10) { for i in 0...20 { try? await Task.sleep(for: .milliseconds(16)); riseTabs(UserDefaults.standard.double(forKey: "at") * Double(i) / 20) } }
-        case "pour": browser.go(page); after(10) { openGrid(browser.stack); try? await Task.sleep(for: .seconds(4)); choose(browser.current) }
+        case "pour":        // out by a tap and back, then drawn out slowly with a finger
+            if UserDefaults.standard.string(forKey: "page") != "none" { browser.go(page) }
+            after(10) {
+                openGrid(browser.stack); try? await Task.sleep(for: .seconds(3.5)); choose(browser.current); try? await Task.sleep(for: .seconds(3))
+                for i in 0...70 { riseTabs(CGFloat(i) / 100); try? await Task.sleep(for: .milliseconds(20)) }
+                dropTabs(true, 0)
+            }
         case "trail": browser.go(page); after(7) { browser.current.load(URL(string: "https://example.org")!) }
         case "search": after(1.5) { withAnimation(.spring) { browser.searching = true }; browser.draft = "cloud" }
         case "tabs":

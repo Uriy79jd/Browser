@@ -1,8 +1,12 @@
 import SwiftUI
 
-/// The glass bar at the bottom. It holds the address, opens into search, and shrinks out of the way while you read.
+/// The glass bar at the bottom. It holds the address, opens into search, shrinks out of the way while you read,
+/// and pours itself into the tab cards. It is one piece of glass the whole time: buttons sink into it and bud out of it, but nothing is ever swapped.
 struct Bar: View {
     @Binding var panelTop: CGFloat
+    var deck: Deck
+    var full: CGSize
+    var safe: UIEdgeInsets
     var openGrid: (CGRect?) -> Void
     var rise: (CGFloat) -> Void
     var drop: (Bool, CGFloat) -> Void
@@ -17,40 +21,21 @@ struct Bar: View {
     private var style: Style { .shared }
 
     var body: some View {
-        let tab = browser.current, searching = browser.searching, home = browser.atStart, small = browser.collapsed && !home && !searching
+        let searching = browser.searching, home = browser.atStart, small = browser.collapsed && !home && !searching && !browser.grid && !browser.rising
         ZStack(alignment: .bottom) {
             if searching {
                 Rectangle().fill(.ultraThinMaterial).opacity(home ? 0.35 : 0.94).ignoresSafeArea()
                     .contentShape(.rect).onTapGesture { cancel() }.transition(.opacity)
                     .accessibilityLabel("Close search").accessibilityAddTraits(.isButton)
-            }
-            VStack(spacing: 10) {
-                Spacer(minLength: 0)
-                if searching {
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
                     Matches(draft: browser.draft, words: words) { fill in browser.draft = fill }
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { panelTop = $0 }
-                        .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
                 }
-                let away = small || searching, size: CGFloat = small ? 30 : 52, open = browser.tabs(private: browser.isPrivate).count, solid: Double = home ? 0 : small ? 0.55 : 0.32
-                GlassEffectContainer(spacing: 9) {      // glass this close together flows into one piece
-                    HStack(spacing: 0) {
-                        Orb(icon: "chevron.left", label: "Back", size: size, faded: home || away) { back(tab) }
-                            .contextMenu { if !home, !away { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
-                            .pageGlass(.circle, solid).melted(home || away, size, .trailing)
-                        address(tab, small: small).zIndex(1)
-                        Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away) { openGrid(browser.stack) }
-                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.melted(away, size, .leading)
-                        // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
-                        Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, faded: away || seated) { seated ? self.open() : menu() }
-                            .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
-                            .pageGlass(.circle, solid)
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51 { browser.seat = $0 } }
-                            .accessibilityIdentifier("seat").melted(away, size, .leading)
-                    }
-                }
-                .padding(.horizontal, 14)
+                .padding(.bottom, 72)
+                .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             }
-            .padding(.bottom, searching ? 10 : 2)
+            liquid(home: home, small: small, searching: searching)
         }
         .springs(.spring(duration: 0.5, bounce: 0.22), on: searching)
         .springs(.spring(duration: 0.55, bounce: 0.26), on: small)
@@ -72,6 +57,71 @@ struct Bar: View {
         }
     }
 
+    /// Everything made of glass, in one container so the pieces flow together by themselves.
+    private func liquid(home: Bool, small: Bool, searching: Bool) -> some View {
+        let tab = browser.current, away = small || searching, size: CGFloat = small ? 30 : 52, t = deck.turn.x
+        func ease(_ a: Double, _ b: Double) -> Double { Deck.smooth(a, b, t) }
+        let grid = browser.grid, private_ = browser.showsPrivate, tapped = (deck.origin?.width ?? 99) < 60
+        // The everyday buttons sink into the bar first. Once the card has let go, the buttons for the cards bud back out.
+        let back: Double = home || away ? 0 : 1 - ease(0, 0.26), specs = away ? 0 : ease(0.66, 0.98), first = max(back, specs)
+        let stack: Double = away ? 0 : 1 - (tapped ? ease(0.12, 0.50) : ease(0, 0.24)), last: Double = away ? 0 : max(1 - ease(0, 0.26), ease(0.66, 0.98))
+        let iconOut = 1 - ease(0, 0.14), iconIn = ease(0.80, 1), later = t > 0.5
+        let solid: Double = (home ? 0 : small ? 0.55 : 0.32) * (1 - ease(0, 0.6)), open = browser.tabs(private: browser.isPrivate).count
+        // Glass this close together runs into one piece. While a card is being drawn out it reaches further, which is what makes the neck.
+        let reach: CGFloat = 9 + (deck.pouring ? 38 * ease(0.01, 0.12) * (1 - ease(0.84, 0.99)) : 10 * ease(0, 0.2) * (1 - ease(0.8, 1)))
+        return GlassEffectContainer(spacing: reach) {
+            ZStack(alignment: .bottom) {
+                if deck.pouring {
+                    let shape = DeckShape(full: full, safe: safe), f = deck.form(0, shape), rim = 4 * (1 - ease(0.84, 0.98)), r = f.rect.insetBy(dx: -rim, dy: -rim)
+                    GeometryReader { g in
+                        let o = g.frame(in: .global).origin
+                        Color.clear.frame(width: r.width, height: r.height)
+                            .glassEffect(.regular.tint(Color(uiColor: .systemBackground).opacity(solid)), in: RoundedRectangle(cornerRadius: f.corner + rim, style: .continuous))
+                            .offset(x: r.minX - o.x, y: r.minY - o.y)
+                    }
+                    .allowsHitTesting(false).accessibilityHidden(true).transition(.identity)
+                }
+                HStack(spacing: 0) {
+                    Orb(icon: later ? (private_ ? "sunglasses.fill" : "sunglasses") : "chevron.left", label: grid ? (private_ ? "Show normal tabs" : "Show private tabs") : "Back", size: size, seen: later ? iconIn : iconOut, faded: away || home && !later) {
+                        if grid { flip() } else { self.back(tab) }
+                    }
+                    .contextMenu { if !home, !away, !grid { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
+                    .pageGlass(.circle, solid, later && private_ ? style.accent.opacity(0.35 * iconIn) : nil).melted(first, size, .trailing)
+                    address(tab, small: small, solid: solid, t: t).zIndex(1)
+                    Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", seen: tapped ? 1 - ease(0, 0.2) : iconOut, faded: away) { openGrid(browser.stack) }
+                        .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if deck.turn.x < 0.02 { browser.stack = $0 } }.melted(stack, size, .leading)
+                    // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
+                    Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, seen: later ? iconIn : iconOut, faded: away || seated && !later) { seated ? self.open() : menu() }
+                        .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
+                        .pageGlass(.circle, solid)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51, deck.turn.x < 0.02 { browser.seat = $0 } }
+                        .accessibilityIdentifier("seat").accessibilityHidden(grid)
+                        .overlay { if grid { more } }
+                        .melted(last, size, .leading)
+                }
+                .padding(.horizontal, 14).padding(.bottom, searching ? 10 : 2)
+            }
+            .frame(maxHeight: deck.pouring ? .infinity : nil, alignment: .bottom)      // only as tall as it needs to be, so it never lies over the page
+        }
+    }
+
+    // MARK: While the cards are out
+
+    private func flip() {
+        Sounds.shared.toggle(!browser.showsPrivate); Haptics.shared.soft()
+        withAnimation(.spring(duration: 0.45)) { browser.showsPrivate.toggle() }
+        Marvin.shared.hiding = browser.showsPrivate
+    }
+    private func fresh() { browser.new(private: browser.showsPrivate); withAnimation(.spring(duration: 0.5)) { browser.grid = false } }
+    private var more: some View {
+        let extra = browser.clutter(private: browser.showsPrivate), shape = DeckShape(full: full, safe: safe)
+        return Menu {
+            if !extra.isEmpty { Button("Close \(extra.count) duplicate\(extra.count == 1 ? "" : "s")", systemImage: "square.stack.3d.up") { deck.tidy(extra, shape: shape) } }
+            Button("Close all", systemImage: "xmark", role: .destructive) { Sounds.shared.close(); deck.tidy(browser.tabs(private: browser.showsPrivate), shape: shape) }
+            if !browser.closed.isEmpty { Section("Closed recently") { ForEach(browser.closed.prefix(6)) { c in Button(c.title) { browser.reopen(c); withAnimation { browser.grid = false } } } } }
+        } label: { Color.clear.frame(width: 52, height: 52).contentShape(.circle) }.accessibilityLabel("More")
+    }
+
     private func focus() {
         began = .now
         Task { for wait in [60, 200, 350] { try? await Task.sleep(for: .milliseconds(wait)); guard browser.searching, !typing else { return }; typing = true } }
@@ -80,8 +130,8 @@ struct Bar: View {
     private func menu() { Sounds.shared.open(); browser.sheet = .menu }
     private func open() { Haptics.shared.soft(); Sounds.shared.say(.hello); Marvin.shared.forget(); Marvin.shared.play(.hop); browser.asking = true }
 
-    private func address(_ tab: WebTab, small: Bool) -> some View {
-        let searching = browser.searching, home = browser.atStart
+    private func address(_ tab: WebTab, small: Bool, solid: Double, t: Double) -> some View {
+        let searching = browser.searching, home = browser.atStart, grid = browser.grid, old = 1 - Deck.smooth(0, 0.16, t), new = Deck.smooth(0.72, 0.98, t), jolt = deck.recoil.x
         return ZStack {
             if searching {
                 HStack(spacing: 12) {
@@ -110,25 +160,28 @@ struct Bar: View {
                     .padding(.leading, small ? 16 : home ? 20 : 16).padding(.trailing, small ? (seated ? 42 : 16) : home ? 20 : 38)
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
+                    .opacity(old).blur(radius: 6 * (1 - old)).offset(y: -14 * (1 - old))
+                    .overlay { if t > 0.6 { Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).fixedSize().opacity(new).blur(radius: 5 * (1 - new)).scaleEffect(0.8 + 0.2 * new) } }
                     .contentShape(.capsule)
                     .gesture(touch(tab))
                     .onChange(of: touching) { _, on in if !on { letGo() } }
-                    .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { start(tab) }
-                .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier("address")
+                    .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { grid ? fresh() : start(tab) }
+                .accessibilityLabel(grid ? "New tab" : home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier(grid ? "new" : "address")
                 .overlay(alignment: .trailing) {
-                    if !small, !home {      // reload, or stop while it loads
+                    if !small, !home, t < 0.5 {      // reload, or stop while it loads
                         Button { if tab.loading { tab.stop() } else { Sounds.shared.phrase([9, 12], glass: true, volume: 0.24, gap: 0.07); tab.reload() } } label: {
                             Image(systemName: tab.loading ? "xmark" : "arrow.clockwise").font(.system(size: 14, weight: .semibold)).opacity(0.7).contentTransition(.symbolEffect(.replace)).frame(width: 44, height: 52).contentShape(.rect)
-                        }.buttonStyle(Press()).accessibilityLabel(tab.loading ? "Stop loading" : "Reload").accessibilityIdentifier("reload").transition(.opacity)
+                        }.buttonStyle(Press()).accessibilityLabel(tab.loading ? "Stop loading" : "Reload").accessibilityIdentifier("reload").opacity(old).allowsHitTesting(t == 0).transition(.opacity)
                     }
                 }
             }
         }
         .frame(minHeight: small ? 30 : 52)
         .fixedSize(horizontal: small, vertical: true)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.address = $0; if small { browser.pill = $0 } }
-        .pageGlass(.capsule, home ? 0 : small ? 0.55 : 0.32)
-        .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil, color: Color(style.light)) }
+        .padding(.vertical, -4 * jolt).padding(.horizontal, 3 * jolt)       // the jolt when a card lets go
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if deck.turn.x < 0.02 { browser.address = $0; if small { browser.pill = $0 } } }
+        .pageGlass(.capsule, solid, t > 0.5 ? style.accent : nil, Deck.smooth(0.58, 0.94, t))
+        .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil && t < 0.1, color: Color(style.light)) }
     }
 
     /// One gesture for everything the address does, so a tap can't be mistaken for a swipe or lost to one.
@@ -137,12 +190,14 @@ struct Bar: View {
         DragGesture(minimumDistance: 0)
             .updating($touching) { _, on, _ in on = true }
             .onChanged { g in
+                if browser.grid { return }
                 let x = g.translation.width, y = g.translation.height
                 if !moved { if hypot(x, y) < 10 { return }; moved = true; upward = -y > abs(x) }
                 if upward == true { rise(max(0, min(1, (-y - 8) / 300))) } else { drag = x; browser.slide(x) }
             }
             .onEnded { g in
                 let x = g.translation.width, y = g.translation.height
+                if browser.grid, !moved { if hypot(x, y) < 12 { fresh() }; return }
                 guard moved else { start(tab); return }
                 withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
                 if upward == true { drop(-y > 76 || -g.predictedEndTranslation.height > 190, max(0, -g.velocity.height / 420)) } else { browser.letSlide(x, g.predictedEndTranslation.width) }
@@ -272,5 +327,5 @@ struct Matches: View {
 
 private extension View {
     /// Tucks a round button inside the end of the capsule next to it, where its glass becomes part of the capsule's.
-    func melted(_ on: Bool, _ size: CGFloat, _ edge: Edge.Set) -> some View { padding(edge, on ? -size : 10).allowsHitTesting(!on).accessibilityHidden(on) }
+func melted(_ out: Double, _ size: CGFloat, _ edge: Edge.Set) -> some View { padding(edge, (size + 10) * out - size).allowsHitTesting(out > 0.95).accessibilityHidden(out < 0.5) }
 }
