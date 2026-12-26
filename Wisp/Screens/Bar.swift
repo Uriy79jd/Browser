@@ -10,6 +10,8 @@ struct Bar: View {
     @State private var words: [String] = []
     @State private var drag: CGFloat = 0
     @State private var upward: Bool?         // which way this swipe is going
+    @State private var moved = false         // a touch that has travelled is a swipe, anything else is a tap
+    @GestureState private var touching = false
     @FocusState private var typing: Bool
     @State private var began = Date.distantPast
     private var style: Style { .shared }
@@ -35,9 +37,9 @@ struct Bar: View {
                         Orb(icon: "chevron.left", label: "Back", size: size, faded: home || away) { back(tab) }
                             .contextMenu { if !home, !away { if tab.canGoForward { Button("Forward", systemImage: "chevron.right") { tab.forward() } }; Button("New tab", systemImage: "plus") { browser.new() } } }
                             .pageGlass(.circle, solid).melted(home || away, size, .trailing)
-                        address(tab, small: small).opacity(browser.melting == .address ? 0.02 : 1).zIndex(1)
+                        address(tab, small: small).zIndex(1)
                         Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", faded: away) { openGrid(browser.stack) }
-                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.opacity(browser.melting == .stack ? 0.02 : 1).melted(away, size, .leading)
+                            .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { browser.stack = $0 }.melted(away, size, .leading)
                         // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
                         Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, faded: away || seated) { seated ? self.open() : menu() }
                             .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
@@ -109,9 +111,10 @@ struct Bar: View {
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .contentShape(.capsule)
-                    .gesture(swipe(home).exclusively(before: TapGesture().onEnded { start(tab) }))
+                    .gesture(touch(tab))
+                    .onChange(of: touching) { _, on in if !on { letGo() } }
                     .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { start(tab) }
-                .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(tab.refreshing ? "Reloading" : "").accessibilityIdentifier("address")
+                .accessibilityLabel(home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier("address")
                 .overlay(alignment: .trailing) {
                     if !small, !home {      // reload, or stop while it loads
                         Button { if tab.loading { tab.stop() } else { Sounds.shared.phrase([9, 12], glass: true, volume: 0.24, gap: 0.07); tab.reload() } } label: {
@@ -128,20 +131,30 @@ struct Bar: View {
         .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil, color: Color(style.light)) }
     }
 
+    /// One gesture for everything the address does, so a tap can't be mistaken for a swipe or lost to one.
     /// Sideways slides between tabs. Up draws the tab cards out of the bar, as far as your finger goes.
-    private func swipe(_ home: Bool) -> some Gesture {
-        DragGesture(minimumDistance: 10)
+    private func touch(_ tab: WebTab) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($touching) { _, on, _ in on = true }
             .onChanged { g in
                 let x = g.translation.width, y = g.translation.height
-                if upward == nil { upward = -y > abs(x) }
-                if upward == true { rise(max(0, min(1, (-y - 8) / 250))) } else { drag = x; browser.slide(x) }
+                if !moved { if hypot(x, y) < 10 { return }; moved = true; upward = -y > abs(x) }
+                if upward == true { rise(max(0, min(1, (-y - 8) / 300))) } else { drag = x; browser.slide(x) }
             }
             .onEnded { g in
                 let x = g.translation.width, y = g.translation.height
+                guard moved else { start(tab); return }
                 withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
-                if upward == true { drop(-y > 76 || -g.predictedEndTranslation.height > 190, max(0, -g.velocity.height / 250)) } else { browser.letSlide(x, g.predictedEndTranslation.width) }
-                upward = nil
+                if upward == true { drop(-y > 76 || -g.predictedEndTranslation.height > 190, max(0, -g.velocity.height / 420)) } else { browser.letSlide(x, g.predictedEndTranslation.width) }
+                moved = false; upward = nil
             }
+    }
+    /// The system can take a touch away halfway, for a call or a swipe home. Everything goes back to where it was.
+    private func letGo() {
+        guard moved else { return }
+        if upward == true { drop(false, 0) } else { browser.letSlide(0, 0) }
+        withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+        moved = false; upward = nil
     }
 
     /// Marvin turns over what you might mean, and pictures it.

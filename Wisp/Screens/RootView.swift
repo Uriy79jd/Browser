@@ -11,6 +11,7 @@ struct RootView: View {
     @State private var askTop: CGFloat = 0
     @State private var touch: CGPoint?
     @State private var hero: Hero?
+    @State private var flight = Leaving.Flight.none
     @State private var deck = Deck()
     @State private var carry = CGSize.zero
     @State private var naming = false
@@ -30,18 +31,18 @@ struct RootView: View {
 
             if style.welcomed {
                 if start {
-                    HomeView(full: full, safe: safe, touch: $touch).opacity(browser.searching || browser.grid || browser.briefing != nil ? 0 : 1 - Double(browser.lift))
+                    HomeView(full: full, safe: safe, touch: $touch).opacity(browser.searching || browser.briefing != nil ? 0 : 1)
                         .animation(.easeInOut(duration: 0.3), value: browser.searching)
-                        .scaleEffect(browser.isHome ? browser.shrink * (1 - 0.10 * browser.lift) : 1).offset(x: browser.isHome ? browser.side * far : 0).transition(.opacity)
+                        .scaleEffect(browser.isHome ? browser.shrink : 1).offset(x: browser.isHome ? browser.side * far : 0).modifier(Leaving(deck: deck, on: browser.grid || browser.rising)).transition(.opacity)
                         .simultaneousGesture(MagnifyGesture(minimumScaleDelta: 0.03).onChanged { browser.squeezed($0.magnification) }.onEnded { browser.letGo($0.magnification) })
                 }
                 if showing {
                     PageView(tab: browser.current, safe: safe, collapsed: browser.collapsed)
                         .clipShape(.rect(cornerRadius: round, style: .continuous))
                         .overlay(alignment: .leading) { if browser.turning { LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .leading, endPoint: .trailing).frame(width: 26).offset(x: -26).allowsHitTesting(false) } }
-                        .scaleEffect(browser.shrink * (browser.grid ? 0.88 : 1 - 0.12 * browser.lift)).offset(x: ((browser.isHome ? 1 : 0) + browser.edge) * full.width + browser.side * far)
+                        .scaleEffect(browser.shrink).offset(x: ((browser.isHome ? 1 : 0) + browser.edge) * full.width + browser.side * far)
                         .id(browser.currentID).ignoresSafeArea()
-                        .opacity(browser.grid ? 0 : 1 - Double(browser.lift) * 0.9).transition(.opacity)
+                        .modifier(Leaving(deck: deck, on: browser.grid || browser.rising, flight: flight)).transition(.opacity)
                 }
                 if browser.sliding != 0 {
                     Stage { TabPeek(tab: browser.neighbour(browser.sliding), full: full, safe: safe).clipShape(.rect(cornerRadius: round, style: .continuous)).offset(x: (browser.side + CGFloat(browser.sliding)) * far) }
@@ -58,8 +59,8 @@ struct RootView: View {
                 if browser.asking, let t = Optional(browser.current), t.url != nil {
                     AskView(tab: t, top: $askTop).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
-                if !browser.grid, browser.briefing == nil, !browser.asking {
-                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
+                if !browser.grid || deck.attached, browser.briefing == nil, !browser.asking {
+                    Bar(panelTop: $panelTop, openGrid: openGrid, rise: riseTabs, drop: dropTabs).allowsHitTesting(!browser.grid).transition(.opacity).zIndex(6)
                 }
             }
             droid.zIndex(browser.asking || browser.briefing != nil ? 5.5 : 6.5)
@@ -70,7 +71,6 @@ struct RootView: View {
         .gesture(EdgeSwipe(side: .right, on: free && browser.isHome && browser.current.ahead != nil) { edgeMoved($0, back: false) })
         .foregroundStyle(style.ink)
         .onChange(of: brightness, initial: true) { _, b in style.pageLight = b }
-        .onChange(of: browser.grid) { _, on in if !on { browser.melting = .none } }
         .onChange(of: style.world) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.world.dark ? .dark : .light } }
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.asking)
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.briefing == nil)
@@ -245,48 +245,51 @@ struct RootView: View {
         let t = browser.current
         Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
         marvin.forget(); marvin.scanning = false
-        browser.origin = from; browser.melting = from == nil ? .none : .stack
         Task {
             await t.capture()
-            browser.showsPrivate = t.isPrivate
+            guard !browser.grid else { return }
+            browser.showsPrivate = t.isPrivate; browser.origin = from; deck.prepare(from)
             let k = browser.shrink, rect = CGRect(x: whole.minX + whole.width * (1 - k) / 2, y: full.height / 2 + (whole.minY - full.height / 2) * k, width: whole.width * k, height: whole.height * k)
-            if from == nil, t.url != nil, let i = t.snapshot { hero = Hero(image: i, from: rect, to: nil) }
+            if from == nil, t.url != nil, let i = t.snapshot { hero = Hero(image: i, from: rect, to: nil); flight = .flying }
             withAnimation(.easeOut(duration: 0.3)) { browser.grid = true } completion: { browser.squeeze = 0 }
             guard hero != nil else { return }
             try? await Task.sleep(for: .milliseconds(30))
             hero?.to = DeckShape(full: full, safe: safe).rect(0)
-            try? await Task.sleep(for: .seconds(0.52)); hero = nil
+            try? await Task.sleep(for: .seconds(0.64)); hero = nil; flight = .none
         }
     }
     private func riseTabs(_ p: CGFloat) {
         if !browser.rising {
             let t = browser.current
             Task { await t.capture() }
-            browser.showsPrivate = t.isPrivate; browser.origin = browser.address; browser.melting = .address
+            browser.showsPrivate = t.isPrivate; browser.origin = browser.address; deck.prepare(browser.address)
+            deck.sank = { if !browser.grid { browser.rising = false; browser.lift = 0 } }
             browser.rising = true; marvin.forget(); marvin.scanning = false; Haptics.shared.tick()
         }
         browser.lift = p; deck.rise(Double(p))
     }
     private func dropTabs(_ open: Bool, _ speed: CGFloat) {
         guard browser.rising else { return }
-        deck.release(open, open ? min(Double(speed), 6) : 0)
+        deck.release(open, open ? Double(speed) : 0)
         if open {
             Sounds.shared.phrase([10, 7, 5], volume: 0.26); Haptics.shared.soft()
             withAnimation(.easeOut(duration: 0.28)) { browser.grid = true } completion: { browser.rising = false; browser.lift = 0 }
-        } else { withAnimation(.spring(duration: 0.38, bounce: 0)) { browser.lift = 0 } completion: { if !browser.grid { browser.rising = false; browser.melting = .none } } }
+        } else { withAnimation(.spring(duration: 0.38, bounce: 0)) { browser.lift = 0 } }
     }
     private func choose(_ t: WebTab) {
         Sounds.shared.open(); Haptics.shared.soft()
         marvin.forget()
         if t.url != nil, let i = t.snapshot {
             hero = Hero(image: i, from: DeckShape(full: full, safe: safe).rect(deck.distance(t.id)), to: nil)
-            browser.select(t)
+            flight = .flying; browser.select(t)
             Task {
                 try? await Task.sleep(for: .milliseconds(20))
                 hero?.to = whole
                 withAnimation(.easeOut(duration: 0.3)) { browser.grid = false }
-                try? await Task.sleep(for: .seconds(0.5))
-                withAnimation(.easeOut(duration: 0.2)) { hero = nil }
+                try? await Task.sleep(for: .seconds(0.62))
+                flight = .landed      // the real page is underneath now, exactly where its picture is
+                try? await Task.sleep(for: .milliseconds(50))
+                withAnimation(.easeOut(duration: 0.22)) { hero = nil } completion: { flight = .none }
             }
         } else { browser.select(t); withAnimation(.spring(duration: 0.45)) { browser.grid = false } }
     }
@@ -304,6 +307,11 @@ struct RootView: View {
             if s == "ask" { after(9) { browser.asking = true } }
             if s == "menu" { after(9) { browser.sheet = .menu } }
             if s == "reader" { after(9) { Task { if let a = await browser.current.read() { browser.sheet = .reader(a) } } } }
+        case "pull": browser.go(page); after(10) { withAnimation(.easeOut(duration: 0.3)) { browser.current.pull = UserDefaults.standard.double(forKey: "at") } }
+        case "island": browser.go(page); after(10) { withAnimation(.spring(duration: 0.35)) { browser.current.refreshing = true } }
+        case "melt": browser.go(page); after(10) { for i in 0...20 { try? await Task.sleep(for: .milliseconds(16)); riseTabs(UserDefaults.standard.double(forKey: "at") * Double(i) / 20) } }
+        case "pour": browser.go(page); after(10) { openGrid(browser.stack); try? await Task.sleep(for: .seconds(4)); choose(browser.current) }
+        case "trail": browser.go(page); after(7) { browser.current.load(URL(string: "https://example.org")!) }
         case "search": after(1.5) { withAnimation(.spring) { browser.searching = true }; browser.draft = "cloud" }
         case "tabs":
             Task {      // one at a time, so every card has a picture
@@ -320,7 +328,7 @@ struct RootView: View {
         default: break
         }
     }
-    private func after(_ s: Double, _ f: @escaping () -> Void) { Task { try? await Task.sleep(for: .seconds(s)); f() } }
+    private func after(_ s: Double, _ f: @escaping () async -> Void) { Task { try? await Task.sleep(for: .seconds(s)); await f() } }
 }
 
 /// A picture of a page on its way between full screen and its card.
@@ -333,7 +341,7 @@ struct HeroView: View {
             .frame(width: r.width, height: r.height, alignment: .top).clipShape(.rect(cornerRadius: small ? 27 : 44, style: .continuous))
             .shadow(color: .black.opacity(0.25), radius: 24, y: 12)
             .position(x: r.midX, y: r.midY)
-            .animation(.spring(duration: 0.5, bounce: 0.14), value: hero.to)
+            .animation(.spring(duration: 0.62, bounce: 0.10), value: hero.to)
             .allowsHitTesting(false)
     }
 }

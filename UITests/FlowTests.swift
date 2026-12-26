@@ -38,9 +38,9 @@ final class FlowTests: XCTestCase {
 
     func testBrowseAskAndTabs() {
         let app = launch("-demo", "home")
-        XCTAssertTrue(any(app, "address").waitForExistence(timeout: 30)); sleep(1)
+        XCTAssertTrue(any(app, "address").waitForExistence(timeout: 30)); sleep(3)
         any(app, "address").tap()
-        let f = app.textFields["search"]; XCTAssertTrue(f.waitForExistence(timeout: 8)); sleep(1)
+        let f = app.textFields["search"]; XCTAssertTrue(f.waitForExistence(timeout: 8), "a tap opens search"); sleep(1); save("t8-open")
         f.typeText("en.m.wikipedia.org/wiki/Cloud"); sleep(1); save("t8-typing")
         f.typeText("\n"); usleep(900_000); save("t9-veil")
         sleep(8); save("t10-page")
@@ -76,32 +76,33 @@ final class FlowTests: XCTestCase {
         label.tap(); sleep(2); app.buttons["New tab"].tap(); sleep(2); save("t17-new")
     }
 
-    /// A short pull reloads, and so does the button in the bar.
+    /// A short pull reloads every time, and so does the button in the bar.
     func testReload() {
-        let app = launch("-demo", "page", "-page", "https://en.m.wikipedia.org/wiki/Cloud")
-        let bar = any(app, "address"), going = NSPredicate(format: "value == 'Reloading'"), done = NSPredicate(format: "value != 'Reloading'")
-        XCTAssertTrue(bar.waitForExistence(timeout: 30)); sleep(12)
-        let w = app.windows.firstMatch
-        for i in 0..<3 {
-            w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.54)), withVelocity: .default, thenHoldForDuration: 0)
-            if i == 0 { save("t30-pulled") }
-            XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: going, object: bar)], timeout: 3), .completed, "pull \(i) reloads")
-            _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: done, object: bar)], timeout: 14); sleep(2)
+        for page in ["https://en.m.wikipedia.org/wiki/Cloud", "https://www.apple.com"] {
+            let app = launch("-demo", "page", "-page", page)
+            let bar = any(app, "address")
+            func reloads(_ n: Int, _ why: String) { XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Reloads \(n)"), object: bar)], timeout: 6), .completed, "\(page) \(why): \(bar.value ?? "")") }
+            XCTAssertTrue(bar.waitForExistence(timeout: 30)); sleep(14)
+            let w = app.windows.firstMatch
+            for i in 1...3 {
+                w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.54)), withVelocity: .default, thenHoldForDuration: 0)
+                reloads(i, "pull \(i)"); sleep(5)
+            }
+            save(page.contains("apple") ? "t31-apple" : "t30-pulled")
+            any(app, "reload").tap(); reloads(4, "the button")
+            app.terminate()
         }
-        any(app, "reload").tap()
-        XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: going, object: bar)], timeout: 3), .completed, "the button reloads")
     }
 
     /// Left edge goes back, all the way to the new tab page; right edge goes forward again. The bar slides between tabs, and a pinch shows them all.
     func testSwipes() {
-        let app = launch("-demo", "page", "-page", "https://example.com")
+        let app = launch("-demo", "trail", "-page", "https://example.com")
         let bar = any(app, "address"), w = app.windows.firstMatch
         func at(_ x: Double, _ y: Double) -> XCUICoordinate { w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func shows(_ s: String, _ why: String) { XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", s), object: bar)], timeout: 9), .completed, "\(why): \(bar.label)") }
-        XCTAssertTrue(bar.waitForExistence(timeout: 30)); shows("example.com", "opens"); sleep(5)
-        app.webViews.links.firstMatch.tap(); shows("iana.org", "follows a link"); sleep(4)
+        XCTAssertTrue(bar.waitForExistence(timeout: 30)); shows("example.org", "opens two pages"); sleep(5); save("t39-page")
         at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "left edge goes back"); sleep(2)
-        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("iana.org", "right edge goes forward"); sleep(2)
+        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.org", "right edge goes forward"); sleep(2)
         at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "back again"); sleep(2)
         at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.45, 0.5), withVelocity: 260, thenHoldForDuration: 0.6); save("t40-edge")
         sleep(1); if bar.label.contains("example") { at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)) }

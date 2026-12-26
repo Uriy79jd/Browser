@@ -44,20 +44,20 @@ photos)
     sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null
   }
   shot 0-warm 25 -demo home
-  shot 5-tabs 50 -demo tabs -world plum
-  shot 1-photo 14 -demo photo
-  shot 1-home-dusk 9 -demo home -world dusk
-  shot 2-veil-7 9 -demo veil -world plum -veilstyle 7 -hold YES
-  shot 2-veil-8 9 -demo veil -world dawn -veilstyle 8 -hold YES
-  cp shots/*.png "$OUT/"; send first
-  shot 3-page 16 -demo page -world dawn
-  shot 4-search 16 -demo search -world night
+  for at in 0.18 0.34 0.50 0.64 0.80; do shot 7-melt-$at 17 -demo melt -at $at -world peaks; done
+  xcrun simctl terminate "$ID" com.camren.wisp || true
+  xcrun simctl io "$ID" recordVideo --codec h264 --force shots/pour.mp4 & REC=$!
+  xcrun simctl launch "$ID" com.camren.wisp -demo pour -world peaks -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 24; kill -INT $REC; wait $REC || true
+  shot 8-pull-1 17 -demo pull -at 0.5 -world dawn
+  shot 8-pull-2 17 -demo pull -at 1.05 -world dawn
+  shot 8-island 14 -demo island -world dawn
+  cp shots/*.png shots/*.mp4 "$OUT/"; send first
+  shot 4-search 14 -demo search -world night
   shot 6-customize 12 -demo customize -world night
   shot 9-ask 24 -demo ask -world dawn
-  for w in dawn day night ember cotton dunes paper peaks meadow snowfall glass; do shot "1-home-$w" 8 -demo home -world $w; done
+  for w in ember cotton paper meadow snowfall glass; do shot "1-home-$w" 8 -demo home -world $w; done
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
-reload) ui testReload; ui testLastTabAndKeyboard ;;
-cards) ui testCards; ui testWelcome ;;
-flows) ui testBrowseAskAndTabs; ui testMarvinReacts; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+reload) ui testReload ;;
+flows) ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac

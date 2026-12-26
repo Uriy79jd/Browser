@@ -33,8 +33,6 @@ final class Browser {
     var stack = CGRect.zero
     /// Where the tab cards come from, and whether a finger is still drawing them out.
     @ObservationIgnored var origin: CGRect?
-    enum Melt { case none, address, stack }
-    var melting = Melt.none             // which control has turned into the cards
     var rising = false
     var lift: CGFloat = 0
     var briefing: Brief?                // Browse for Me

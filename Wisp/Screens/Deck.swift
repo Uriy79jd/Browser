@@ -39,6 +39,11 @@ final class Deck: NSObject {
     private(set) var places: [UUID: Spring] = [:]
     private(set) var lifts: [UUID: Spring] = [:]
     private(set) var enter = Spring()
+    /// The first card is still joined to the bar, so the bar has to stay where it is.
+    private(set) var attached = false
+    @ObservationIgnored private var cleared = false
+    @ObservationIgnored private var gripped = false
+    @ObservationIgnored var sank: () -> Void = {}
     @ObservationIgnored private(set) var ids: [UUID] = []
     /// The control the cards pour out of, or nil when they simply spread out from the page.
     @ObservationIgnored private(set) var origin: CGRect?
@@ -58,12 +63,21 @@ final class Deck: NSObject {
         ids = list; leaving = []; lifts = [:]; sways = [:]; origin = from
         places = Dictionary(uniqueKeysWithValues: list.enumerated().map { ($1, Spring(x: Double($0), to: Double($0))) })
         pos = Spring(x: Double(i), to: Double(i)); focus = i
-        enter = Spring(x: 0, to: grip ? 0 : 1, k: 130, c: from == nil ? 19 : 17.5)
+        enter = Spring(x: grip ? enter.x : 0, to: grip ? enter.to : 1, k: from == nil ? 90 : 34, c: from == nil ? 16.5 : 10)
         run()
     }
+    /// Called just before the cards are shown, so nothing is left over from last time.
+    func prepare(_ from: CGRect?) { origin = from; attached = from != nil; cleared = false; gripped = false; ids = []; places = [:]; lifts = [:]; sways = [:]; enter = Spring(x: 0, to: 0, k: 34, c: 10) }
+    /// How far the page has cleared out of the way. It is gone before the first card shows its picture, so you never see it twice.
+    var away: Double { cleared ? 1 : Self.smooth(0.02, 0.40, enter.x) }
+    private static func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double { let t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
     /// Swiping up from the bar draws the cards out as far as your finger has gone.
-    func rise(_ p: Double) { enter.x = p; enter.to = p; enter.v = 0; run() }
-    func release(_ open: Bool, _ speed: Double = 0) { enter.v = speed; enter.to = open ? 1 : 0; run() }
+    func rise(_ p: Double) { gripped = true; enter.x = p; enter.to = p; enter.v = 0; run() }
+    func release(_ open: Bool, _ speed: Double = 0) {
+        gripped = false; enter.v = min(speed, 2.4); enter.to = open ? 1 : 0
+        if !open { enter.k = 120; enter.c = 23 } else { enter.k = 40; enter.c = 11 }
+        run()
+    }
     /// The tabs changed: everyone slides to a new place.
     func sync(_ list: [UUID]) {
         // Cards after one that left have already started closing the gap, so they carry on from there.
@@ -85,16 +99,16 @@ final class Deck: NSObject {
     /// How much of a card has come out of the control so far. The one in focus leads and the others follow.
     func birth(_ d: Double) -> Double { guard origin != nil else { return 1 }; let k = min(abs(d), 3) * 0.12; return max(0, (enter.x - k) / (1 - k)) }
     /// The shape of a card on its way out. It starts as the control itself, stretches upward while its foot holds on, then lets go and becomes the card.
-    func form(_ d: Double, _ shape: DeckShape) -> (rect: CGRect, corner: CGFloat, shown: Double) {
+    func form(_ d: Double, _ shape: DeckShape) -> (rect: CGRect, corner: CGFloat, shown: Double, titled: Double) {
         let end = shape.rect(d)
-        guard let o = origin else { return (end, 27, 1) }
+        guard let o = origin else { return (end, 27, 1, 1) }
         let e = birth(d), over = max(0, e - 1)
-        func ease(_ a: Double, _ b: Double) -> CGFloat { let t = max(0, min(1, (e - a) / (b - a))); return CGFloat(t * t * (3 - 2 * t)) }
+        func ease(_ a: Double, _ b: Double) -> CGFloat { CGFloat(Self.smooth(a, b, e)) }
         func go(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
-        let head = ease(0, 0.80), foot = ease(0.42, 1), side = ease(0.10, 0.92)
+        let head = ease(0.04, 0.88), foot = ease(0.50, 1), side = ease(0.12, 0.92)
         let w = go(o.width, end.width, side) * (1 + over * 0.10), top = go(o.minY, end.minY, head) - over * 26, low = go(o.maxY, end.maxY, foot) - over * 10
         let r = CGRect(x: go(o.midX, end.midX, side) - w / 2, y: top, width: w, height: max(low - top, 20))
-        return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.10, 0.50)))
+        return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.42, 0.74)), Double(ease(0.80, 1)))
     }
     func lift(_ id: UUID) -> CGFloat { lifts[id]?.x ?? 0 }
 
@@ -125,7 +139,7 @@ final class Deck: NSObject {
             held = false
             if let id = lifted {
                 let away = g.state == .ended && (t.y < -shape.card.height * 0.26 || v.y < -850)
-                lifts[id] = Spring(x: lifts[id]?.x ?? 0, v: v.y, to: away ? -(shape.bottom + 60) : 0, k: away ? 70 : 240, c: away ? 15 : 21)
+                lifts[id] = Spring(x: lifts[id]?.x ?? 0, v: max(v.y, -1700), to: away ? -(shape.bottom + 60) : 0, k: away ? 44 : 240, c: away ? 12.2 : 21)
                 sways[id] = Spring(x: sways[id]?.x ?? 0, v: v.x * 0.7, to: away ? (sways[id]?.x ?? 0) * 2.2 + v.x * 0.12 : 0, k: away ? 40 : 240, c: away ? 13 : 21)
                 if away { leaving.insert(id); Sounds.shared.sweep() }
                 lifted = nil
@@ -138,7 +152,7 @@ final class Deck: NSObject {
         }
         run()
     }
-    func dismiss(_ id: UUID, shape: DeckShape) { leaving.insert(id); lifts[id] = Spring(x: lift(id), v: -420, to: -(shape.bottom + 60), k: 70, c: 15); sways[id] = Spring(x: 0, v: 0, to: Double.random(in: -60...60), k: 40, c: 13); run() }
+    func dismiss(_ id: UUID, shape: DeckShape) { leaving.insert(id); lifts[id] = Spring(x: lift(id), v: -300, to: -(shape.bottom + 60), k: 44, c: 12.2); sways[id] = Spring(x: 0, v: 0, to: Double.random(in: -60...60), k: 40, c: 13); run() }
 
     // MARK: Each frame
 
@@ -158,6 +172,12 @@ final class Deck: NSObject {
             for id in lifts.keys where id != lifted { lifts[id]!.step(h) }
             for id in sways.keys where id != lifted { sways[id]!.step(h) }
         }
+        if !gripped, origin != nil {
+            if enter.to == 1 {
+                if !cleared, enter.x > 0.42 { cleared = true }
+                if attached, enter.x > 0.76 { withAnimation(.easeInOut(duration: 0.32)) { attached = false } }
+            } else if enter.to == 0, attached, enter.x < 0.006 { enter = Spring(); attached = false; sank() }
+        }
         for id in leaving where (lifts[id]?.x ?? 0) < (lifts[id]?.to ?? 0) * 0.80 { leaving.remove(id); left(id) }
         for (id, s) in lifts where s.still && s.to == 0 && id != lifted { lifts[id] = nil; sways[id] = nil }
         let f = Int(pos.x.rounded())
@@ -173,31 +193,42 @@ struct DeckPan: UIGestureRecognizerRepresentable {
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) { moved(g) }
 }
 
-/// The liquid between the control and the first card: it bulges, draws out into a neck, and snaps.
-struct Melt: View {
-    var from: CGRect, card: CGRect, corner: CGFloat, e: Double
+/// The liquid that joins the first card to the bar. It wells up from under it, draws out into a neck, and snaps.
+struct Neck: View {
+    var from: CGRect, card: CGRect, corner: CGFloat, e: Double, color: Color
     var body: some View {
-        if e < 0.98 {
-            Rectangle().fill(.regularMaterial).mask {
-                Canvas { g, _ in
-                    g.addFilter(.alphaThreshold(min: 0.5, color: .black)); g.addFilter(.blur(radius: 8))
-                    g.drawLayer { l in
-                        let gap = from.minY - card.maxY, left = max(0, min(1, 1.12 - max(0, gap) / 52))       // how much of the neck is left
-                        let pool = from.insetBy(dx: from.width * 0.5 * (1 - left) * 0.7, dy: from.height * 0.5 * (1 - left) * 0.5)
-                        if left > 0.02 { l.fill(Path(roundedRect: pool, cornerRadius: pool.height / 2, style: .continuous), with: .color(.black)) }
-                        l.fill(Path(roundedRect: card, cornerRadius: corner, style: .continuous), with: .color(.black))
-                        if gap > -30, left > 0.02 {
-                            let a = card.width * 0.42 * left, b = from.width * 0.46 * left, waist = min(a, b) * left * 0.62 + 7 * left, y0 = card.maxY - 24, y1 = from.minY + 12, x0 = card.midX, x1 = from.midX, m = (y0 + y1) / 2, xm = (x0 + x1) / 2
-                            var neck = Path()
-                            neck.move(to: CGPoint(x: x0 - a, y: y0)); neck.addQuadCurve(to: CGPoint(x: xm - waist, y: m), control: CGPoint(x: xm - waist * 1.2, y: y0 + (m - y0) * 0.45))
-                            neck.addQuadCurve(to: CGPoint(x: x1 - b, y: y1), control: CGPoint(x: xm - waist * 1.2, y: m + (y1 - m) * 0.55)); neck.addLine(to: CGPoint(x: x1 + b, y: y1))
-                            neck.addQuadCurve(to: CGPoint(x: xm + waist, y: m), control: CGPoint(x: xm + waist * 1.2, y: m + (y1 - m) * 0.55)); neck.addQuadCurve(to: CGPoint(x: x0 + a, y: y0), control: CGPoint(x: xm + waist * 1.2, y: y0 + (m - y0) * 0.45)); neck.closeSubpath()
-                            l.fill(neck, with: .color(.black))
-                        }
+        if e > 0.01, e < 0.99 {
+            Canvas { g, _ in
+                g.addFilter(.alphaThreshold(min: 0.5, color: color)); g.addFilter(.blur(radius: 9))
+                g.drawLayer { l in
+                    let gap = from.minY - card.maxY, left = max(0, min(1, 1.14 - max(0, gap) / 64))       // how much of the neck is left
+                    let pool = from.insetBy(dx: from.width * 0.5 * (1 - left) * 0.6 + 2, dy: 2)
+                    if left > 0.02 { l.fill(Path(roundedRect: pool, cornerRadius: pool.height / 2, style: .continuous), with: .color(.black)) }
+                    l.fill(Path(roundedRect: card, cornerRadius: corner, style: .continuous), with: .color(.black))
+                    if gap > -34, left > 0.02 {
+                        let a = card.width * 0.44 * left, b = pool.width * 0.46, waist = min(a, b) * left * left * 0.70 + 8 * left, y0 = card.maxY - 26, y1 = from.minY + 14, x0 = card.midX, x1 = from.midX, m = (y0 + y1) / 2, xm = (x0 + x1) / 2
+                        var neck = Path()
+                        neck.move(to: CGPoint(x: x0 - a, y: y0)); neck.addQuadCurve(to: CGPoint(x: xm - waist, y: m), control: CGPoint(x: xm - waist * 1.15, y: y0 + (m - y0) * 0.45))
+                        neck.addQuadCurve(to: CGPoint(x: x1 - b, y: y1), control: CGPoint(x: xm - waist * 1.15, y: m + (y1 - m) * 0.55)); neck.addLine(to: CGPoint(x: x1 + b, y: y1))
+                        neck.addQuadCurve(to: CGPoint(x: xm + waist, y: m), control: CGPoint(x: xm + waist * 1.15, y: m + (y1 - m) * 0.55)); neck.addQuadCurve(to: CGPoint(x: x0 + a, y: y0), control: CGPoint(x: xm + waist * 1.15, y: y0 + (m - y0) * 0.45)); neck.closeSubpath()
+                        l.fill(neck, with: .color(.black))
                     }
                 }
             }
-            .opacity(1 - max(0, (e - 0.90) / 0.08)).allowsHitTesting(false).accessibilityHidden(true)
+            .shadow(color: .black.opacity(0.24), radius: 18, y: 5)
+            .opacity(1 - max(0, (e - 0.92) / 0.07)).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+}
+
+/// The page making room for the cards: it settles back toward the bar and is gone.
+struct Leaving: ViewModifier {
+    enum Flight { case none, flying, landed }      // a picture of the page is travelling in its place
+    var deck: Deck, on: Bool, flight = Flight.none
+    func body(content: Content) -> some View {
+        let a = on ? deck.away : 0
+        content.animation(on || flight != .none ? nil : .easeOut(duration: 0.35)) {
+            $0.scaleEffect(1 - 0.10 * a, anchor: UnitPoint(x: 0.5, y: 0.92)).opacity(flight == .flying ? 0 : 1 - a)
         }
     }
 }

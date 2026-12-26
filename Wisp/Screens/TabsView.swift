@@ -27,14 +27,14 @@ struct TabsView: View {
                 }
                 .padding(.horizontal, 44).frame(width: full.width, height: shape.card.height).offset(y: shape.top)
             } else {
-                if let o = deck.origin { let f = deck.form(0, shape); Melt(from: o, card: f.rect, corner: f.corner, e: deck.birth(0)) }
+                if let o = deck.origin { let f = deck.form(0, shape); Neck(from: o, card: f.rect, corner: f.corner, e: deck.birth(0), color: liquid) }
                 ForEach(Array(list.enumerated()), id: \.element.id) { i, t in
                     let d = deck.distance(t.id), up = deck.lift(t.id)
                     if d > -3.6, d < 2.8 {
                         let form = deck.form(d, shape), born = deck.birth(d), out = deck.gone(t.id), sway = deck.sway(t.id)
                         let lean: Double = Double(sway) * 0.055 * min(1, max(0, -Double(up) / 160)), drift: CGFloat = sway * max(0, min(1, -up / 60))
                         let seen: Double = max(0, min(1, (d + 3.6) / 0.8)) * (1 - max(0, out - 0.50) * 2) * (abs(d) < 0.5 ? 1 : min(1, born * 6))
-                        TabCard(tab: t, d: d, size: shape.card, now: form.rect.size, corner: form.corner, shown: form.shown)
+                        TabCard(tab: t, d: d, size: shape.card, now: form.rect.size, corner: form.corner, shown: form.shown, titled: form.titled)
                             // Thrown away, it leans back, shrinks and melts into light.
                             .rotation3DEffect(.degrees(out * 34), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.45)
                             .rotationEffect(.degrees(lean), anchor: .bottom)
@@ -62,7 +62,7 @@ struct TabsView: View {
           // Laid out just like the main bar, so the buttons stay at the same height when you come and go.
           VStack(spacing: 0) {
             Spacer(minLength: 0)
-            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(browser.grid ? 1 : 0).allowsHitTesting(browser.grid)
+            controls.padding(.horizontal, 14).padding(.bottom, 2).opacity(browser.grid && !deck.attached ? 1 : 0).allowsHitTesting(browser.grid && !deck.attached)
           }
         }
         .onAppear {
@@ -81,6 +81,13 @@ struct TabsView: View {
         .onDisappear { deck.stop() }
         .onChange(of: list.map(\.id)) { _, ids in if !browser.showsPrivate || !locked { deck.sync(ids) } }
         .onChange(of: browser.showsPrivate) { _, _ in browser.origin = CGRect(x: 14, y: full.height - max(safe.bottom, 12) - 54, width: 52, height: 52); begin() }        // out of the glasses button
+    }
+
+    /// The colour the first card is made of before its picture appears. It matches the bar.
+    private var liquid: Color {
+        let t = browser.current
+        if t.url == nil { return .white.opacity(style.world.dark ? 0.30 : 0.62) }
+        return t.light ? Color(white: 0.985) : Color(white: 0.15)
     }
 
     /// Closes a tab. When there are none left, a new one opens by itself.
@@ -152,6 +159,7 @@ struct TabCard: View {
     var now: CGSize             // at this moment, while it grows out of a control
     var corner: CGFloat = 27
     var shown = 1.0             // how much of its picture has come through the glass
+    var titled = 1.0
     private var style: Style { .shared }
 
     var body: some View {
@@ -170,7 +178,7 @@ struct TabCard: View {
                         .mask { LinearGradient(stops: [.init(color: .black, location: 0.80), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing) }
                         .opacity(max(0, min(1, 1 + d * 1.7)))
                 }
-                .foregroundStyle(style.ink).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 5).opacity(max(0, shown * 2 - 1))
+                .foregroundStyle(style.ink).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 5).opacity(titled)
                 .offset(x: 20, y: -36)
             }
     }

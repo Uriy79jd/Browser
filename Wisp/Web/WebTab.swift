@@ -49,6 +49,7 @@ final class WebTab: NSObject, Identifiable {
     var stopped = 0                 // adverts and trackers stopped on this page
     var pull = 0.0                  // how far the page is pulled past its top, 0...1 and beyond
     var refreshing = false          // loading the same page again
+    var refreshes = 0
     /// The page you left by going back to the new tab page. Going forward returns to it.
     private(set) var ahead: URL?
     @ObservationIgnored private var aheadTitle = ""
@@ -245,7 +246,7 @@ final class WebTab: NSObject, Identifiable {
         Haptics.shared.arrive()
         let broken = failure != nil
         failure = nil; article = nil
-        refresh += 1; let mine = refresh
+        refresh += 1; refreshes += 1; let mine = refresh
         withAnimation(.spring(duration: 0.35)) { refreshing = true }
         Task { try? await Task.sleep(for: .seconds(12)); if refresh == mine { settle() } }
         guard let web else { wake(); return }
@@ -277,12 +278,22 @@ final class WebTab: NSObject, Identifiable {
     /// A picture of the page for its card, without the strip under the clock.
     func capture(_ width: CGFloat = 300) async {
         guard let web, web.window != nil, web.bounds.width > 0 else { return }
-        let c = WKSnapshotConfiguration()
-        c.rect = CGRect(x: 0, y: insets.top, width: web.bounds.width, height: max(100, web.bounds.height - insets.top))
-        c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
-        guard let i = try? await web.takeSnapshot(configuration: c) else { return }
+        let k = width / web.bounds.width, top = insets.top, size = CGSize(width: width, height: max(100, web.bounds.height - top) * k)
+        // Straight off the screen, moving parts included. The slower way misses anything the page animates.
+        let f = UIGraphicsImageRendererFormat(); f.scale = 2.5; f.opaque = true
+        var drawn = false
+        var i = UIGraphicsImageRenderer(size: size, format: f).image { _ in drawn = web.drawHierarchy(in: CGRect(x: 0, y: -top * k, width: width, height: web.bounds.height * k), afterScreenUpdates: false) }
+        if !drawn || i.blank {
+            let c = WKSnapshotConfiguration()
+            c.rect = CGRect(x: 0, y: top, width: web.bounds.width, height: max(100, web.bounds.height - top))
+            c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
+            guard let s = try? await web.takeSnapshot(configuration: c) else { return }
+            i = s
+        }
+        snapshot = i
         // Kept compressed, so many tabs stay light.
-        snapshot = await Task.detached { i.jpegData(compressionQuality: 0.82).flatMap(UIImage.init) }.value ?? i
+        let raw = i
+        if let small = await Task.detached(operation: { raw.jpegData(compressionQuality: 0.82).flatMap(UIImage.init) }).value, snapshot === raw { snapshot = small }
     }
     func scroll(top: Bool) {
         guard let s = web?.scrollView else { return }
@@ -505,5 +516,16 @@ enum Ask {
             a.addAction(UIAlertAction(title: yes, style: .default) { [weak a] _ in c.resume(returning: a?.textFields?.map { $0.text ?? "" } ?? []) })
             top.present(a, animated: true)
         }
+    }
+}
+
+extension UIImage {
+    /// One flat colour from edge to edge.
+    var blank: Bool {
+        guard let c = cgImage, let g = CGContext(data: nil, width: 12, height: 24, bitsPerComponent: 8, bytesPerRow: 48, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return true }
+        g.interpolationQuality = .medium; g.draw(c, in: CGRect(x: 0, y: 0, width: 12, height: 24))
+        guard let p = g.data?.assumingMemoryBound(to: UInt8.self) else { return true }
+        for n in 0..<(48 * 24) where n % 4 != 3 { if abs(Int(p[n]) - Int(p[n % 4])) > 5 { return false } }
+        return true
     }
 }
