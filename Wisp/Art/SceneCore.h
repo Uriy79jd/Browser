@@ -192,6 +192,7 @@ static inline float3 scenePaper(float2 q, float H, float t, float2 tilt, thread 
 }
 
 #include "SceneMore.h"
+#include "SceneNew.h"
 
 static inline float3 sceneRender(float2 pos, thread const SkyUniforms &u) {
     WorldColors w = u.world;
@@ -213,7 +214,22 @@ static inline float3 sceneRender(float2 pos, thread const SkyUniforms &u) {
     else if (n == 9) c = sceneMeadow(q, H, t, u.tilt, w);
     else if (n == 10) c = sceneSnow(q, H, t, u.tilt, w);
     else if (n == 11) c = sceneBlossom(q, H, t, u.tilt, w);
-    else c = sceneGlass(q, H, t, w);
+    else if (n == 12) c = sceneGlass(q, H, t, w);
+    else if (n == 13) c = sceneLanterns(q, H, t, u.tilt, w);
+    else if (n == 14) c = sceneTide(q, H, t, w);
+    else if (n == 15) c = sceneLava(q, H, t, w);
+    else if (n == 16) c = sceneArcade(q, H, t, u.tilt, w);
+    else if (n == 17) c = sceneMarble(q, H, t, w);
+    else if (n == 18) c = sceneContour(q, H, t, w);
+    else if (n == 19) c = sceneMaple(q, H, t, u.tilt, w);
+    else if (n == 20) c = scenePond(q, H, t, u.tilt, w);
+    else if (n == 21) c = sceneFacets(q, H, t, w);
+    else if (n == 22) c = sceneCrest(q, H, t, w);
+    else if (n == 23) c = sceneFoil(q, H, t, u.tilt, w);
+    else if (n == 24) c = sceneBalloons(q, H, t, u.tilt, w);
+    else if (n == 25) c = sceneAgate(q, H, t, w);
+    else if (n == 26) c = sceneLavender(q, H, t, u.tilt, w);
+    else c = sceneBamboo(q, H, t, u.tilt, w);
     if (u.touchGlow > 0.001) c += w.sun.rgb * 0.16 * u.touchGlow * exp(-length(q - f) * 6.0);
     c = mix(c, w.top.rgb * 0.8, u.dim * 0.5);
     float g = n == 1 ? 0.050 : 0.018;

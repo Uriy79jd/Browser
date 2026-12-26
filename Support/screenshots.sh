@@ -38,17 +38,21 @@ one)      # everything that matters just now, on a single phone
   mkdir -p shots
   shot() { local n=$1 w=$2; shift 2; xcrun simctl terminate "$ID" com.camren.wisp 2>/dev/null || true
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
-  shot 0-warm 25 -demo home -world dusk
+  shot 0-warm 22 -demo home -world balloons
+  shot n-faces 6 -demo faces
+  for w in lanterns tide lava arcade marble contour maple koi facets crest foil agate lavender bamboo; do shot "n-$w" 7 -demo home -world $w; done
+  shot n-store 7 -demo themes -world tide
+  shot n-panel 7 -demo panel -world koi
+  cp shots/* "$OUT/"; send looks
+  shot n-hub 17 -demo ask -page https://en.m.wikipedia.org/wiki/Cloud -world lavender
+  shot n-talk 24 -demo talk -page https://en.m.wikipedia.org/wiki/Cloud -world lavender
+  shot n-customize 7 -demo customize -world crest
+  shot n-settings 7 -demo settings -world crest
   xcrun simctl terminate "$ID" com.camren.wisp || true
-  xcrun simctl io "$ID" recordVideo --codec h264 --force shots/drain.mp4 & REC=$!
-  xcrun simctl launch "$ID" com.camren.wisp -demo drain -world dusk -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 32; kill -INT $REC; wait $REC || true
-  shot p-home 9 -demo private -world blossom
-  shot p-page 16 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -world blossom
-  shot p-cards 18 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -cards YES -world blossom
+  xcrun simctl io "$ID" recordVideo --codec h264 --force shots/poke.mp4 & REC=$!
+  xcrun simctl launch "$ID" com.camren.wisp -demo poke -world tide -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 26; kill -INT $REC; wait $REC || true
   cp shots/* "$OUT/"; send shots
-  # The test runner sometimes falls over before it starts, so it gets a second go.
-  ui testSwipes; grep -q "testSwipes\]. \(passed\|failed\)" "$OUT/tests.txt" || ui testSwipes
-  ui testCards ;;
+  ui testPanel ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
   xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
@@ -84,5 +88,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+flows) ui testSwipes; ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac

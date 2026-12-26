@@ -90,8 +90,8 @@ struct Bar: View {
                     Orb(icon: "square.on.square", label: "Tabs, \(open) open", size: size, badge: "\(open)", seen: tapped ? 1 - ease(0, 0.2) : iconOut, faded: away) { openGrid(browser.stack) }
                         .pageGlass(.circle, solid).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if deck.turn.x < 0.02 { browser.stack = $0 } }.melted(stack, size, .leading)
                     // Marvin's seat. While he is away, or if he is switched off, it is a plain menu button.
-                    Orb(icon: "ellipsis", label: seated ? "\(style.marvin): ask, or do something with this page" : "Menu", size: size, seen: later ? iconIn : iconOut, faded: away || seated && !later) { seated ? self.open() : menu() }
-                        .contextMenu { if seated, !away { Button("All actions", systemImage: "ellipsis") { menu() }; Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } } }
+                    Orb(icon: "ellipsis", label: seated ? "\(style.marvin) and everything else" : "Menu", size: size, seen: later ? iconIn : iconOut, faded: away || seated && !later) { seated ? self.open() : menu() }
+                        .contextMenu { if !away, !grid { if seated, style.asks { Button("Sum up this page", systemImage: "text.append") { browser.seed = .summary; browser.asking = true } }; Button("Themes", systemImage: "paintpalette") { browser.sheet = .themes }; Button("Change the panel", systemImage: "square.grid.2x2") { browser.sheet = .panel }; Button("Settings", systemImage: "gearshape") { browser.sheet = .settings } } }
                         .pageGlass(.circle, solid)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { if $0.width > 51, deck.turn.x < 0.02 { browser.seat = $0 } }
                         .accessibilityIdentifier("seat").accessibilityHidden(grid)
@@ -109,7 +109,6 @@ struct Bar: View {
     private func flip() {
         Sounds.shared.toggle(!browser.showsPrivate); Haptics.shared.soft()
         withAnimation(.spring(duration: 0.45)) { browser.showsPrivate.toggle() }
-        Marvin.shared.hiding = browser.showsPrivate
     }
     private func fresh() { browser.new(private: browser.showsPrivate); withAnimation(.spring(duration: 0.5)) { browser.grid = false } }
     private var more: some View {
@@ -125,8 +124,8 @@ struct Bar: View {
         began = .now
         Task { for wait in [60, 200, 350] { try? await Task.sleep(for: .milliseconds(wait)); guard browser.searching, !typing else { return }; typing = true } }
     }
-    private var seated: Bool { !browser.isHome && style.marvinOnPages && (browser.veil == nil || browser.veil?.opening == true) && browser.current.failure == nil }
-    private func menu() { Sounds.shared.open(); browser.sheet = .menu }
+    private var seated: Bool { !browser.isHome && !browser.isPrivate && style.marvinOnPages && (browser.veil == nil || browser.veil?.opening == true) && browser.current.failure == nil }
+    private func menu() { Sounds.shared.open(); Haptics.shared.soft(); if !browser.isPrivate, browser.isHome { Marvin.shared.forget() }; browser.asking = true }
     private func open() { Haptics.shared.soft(); Sounds.shared.say(.hello); Marvin.shared.forget(); Marvin.shared.play(.hop); browser.asking = true }
 
     private func address(_ tab: WebTab, small: Bool, solid: Double, t: Double) -> some View {
@@ -163,7 +162,6 @@ struct Bar: View {
                     .overlay { if t > 0.6 { Label(browser.showsPrivate ? "New private tab" : "New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).fixedSize().opacity(new).blur(radius: 5 * (1 - new)).scaleEffect(0.8 + 0.2 * new) } }
                     .contentShape(.capsule)
                     .onTapGesture { grid ? fresh() : start(tab) }
-                    .gesture(BarPan { pulled($0) })
                     .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { grid ? fresh() : start(tab) }
                 .accessibilityLabel(grid ? (browser.showsPrivate ? "New private tab" : "New tab") : home ? (browser.isPrivate ? "Search privately" : "Search or ask") : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier(grid ? "new" : "address")
                 .overlay(alignment: .trailing) {
@@ -173,6 +171,7 @@ struct Bar: View {
                         }.buttonStyle(Press()).accessibilityLabel(tab.loading ? "Stop loading" : "Reload").accessibilityIdentifier("reload").opacity(old).allowsHitTesting(t == 0).transition(.opacity)
                     }
                 }
+                .gesture(BarPan { pulled($0) })        // over the reload button too, so a slide can start anywhere
             }
         }
         .frame(minHeight: small ? 30 : 52)
@@ -206,6 +205,7 @@ struct Bar: View {
     /// Marvin turns over what you might mean, and pictures it.
     private func guess(_ d: String) {
         let q = d.trimmingCharacters(in: .whitespaces), m = Marvin.shared
+        guard !browser.isPrivate else { return }
         m.keystroke()
         guard q.count > 1, q != browser.current.url?.absoluteString else { m.forget(); return }
         if let o = Order.match(q) { m.think(.init(icon: o.icon), for: nil); return }
@@ -254,8 +254,8 @@ struct Matches: View {
                     if let o = Order.match(q) {
                         Button { withAnimation(.spring(duration: 0.4)) { browser.searching = false; browser.draft = "" }; o.carryOut() } label: {
                             HStack(spacing: 13) {
-                                Face(size: 32).frame(width: 30)
-                                VStack(alignment: .leading, spacing: 1) { Text(o.title).label(17, .semibold).lineLimit(1); Text("\(style.marvin) can do this").label(13).foregroundStyle(.secondary) }
+                                Group { if style.hushed { Image(systemName: "wand.and.stars").font(.system(size: 17, weight: .medium)) } else { Face(size: 32) } }.frame(width: 30)
+                                VStack(alignment: .leading, spacing: 1) { Text(o.title).label(17, .semibold).lineLimit(1); Text(style.hushed ? "Do it now" : "\(style.marvin) can do this").label(13).foregroundStyle(.secondary) }
                                 Spacer(minLength: 0); Image(systemName: o.icon).font(.system(size: 16, weight: .medium)).opacity(0.75)
                             }.padding(.horizontal, 16).padding(.vertical, 9).frame(minHeight: 50).contentShape(.rect)
                         }.buttonStyle(Press()).accessibilityIdentifier("order")
@@ -272,7 +272,7 @@ struct Matches: View {
             .opacity(empty(q, typed) ? 0 : 1)
 
             HStack(spacing: 8) {
-                if typed, Address.parse(q) == nil, Order.match(q) == nil {
+                if typed, !style.hushed, Address.parse(q) == nil, Order.match(q) == nil {
                     Button {
                         let b = Brief(q)
                         Sounds.shared.open(); Haptics.shared.double()

@@ -25,6 +25,44 @@ final class WispTests: XCTestCase {
         Style.shared.extra = .none
     }
 
+    /// Tapping him over and over builds up: ticklish, woozy, dizzy, and down he goes. A gentle hold forgives everything.
+    func testMarvinGetsDizzy() {
+        let m = Marvin(); m.dozes = false; var now = Date.now, seen: [String] = []
+        func pass(_ s: Double) { for _ in 0..<Int(s * 30) { now += 1 / 30; _ = m.look(at: now, still: false) } }
+        func looks() -> Look { now += 1 / 30; return m.look(at: now, still: false) }
+        pass(0.5); m.poke(.zero); pass(0.4); XCTAssertEqual(looks().whirl, 0, accuracy: 0.05, "one tap is only hello")
+        for _ in 0..<14 where !m.down { m.poke(.zero); pass(0.3); let l = looks(); if l.wavy > 0.5 { seen.append("woozy") }; if l.dizzy > 0.5 { seen.append("dizzy") } }
+        XCTAssertTrue(seen.contains("woozy") && seen.contains("dizzy") && m.down, "he should be flat on his back by now: \(seen)")
+        pass(1.5); XCTAssertGreaterThan(abs(looks().roll), 1.1); XCTAssertGreaterThan(looks().ko, 0.5)
+        pass(3); XCTAssertFalse(m.down); XCTAssertGreaterThan(looks().slant, 0.4, "and cross about it")
+        m.pet(); pass(0.6); XCTAssertGreaterThan(looks().fancy, 0.6); XCTAssertEqual(looks().eyes, .hearts)
+    }
+
+    /// Working out what a question is about, before anything is looked up.
+    func testContext() {
+        XCTAssertTrue(Need.read("compare this with my other tabs", page: true).contains(.tabs)); XCTAssertTrue(Need.read("what was that article I read yesterday about bees", page: false).contains(.past))
+        XCTAssertTrue(Need.read("what does this paragraph mean?", page: true).contains(.here)); XCTAssertEqual(Need.read("how tall is the eiffel tower", page: true), [])
+        XCTAssertTrue(Mind.whole("why?", after: [("Who built the Eiffel Tower", "Gustave Eiffel")]).contains("Eiffel")); XCTAssertEqual(Mind.whole("How do volcanoes erupt underwater", after: [("Who built it", "x")]), "How do volcanoes erupt underwater")
+        func page(_ t: String, _ b: [(String, String)]) -> Article { Article(title: t, by: "", site: "", lang: "en", image: "", blocks: b.enumerated().map { .init(t: $1.0, s: $1.1, i: $0) }) }
+        let soup = page("Tomato soup", [("h", "Ingredients"), ("li", String(repeating: "one large tomato and a spoon of salt ", count: 6))]), sky = page("Clouds", [("p", String(repeating: "Clouds are made of water droplets that float in warm rising air. ", count: 8))])
+        XCTAssertEqual(Mind.ideas(soup, url: nil, engine: .google).first?.title, "What do I need?"); XCTAssertEqual(Mind.ideas(sky, url: nil, engine: .google).first?.title, "Sum it up")
+        XCTAssertEqual(Mind.ideas(nil, url: Engine.google.url("chat gpt"), engine: .google).first?.ask, "brief:chat gpt")
+        XCTAssertTrue(Mind.covers(sky, "what are clouds made of")); XCTAssertFalse(Mind.covers(sky, "who won the football world cup"))
+    }
+
+    /// Every theme has its pictures and a full set of colours, and search finds them by mood and colour.
+    func testThemes() {
+        XCTAssertEqual(World.all.count, 39); XCTAssertEqual(Set(World.all.map(\.id)).count, 39); XCTAssertEqual(World.all.filter(\.fresh).count, 15)
+        for w in World.all + [.hush] { XCTAssertEqual(w.sky.count, 7, w.id); XCTAssertNotNil(UIImage(named: "world-" + w.id), w.id); XCTAssertNotNil(UIImage(named: "home-" + w.id), w.id) }
+        XCTAssertTrue(ThemeShelves.search("koi").contains { $0.id == "koi" }); XCTAssertFalse(ThemeShelves.search("blue dark").isEmpty); XCTAssertTrue(ThemeShelves.search("zzz").isEmpty)
+    }
+
+    /// The panel keeps the buttons you chose, and Marvin is never in a private tab.
+    func testPanel() {
+        let s = Style.shared, was = s.quick; s.quick = [.find, .share]; XCTAssertEqual(UserDefaults.standard.stringArray(forKey: "quick"), ["find", "share"]); s.quick = was
+        s.hubAsk = true; s.hushed = true; XCTAssertFalse(s.asks); XCTAssertEqual(s.world.id, "private"); XCTAssertNil(Order.match("remember that I like tea")); s.hushed = false; XCTAssertTrue(s.asks); XCTAssertNotNil(Order.match("remember that I like tea"))
+    }
+
     /// A photo becomes a theme with colours of its own, and text you can read on it.
     func testPhotoThemes() async throws {
         func paint(_ c: UIColor) -> UIImage { UIGraphicsImageRenderer(size: CGSize(width: 300, height: 600)).image { x in c.setFill(); x.fill(CGRect(x: 0, y: 0, width: 300, height: 600)); UIColor.orange.setFill(); x.fill(CGRect(x: 0, y: 500, width: 300, height: 60)) } }

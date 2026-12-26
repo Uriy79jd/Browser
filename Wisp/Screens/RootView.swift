@@ -15,6 +15,8 @@ struct RootView: View {
     @State private var deck = Deck()
     @State private var carry = CGSize.zero
     @State private var naming = false
+    @State private var holding: Task<Void, Never>?
+    @State private var petted = false
     private var style: Style { .shared }
 
     var body: some View {
@@ -62,8 +64,8 @@ struct RootView: View {
                 if browser.grid || browser.rising { TabsView(full: full, safe: safe, deck: deck, choose: choose, done: closeGrid).allowsHitTesting(browser.grid).transition(.opacity).zIndex(deck.pouring ? 6.2 : 2) }
                 if let hero { HeroView(hero: hero).ignoresSafeArea().zIndex(deck.pouring ? 6.3 : 3) }
                 if let b = browser.briefing { BriefView(brief: b, safe: safe).transition(.opacity.combined(with: .offset(y: 30))).zIndex(4) }
-                if browser.asking, let t = Optional(browser.current), t.url != nil {
-                    AskView(tab: t, top: $askTop).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
+                if browser.asking {
+                    Hub(tab: browser.current, full: full, top: $askTop).id(browser.currentID).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(5)
                 }
                 if browser.briefing == nil, !browser.asking {
                     Bar(panelTop: $panelTop, deck: deck, full: full, safe: safe, openGrid: openGrid, rise: riseTabs, drop: dropTabs).transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(6)
@@ -72,6 +74,7 @@ struct RootView: View {
             droid.zIndex(browser.asking || browser.briefing != nil ? 5.5 : 6.5)
             if !style.welcomed { WelcomeView(full: full, safe: safe, naming: $naming).transition(.opacity).zIndex(8) }
             if let t = browser.toast { ToastView(toast: t).zIndex(9) }
+            if Demo.screen == "faces" { FaceSheet().zIndex(20) }
         }
         .gesture(EdgeSwipe(side: .left, on: free && !browser.isHome && (!browser.current.canGoBack || browser.current.failure != nil)) { edgeMoved($0, back: true) })
         .gesture(EdgeSwipe(side: .right, on: free && browser.isHome && browser.current.ahead != nil) { edgeMoved($0, back: false) })
@@ -88,7 +91,8 @@ struct RootView: View {
         .sheet(item: $browser.sheet) { s in
             Group {
                 switch s {
-                case .menu: MenuSheet()
+                case .themes: ThemesSheet()
+                case .panel: NavigationStack { PanelEditor().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { browser.sheet = nil } } } }.presentationDragIndicator(.visible)
                 case .library: LibrarySheet()
                 case .customize: CustomizeSheet()
                 case .settings: SettingsSheet()
@@ -97,8 +101,9 @@ struct RootView: View {
             }
             .preferredColorScheme(style.world.dark ? .dark : .light).tint(style.accent)
         }
+        .onReceive(NotificationCenter.default.publisher(for: .shaken)) { _ in if spot.shown, browser.sheet == nil { marvin.jolt(9) } }
         .onReceive(NotificationCenter.default.publisher(for: .showTabs)) { _ in if !browser.grid { browser.squeeze > 0 ? openGrid(nil) : openGrid(browser.stack) } }
-        .onAppear { measure(); marvin.hiding = browser.isPrivate; if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
+        .onAppear { measure(); if browser.current.url != nil { browser.current.wake() }; stage(); ready() }
     }
 
     /// Nothing is lying over the page.
@@ -141,12 +146,16 @@ struct RootView: View {
     private var spot: Spot {
         let w = full.width, h = full.height, big = min(w * 0.92, h * 0.46, 400), wide = w > h, at = h * (wide ? 0.46 : Self.perch)
         if !style.welcomed { return naming ? Spot(x: w / 2, y: h * 0.32, size: big * 0.72) : Spot(x: w / 2, y: at, size: big) }
+        if style.hushed || browser.isPrivate { return Spot(x: w / 2, y: at, size: big * 0.9, shown: false) }       // private means private
         if browser.briefing != nil { return Spot(x: w - 56, y: safe.top + 46, size: 104, weight: 1.1) }
         if browser.grid {        // the cards have the screen to themselves, so he fades where he stands
             if browser.isHome { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, shown: false) }
             return Spot(x: browser.seat == .zero ? w - 40 : browser.seat.midX, y: browser.seat == .zero ? h - 60 : browser.seat.midY, size: 94, shown: false, tucked: true, weight: 1.15)
         }
-        if browser.asking { return Spot(x: 62, y: max(askTop, safe.top) + 42, size: 92, weight: 1.15) }
+        if browser.asking {
+            if !style.hubAsk { return Spot(x: 58, y: h + 90, size: 80, shown: false) }
+            return Spot(x: 58 + max(0, (w - 580) / 2), y: max(askTop, safe.top) + 45, size: 92, weight: 1.15)
+        }
         if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, cloud: .left, weight: 1.1) }
         if let v = browser.veil, !v.opening { return Spot(x: w / 2, y: at, size: big) }
         if browser.atStart { return Spot(x: w / 2, y: at, size: wide ? h * 0.62 : big, cloud: .below) }
@@ -217,18 +226,25 @@ struct RootView: View {
         DragGesture(minimumDistance: 0)
             .onChanged { g in
                 let d = g.translation
+                if holding == nil, carry == .zero, !s.tucked {        // a finger left resting on him
+                    holding = Task { try? await Task.sleep(for: .seconds(0.5)); guard !Task.isCancelled, carry == .zero else { return }; petted = true; for _ in 0..<16 where !Task.isCancelled { marvin.pet(); Haptics.shared.soft(); try? await Task.sleep(for: .seconds(0.55)) } }
+                }
                 guard !s.tucked, hypot(d.width, d.height) > 10 || carry != .zero else { return }
                 let pull = 1 / (1 + hypot(d.width, d.height) / 190)
                 let next = CGSize(width: d.width * pull, height: d.height * pull)
+                holding?.cancel(); holding = nil
+                marvin.jolt(Double(hypot(next.width - carry.width, next.height - carry.height)) * 0.010)
                 marvin.push = CGSize(width: marvin.push.width + (next.width - carry.width) * 22, height: marvin.push.height + (next.height - carry.height) * 22)
                 if carry == .zero { marvin.play(.surprise); Sounds.shared.say(.surprise) }
                 carry = next
             }
             .onEnded { g in
+                holding?.cancel(); holding = nil
+                if petted { petted = false; if carry == .zero { return } }
                 if carry != .zero {
                     marvin.push = CGSize(width: -carry.width * 9, height: -carry.height * 9)
                     withAnimation(.spring(duration: 0.75, bounce: 0.55)) { carry = .zero }
-                    Sounds.shared.say(.happy); Haptics.shared.arrive(); marvin.play(.hop)
+                    if marvin.heat < 6 { Sounds.shared.say(.happy); marvin.play(.hop) }; Haptics.shared.arrive()
                     return
                 }
                 // The gesture's own space is the hit area; the middle is his middle.
@@ -320,9 +336,9 @@ struct RootView: View {
         if let v = UserDefaults.standard.string(forKey: "veilstyle"), let n = Int(v) { style.veil = VeilStyle(rawValue: n) ?? .clouds }
         let page = UserDefaults.standard.string(forKey: "page").flatMap(URL.init) ?? URL(string: "https://en.m.wikipedia.org/wiki/Cumulus_cloud")!
         switch s {
-        case "page", "ask", "veil", "reader", "menu": browser.go(page)
+        case "page", "ask", "veil", "reader", "menu", "talk": browser.go(page)
             if s == "ask" { after(9) { browser.asking = true } }
-            if s == "menu" { after(9) { browser.sheet = .menu } }
+            if s == "talk" { after(9) { browser.seed = .summary; browser.asking = true } }
             if s == "reader" { after(9) { Task { if let a = await browser.current.read() { browser.sheet = .reader(a) } } } }
         case "pull": browser.go(page); after(10) { withAnimation(.easeOut(duration: 0.3)) { browser.current.pull = UserDefaults.standard.double(forKey: "at") } }
         case "island": browser.go(page); after(10) { withAnimation(.spring(duration: 0.35)) { browser.current.refreshing = true } }
@@ -349,6 +365,11 @@ struct RootView: View {
                 browser.select(browser.tabs[max(browser.tabs.count - 2, 0)]); try? await Task.sleep(for: .seconds(2)); openGrid(browser.stack)
             }
         case "library": browser.sheet = .library
+        case "themes": browser.sheet = .themes
+        case "panel": browser.sheet = .panel
+        case "hub": after(3) { browser.asking = true }
+        case "poke":        // tapped until he falls over, then made up with
+            after(5) { for _ in 0..<13 { marvin.poke(CGPoint(x: 0, y: 0)); try? await Task.sleep(for: .milliseconds(420)) }; try? await Task.sleep(for: .seconds(9)); marvin.pet() }
         case "customize": browser.sheet = .customize
         case "photo": Task { if let i = UIImage(named: "home-peaks"), let id = await Photos.shared.add(i) { style.mode = .one; style.worldID = id } }
         case "settings": browser.sheet = .settings
@@ -387,8 +408,10 @@ struct TabPeek: View {
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {
                 WorldPicture(world: Style.shared.world, tall: true).frame(width: full.width, height: full.height).clipped()
-                MarvinStill(look: Look(shades: (tab?.isPrivate ?? Browser.shared.isPrivate) ? 1 : 0)).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
+                if tab?.isPrivate ?? Browser.shared.isPrivate { PrivateMark().position(x: full.width / 2, y: full.height * RootView.perch) } else {
+                MarvinStill(look: Look()).foregroundStyle(Style.shared.chosen ?? Color(Style.shared.world.ink)).frame(width: min(full.width * 0.92, full.height * 0.46, 400), height: min(full.width * 0.92, full.height * 0.46, 400))
                     .position(x: full.width / 2, y: full.height * RootView.perch)
+                }
             }
         }
         .frame(width: full.width, height: full.height)
@@ -421,5 +444,25 @@ struct ToastView: View {
         .transition(.move(edge: .top).combined(with: .opacity))
         .animation(.spring(duration: 0.5, bounce: 0.3), value: toast)
         .allowsHitTesting(false)
+    }
+}
+
+/// Shaking the phone shakes Marvin.
+extension Notification.Name { static let shaken = Notification.Name("wisp.shaken") }
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        super.motionEnded(motion, with: event)
+        if motion == .motionShake { NotificationCenter.default.post(name: .shaken, object: nil) }
+    }
+}
+
+/// Every expression at once, for checking how he looks.
+private struct FaceSheet: View {
+    var body: some View {
+        let all: [(String, Look)] = [("hello", Look()), ("love", Look(open: 0.25, blush: 1.1, eyes: .hearts, fancy: 1)), ("starry", Look(open: 0.8, eyes: .stars, fancy: 1)), ("woozy", Look(gx: 0.7, brow: 1, slant: -0.9, sweat: 1, wavy: 1)),
+            ("dizzy", Look(dizzy: 1, time: 1.3, whirl: 1, wavy: 1)), ("faint", Look(roll: 1.45, mouth: 0.3, ko: 1, whirl: 1, tongue: 0.9)), ("huff", Look(gx: -1, yaw: -0.3, openL: 0.72, openR: 0.72, mouth: -0.65, brow: 1, slant: 1)), ("cry", Look(openL: 0.25, openR: 0.25, mouth: -0.9, open: 0.4, time: 2.4, brow: 1, slant: -1, tear: 1)),
+            ("sneeze", Look(openL: 0.1, openR: 0.1, squash: -0.1, mouth: 0, open: 0.5, brow: 1, slant: -0.6)), ("yawn", Look(openL: 0, openR: 0, mouth: 0.05, open: 1.1)), ("cool", Look(roll: 0.09, shades: 1)), ("sing", Look(roll: 0.12, smileL: 1, smileR: 1, mouth: 0.35, open: 0.7, time: 1.2, notes: 1)),
+            ("blep", Look(roll: 0.12, smileR: 1, mouth: 0.95, tongue: 1)), ("aha", Look(gy: 0.9, wide: 1, mouth: 1, open: 0.75, brow: 1)), ("shrug", Look(gx: 0.7, gy: 0.6, roll: 0.14, mouth: -0.18, brow: 1, slant: -0.7)), ("worry", Look(mouth: -0.35, brow: 1, slant: -1, sweat: 1))]
+        return ZStack { Color(0xF3ECE2).ignoresSafeArea(); LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 0) { ForEach(all, id: \.0) { n, l in VStack(spacing: 0) { MarvinStill(look: l).foregroundStyle(Color(0x2B2440)).frame(width: 124, height: 118); Text(n).font(.caption).foregroundStyle(.black) } } } }
     }
 }

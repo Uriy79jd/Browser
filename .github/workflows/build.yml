@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [one]
+        part: [one, flows]
     steps:
       - uses: actions/checkout@v4
       - name: Test

@@ -139,5 +139,9 @@ enum Scripts {
       return [...at(w * 0.5, 2), ...at(w * 0.5, h - 40)];
     })()
     """
+    /// Which of the blocks that were read are on screen now.
+    static let seen = """
+    (() => { const out = []; const h = innerHeight; (window.__wisp || []).forEach((e, i) => { if (!e.isConnected) return; const r = e.getBoundingClientRect(); if (r.height > 0 && r.bottom > 40 && r.top < h - 90) out.push(i); }); return out; })()
+    """
     static let selection = "(window.getSelection() || '').toString()"
 }

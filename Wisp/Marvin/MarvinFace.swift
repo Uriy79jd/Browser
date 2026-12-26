@@ -6,6 +6,11 @@ struct Look {
     var openL = 1.0, openR = 1.0, smileL = 0.0, smileR = 0.0, wide = 0.0
     var mouth = 0.8, open = 0.0, blush = 0.0, dizzy = 0.0, think = 0.0, shades = 0.0
     var bob = 0.0, turn = 0.0, sleep = 0.0, time = 0.0
+    /// Eyes that turn into something else, how far along they are, and the little things around him.
+    enum Eyes: Int, CaseIterable { case plain, hearts, stars }
+    var eyes = Eyes.plain, fancy = 0.0
+    var brow = 0.0, slant = 0.0             // eyebrows: showing, and from worried (-1) to cross (1)
+    var ko = 0.0, whirl = 0.0, tear = 0.0, sweat = 0.0, wavy = 0.0, tongue = 0.0, notes = 0.0
 }
 
 /// Marvin himself: two tall eyes and a big smile, in thick rounded lines. Units run from -1 to 1 across the view, with y growing up.
@@ -21,12 +26,57 @@ enum Pen {
         g.scaleBy(x: (1 + l.squash * 0.5) * (l.turn == 0 ? 1 : cos(l.turn)), y: 1 - l.squash)
     }
 
-    /// Rosy cheeks sit under the lines, in their own colour.
+    /// Everything with a colour of its own sits under the lines: rosy cheeks, hearts, stars, tears.
     static func cheeks(_ given: GraphicsContext, _ s: CGSize, _ l: Look, always: Bool) {
-        let a = max(l.blush, always ? 0.75 : 0); guard a > 0.02 else { return }
+        let a = max(l.blush, always ? 0.75 : 0)
+        guard a > 0.02 || l.fancy > 0.4 || l.whirl > 0.02 || l.tear > 0.02 || l.sweat > 0.02 || l.notes > 0.02 else { return }
         var g = given; place(&g, s, l)
-        let dx = (l.gx * 0.055 + l.yaw * 0.22) * 0.8, dy = (l.gy * 0.045 - l.pitch * 0.2) * 0.8
-        for side in [-1.0, 1.0] { g.fill(Path(ellipseIn: CGRect(x: side * 0.345 + dx - 0.075, y: 0.035 - dy - 0.05, width: 0.15, height: 0.10)), with: .color(Color(0xFF7E93).opacity(0.55 * min(1, a)))) }
+        let lx = l.gx * 0.055 + l.yaw * 0.22, ly = l.gy * 0.045 - l.pitch * 0.2, dx = lx * 0.8, dy = ly * 0.8
+        if a > 0.02 { for side in [-1.0, 1.0] { g.fill(Path(ellipseIn: CGRect(x: side * 0.345 + dx - 0.075, y: 0.035 - dy - 0.05, width: 0.15, height: 0.10)), with: .color(Color(0xFF7E93).opacity(0.55 * min(1, a)))) } }
+        if l.fancy > 0.4, l.shades < 0.5 {
+            let k = min(1.15, (l.fancy - 0.4) / 0.6) * (1 + 0.07 * sin(l.time * 7))
+            for side in [-1.0, 1.0] {
+                let at = p(side * 0.165 + lx, 0.185 + ly)
+                if l.eyes == .hearts { g.fill(heart(at, 0.112 * k), with: .color(Color(0xFF4F74))) } else if l.eyes == .stars { g.fill(star(at, 0.140 * k, sin(l.time * 1.6) * 0.18), with: .color(Color(0xFFC02E))) }
+            }
+        }
+        if l.whirl > 0.02 {         // stars going round his head
+            for i in 0..<4 {
+                let a = l.time * 3.4 + Double(i) * .pi / 2, near = 0.5 + 0.5 * sin(a), at = p(cos(a) * 0.36 + lx * 0.6, 0.47 + 0.070 * -sin(a) + ly * 0.6)
+                var f = g; f.opacity = l.whirl * (0.45 + 0.55 * near); f.fill(star(at, (0.034 + 0.026 * near) * l.whirl, a), with: .color(Color(0xFFC02E)))
+            }
+        }
+        if l.tear > 0.02 {
+            for side in [-1.0, 1.0] {
+                let t = (l.time * 0.75 + (side > 0 ? 0.45 : 0)).truncatingRemainder(dividingBy: 1)
+                var f = g; f.opacity = l.tear * min(1, t * 6) * min(1, (1 - t) * 4); f.fill(drop(p(side * 0.190 + lx, 0.060 - 0.24 * t * t + ly), 0.040 * (0.6 + 0.4 * min(1, t * 3))), with: .color(Color(0x4DB2FF)))
+            }
+        }
+        if l.sweat > 0.02 { var f = g; f.opacity = min(1, l.sweat); f.fill(drop(p(0.355 + lx, 0.345 + ly - 0.030 * (0.5 + 0.5 * sin(l.time * 2.2))), 0.052 * l.sweat), with: .color(Color(0x4DB2FF))) }
+        if l.notes > 0.02 {
+            for i in 0..<2 {
+                let t = (l.time * 0.42 + Double(i) * 0.5).truncatingRemainder(dividingBy: 1), at = p(0.36 + 0.15 * t + 0.03 * sin(t * 9) + lx, 0.06 + 0.42 * t), z = 0.052
+                var n = Path(); n.addEllipse(in: CGRect(x: at.x - z * 0.62, y: at.y - z * 0.42, width: z * 1.24, height: z * 0.90)); n.addRect(CGRect(x: at.x + z * 0.40, y: at.y - z * 2.5, width: z * 0.24, height: z * 2.5))
+                n.move(to: CGPoint(x: at.x + z * 0.40, y: at.y - z * 2.5)); n.addQuadCurve(to: CGPoint(x: at.x + z * 1.40, y: at.y - z * 1.35), control: CGPoint(x: at.x + z * 1.2, y: at.y - z * 2.2)); n.addLine(to: CGPoint(x: at.x + z * 0.62, y: at.y - z * 1.9)); n.closeSubpath()
+                var f = g; f.opacity = l.notes * min(1, t * 5) * min(1, (1 - t) * 3); f.fill(n, with: .color(Color(i == 0 ? 0xFF7E93 : 0x6FA8FF)))
+            }
+        }
+    }
+    private static func heart(_ c: CGPoint, _ r: Double) -> Path {
+        var h = Path(); h.move(to: CGPoint(x: c.x, y: c.y + r))
+        h.addCurve(to: CGPoint(x: c.x, y: c.y - r * 0.42), control1: CGPoint(x: c.x - r * 1.75, y: c.y - r * 0.10), control2: CGPoint(x: c.x - r * 0.85, y: c.y - r * 1.42))
+        h.addCurve(to: CGPoint(x: c.x, y: c.y + r), control1: CGPoint(x: c.x + r * 0.85, y: c.y - r * 1.42), control2: CGPoint(x: c.x + r * 1.75, y: c.y - r * 0.10)); h.closeSubpath()
+        return h
+    }
+    private static func star(_ c: CGPoint, _ r: Double, _ a: Double) -> Path {
+        var s = Path()
+        for i in 0..<10 { let b = a - .pi / 2 + Double(i) * .pi / 5, q = i % 2 == 0 ? r : r * 0.48, at = CGPoint(x: c.x + cos(b) * q, y: c.y + sin(b) * q); if i == 0 { s.move(to: at) } else { s.addLine(to: at) } }
+        s.closeSubpath(); return s
+    }
+    private static func drop(_ c: CGPoint, _ r: Double) -> Path {
+        var d = Path(); d.move(to: CGPoint(x: c.x, y: c.y - r * 1.5))
+        d.addCurve(to: CGPoint(x: c.x, y: c.y + r), control1: CGPoint(x: c.x + r * 0.35, y: c.y - r * 0.5), control2: CGPoint(x: c.x + r * 1.5, y: c.y + r)); d.addCurve(to: CGPoint(x: c.x, y: c.y - r * 1.5), control1: CGPoint(x: c.x - r * 1.5, y: c.y + r), control2: CGPoint(x: c.x - r * 0.35, y: c.y - r * 0.5)); d.closeSubpath()
+        return d
     }
 
     static func lines(_ given: GraphicsContext, _ s: CGSize, _ l: Look, weight: Double, extra: Extra) {
@@ -36,12 +86,15 @@ enum Pen {
         let dx = l.gx * 0.055 + l.yaw * 0.22, dy = l.gy * 0.045 - l.pitch * 0.2
 
         // Eyes. Tall lines that shorten to a dot, then close into a curve.
-        let shut = max(1 - max(0, min(1, l.openL / 0.35)), 1 - max(0, min(1, l.openR / 0.35)), l.smileL, l.smileR, l.dizzy)
+        let shut = max(1 - max(0, min(1, l.openL / 0.35)), 1 - max(0, min(1, l.openR / 0.35)), l.smileL, l.smileR, l.dizzy, l.ko)
         let gap = 0.118 + 0.052 * ease(0, 1, shut) + 0.022 * l.wide + (extra == .glasses ? 0.032 : 0)
-        var eyes = Path()
-        for (side, open, smile) in [(-1.0, l.openL, l.smileL), (1.0, l.openR, l.smileR)] where l.shades < 0.5 {
+        var eyes = Path(), swirl = Path()
+        for (side, open, smile) in [(-1.0, l.openL, l.smileL), (1.0, l.openR, l.smileR)] where l.shades < 0.5 && l.fancy <= 0.5 {
             let x = side * gap + dx, y = 0.185 + dy + 0.035 * l.wide - 0.03 * ease(0, 1, shut)
-            if l.dizzy > 0.5 {
+            if l.dizzy > 0.5, l.ko < 0.5 {        // round and round
+                let way = side, spin = l.time * 5.5 * way, big = 0.100 * min(1, (l.dizzy - 0.5) * 2.4)
+                for n in 0...26 { let u = Double(n) / 26, a = spin + u * 4.1 * .pi * way, q = p(x + side * 0.018 + cos(a) * big * u, y + sin(a) * big * u); if n == 0 { swirl.move(to: q) } else { swirl.addLine(to: q) } }
+            } else if l.ko > 0.5 {
                 let r = 0.066
                 eyes.move(to: p(x - r, y - r)); eyes.addLine(to: p(x + r, y + r)); eyes.move(to: p(x - r, y + r)); eyes.addLine(to: p(x + r, y - r))
             } else if smile > 0.5 {
@@ -56,6 +109,7 @@ enum Pen {
             }
         }
         g.stroke(eyes, with: ink, style: round)
+        g.stroke(swirl, with: ink, style: StrokeStyle(lineWidth: W * 0.50, lineCap: .round, lineJoin: .round))
 
         // Mouth. One curve; when it opens, a second one drops away from it.
         let c = l.mouth * (1 - 0.85 * l.think), m = l.open, flat = 1 - ease(0.1, 0.4, abs(c))
@@ -63,12 +117,23 @@ enum Pen {
         let M = (0.150 + 0.150 * min(1, abs(c))) * (1 - 0.62 * m * flat) * (1 - 0.30 * l.think), D = 0.36 * c
         let ends = my + D / 2, low = ends - D * 1.3 - m * (0.05 + 0.075 * flat), top = ends - D * 1.3 + m * (D * 1.3 * 0.93 + 0.125 * flat)
         var mouth = Path()
+        if l.wavy > 0.5 {           // not feeling so good
+            let k = min(1, (l.wavy - 0.5) * 2.4)
+            for n in 0...20 { let u = Double(n) / 20, q = p(mx + (u - 0.5) * 0.36, my - 0.01 + 0.030 * k * sin(u * 3.0 * 2 * .pi + l.time * 6)); if n == 0 { mouth.move(to: q) } else { mouth.addLine(to: q) } }
+            g.stroke(mouth, with: ink, style: round)
+        } else {
         mouth.move(to: p(mx - M, ends)); mouth.addCurve(to: p(mx + M, ends), control1: p(mx - M * 0.88, low), control2: p(mx + M * 0.88, low))
         if m > 0.02 {
             mouth.addCurve(to: p(mx - M, ends), control1: p(mx + M * 0.88, top), control2: p(mx - M * 0.88, top)); mouth.closeSubpath()
             var f = g; f.opacity = ease(0.2, 0.45, c); f.fill(mouth, with: ink)
         }
         g.stroke(mouth, with: ink, style: round)
+        }
+        if l.tongue > 0.05 {        // out it comes, a bit to one side
+            let k = min(1.1, l.tongue), tx = mx + M * 0.36, ty = ends - D * 0.86 - 0.004, w = 0.058, d = 0.115 * k
+            var t = Path(); t.move(to: p(tx - w, ty + 0.012)); t.addLine(to: p(tx - w, ty - d * 0.55)); t.addQuadCurve(to: p(tx + w, ty - d * 0.55), control: p(tx, ty - d * 1.75)); t.addLine(to: p(tx + w, ty + 0.012))
+            g.stroke(t, with: ink, style: StrokeStyle(lineWidth: W * 0.62, lineCap: .round, lineJoin: .round))
+        }
 
         // Three dots while he thinks.
         if l.think > 0.05 {
@@ -98,8 +163,10 @@ enum Pen {
             for side in [-1.0, 1.0] { g.stroke(Path(ellipseIn: CGRect(x: side * 0.172 + dx - 0.145, y: -(0.185 + dy) - 0.160, width: 0.290, height: 0.320)), with: ink, style: thin) }
             var bridge = Path(); bridge.move(to: p(dx - 0.030, 0.205 + dy)); bridge.addQuadCurve(to: p(dx + 0.030, 0.205 + dy), control: p(dx, 0.232 + dy)); g.stroke(bridge, with: ink, style: thin)
         }
-        if extra == .brows {
-            var brows = Path(); let lift = 0.040 * l.wide + 0.020 * l.think, slant = 0.030 * max(0, -c)
+        let shows = extra == .brows ? 1 : l.brow
+        if shows > 0.05, l.shades < 0.5 {
+            var g = g; g.opacity = min(1, shows * 1.4)
+            var brows = Path(); let lift = 0.040 * l.wide + 0.020 * l.think - 0.055 * max(0, l.slant), slant = 0.030 * max(0, -c) * (l.slant > 0.1 ? 0 : 1) - 0.060 * l.slant
             for side in [-1.0, 1.0] { let x = side * 0.150 + dx, y = 0.435 + dy + lift; brows.move(to: p(x - 0.060, y + side * slant - 0.006)); brows.addQuadCurve(to: p(x + 0.060, y - side * slant - 0.006), control: p(x, y + 0.030)) }
             g.stroke(brows, with: ink, style: StrokeStyle(lineWidth: W * 0.62, lineCap: .round))
         }

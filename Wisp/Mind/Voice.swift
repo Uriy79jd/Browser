@@ -4,6 +4,8 @@ import SwiftUI
 /// Marvin reading a page aloud.
 @MainActor @Observable
 final class Voice: NSObject, AVSpeechSynthesizerDelegate {
+    /// Reading the page you are on, from the panel.
+    static let page = Voice()
     private(set) var on = false
     private(set) var now: Int?
     @ObservationIgnored private let speaker = AVSpeechSynthesizer()

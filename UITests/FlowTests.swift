@@ -56,7 +56,7 @@ final class FlowTests: XCTestCase {
         any(app, "seat").tap(); XCTAssertTrue(ask.waitForExistence(timeout: 8)); sleep(1)
         ask.tap(); ask.typeText("bookmark this"); sleep(1); save("t14-order"); XCTAssertTrue(any(app, "order").exists); any(app, "order").tap(); sleep(1); save("t14-done"); sleep(2)
         any(app, "seat").tap(); XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 8), "the order really bookmarked it")
-        app.buttons["More"].tap(); sleep(2); save("t15-menu"); app.swipeDown(velocity: .fast); sleep(2)
+        app.buttons["Settings"].tap(); sleep(2); save("t15-settings"); XCTAssertTrue(app.staticTexts["Panel and quick actions"].exists || app.buttons["Panel and quick actions"].exists)
     }
 
     /// The stack of cards: move through it, open the one behind, throw one away.
@@ -101,22 +101,31 @@ final class FlowTests: XCTestCase {
         func at(_ x: Double, _ y: Double) -> XCUICoordinate { w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func shows(_ s: String, _ why: String) { XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", s), object: bar)], timeout: 9), .completed, "\(why): \(bar.label)") }
         XCTAssertTrue(bar.waitForExistence(timeout: 30)); _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: bar)], timeout: 30); sleep(6); save("t39-page")
-        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "left edge goes back"); sleep(2)
-        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.org", "right edge goes forward"); sleep(2)
-        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "back again"); sleep(2)
-        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.45, 0.5), withVelocity: 260, thenHoldForDuration: 0.6); save("t40-edge")
-        sleep(1); if bar.label.contains("example") { at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)) }
+        at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5))
         shows("Search", "left edge reaches the new tab page"); sleep(3); save("t41-start")
-        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.com", "and the right edge returns"); sleep(2); save("t42-returned")
+        at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.org", "and the right edge returns"); sleep(2); save("t42-returned")
 
         let y = bar.frame.midY / w.frame.height
         at(0.55, y).press(forDuration: 0.05, thenDragTo: at(0.15, y)); shows("Search", "past the last tab there is a new one"); sleep(2)
-        at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.com", "sliding the other way comes back"); sleep(2)
+        at(0.25, y).press(forDuration: 0.05, thenDragTo: at(0.70, y)); shows("example.org", "sliding the other way comes back"); sleep(2)
         XCTAssertFalse(app.textFields["search"].exists, "a swipe never opens search"); save("t43-slid")
         at(0.4, y).press(forDuration: 0.05, thenDragTo: at(0.4, 0.45)); XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "swiping up from the bar draws the tabs out"); sleep(1); save("t44-risen")
-        any(app, "card-0").tap(); shows("example.com", "a card opens"); sleep(2)
+        any(app, "card-0").tap(); shows("example.org", "a card opens"); sleep(2)
         app.webViews.firstMatch.pinch(withScale: 0.4, velocity: -2)
         XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t45-pinched")
+    }
+
+    /// One panel for everything, on a page, on a new tab, and in private, where Marvin is nowhere to be found.
+    func testPanel() {
+        var app = launch("-demo", "page", "-world", "tide")
+        XCTAssertTrue(any(app, "seat").waitForExistence(timeout: 30)); sleep(12); any(app, "seat").tap()
+        XCTAssertTrue(any(app, "ask").waitForExistence(timeout: 8)); XCTAssertTrue(app.buttons["Settings"].exists); XCTAssertTrue(app.buttons["Bookmark"].exists); sleep(3); save("t50-panel")
+        app.buttons["Bookmark"].tap(); XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 5)); app.buttons["Themes"].tap()
+        XCTAssertTrue(app.staticTexts["Using now"].waitForExistence(timeout: 8)); sleep(2); save("t51-store")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lanterns.' OR label BEGINSWITH 'Tide.' OR label BEGINSWITH 'Lava.'")).firstMatch.tap(); sleep(4); save("t52-theme"); app.terminate()
+        app = launch("-demo", "hub", "-world", "lanterns"); XCTAssertTrue(any(app, "ask").waitForExistence(timeout: 20)); sleep(2); save("t53-home-panel"); app.terminate()
+        app = launch("-demo", "private"); XCTAssertTrue(app.staticTexts["Private"].waitForExistence(timeout: 20)); sleep(3); XCTAssertFalse(any(app, "marvin").exists); save("t54-private")
+        app.buttons["Menu"].tap(); sleep(3); XCTAssertFalse(any(app, "ask").exists, "nobody to ask in private"); save("t55-private-panel")
     }
 
     /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.

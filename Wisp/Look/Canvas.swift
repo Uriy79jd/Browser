@@ -73,7 +73,7 @@ class Canvas3: MTKView, MTKViewDelegate {
 }
 
 final class SkyCanvas: Canvas3 {
-    var world = World.all[0] { didSet { if world != oldValue { brisk = world.id == "private" || oldValue.id == "private"; from = blend < 1 ? shown : oldValue.colors; blend = 0; settle = 0; density = [0, 5, 6, 7, 8, 12].contains(Int(world.scene)) ? 2 : 1.5 } } }
+    var world = World.all[0] { didSet { if world != oldValue { brisk = world.id == "private" || oldValue.id == "private"; from = blend < 1 ? shown : oldValue.colors; blend = 0; settle = 0; density = [0, 5, 6, 7, 8, 12, 13, 16, 18, 21, 22, 24].contains(Int(world.scene)) ? 2 : 1.5 } } }
     var speed: Float = 1, lift: Float = 0, dim: Float = 0
     var touch = SIMD2<Float>(0.5, 0.5), touching = false
     var still = false { didSet { settle = 0 } }

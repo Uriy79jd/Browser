@@ -50,7 +50,7 @@ struct CustomizeSheet: View {
             .navigationTitle("Customize").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
         }
-        .presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.visible)
+        .presentationDetents([.large]).presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.disabled)
     }
 
@@ -66,12 +66,8 @@ struct CustomizeSheet: View {
             })) { ForEach(SkyMode.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
             Text(style.mode.line).label(15).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             switch style.mode {
-            case .one: worlds(style.worldID) { style.worldID = $0 }
-            case .appearance:
-                Label("When your phone is light", systemImage: "sun.max").label(16, .semibold).padding(.top, 4)
-                worlds(style.lightID) { style.lightID = $0 }
-                Label("When your phone is dark", systemImage: "moon.stars").label(16, .semibold).padding(.top, 4)
-                worlds(style.darkID) { style.darkID = $0 }
+            case .one: showcase(style.own, "Browse \(World.all.count) themes")
+            case .appearance: HStack(spacing: 10) { showcase(.named(style.lightID), "Light"); showcase(.named(style.darkID), "Dark") }
             case .day:
                 HStack(spacing: 8) {
                     ForEach([("dawn", "Sunrise"), ("day", "Day"), ("dusk", "Sunset"), ("night", "Night")], id: \.0) { id, name in
@@ -89,27 +85,18 @@ struct CustomizeSheet: View {
             slider("Movement", "wind", $style.motion)
         }
     }
-    private func worlds(_ now: String, _ set: @escaping (String) -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PhotosRow(now: now, set: set)
-            ForEach(World.Kind.allCases, id: \.self) { k in
-                Text(k.rawValue).label(14, .semibold).foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
-                ScrollView(.horizontal) {
-                    HStack(spacing: 12) {
-                        ForEach(World.all.filter { $0.kind == k }) { w in
-                            Button { set(w.id); Haptics.shared.double(); Task { await Sounds.shared.prepare(style.world); Sounds.shared.world() } } label: {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Image("world-" + w.id).resizable().scaledToFill().frame(width: 116, height: 146).clipShape(.rect(cornerRadius: 22, style: .continuous))
-                                        .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(style.accent, lineWidth: now == w.id ? 3.5 : 0) }
-                                    Text(w.name).display(17, .semibold).lineLimit(1).padding(.top, 9)
-                                    Text(w.line).label(12).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
-                                }.frame(width: 116)
-                            }.buttonStyle(Press()).accessibilityLabel("\(w.name). \(w.line)").accessibilityAddTraits(now == w.id ? .isSelected : [])
-                        }
-                    }.padding(.horizontal, 20)
-                }.scrollIndicators(.hidden).padding(.horizontal, -20)
-            }
-        }
+    /// The way into the theme store, showing what is on.
+    private func showcase(_ w: World, _ title: String) -> some View {
+        NavigationLink { ThemeShelves() } label: {
+            Color.clear.frame(height: 168).overlay { WorldPicture(world: w, tall: true) }.clipped()
+                .overlay(alignment: .bottomLeading) {
+                    HStack(alignment: .bottom) {
+                        VStack(alignment: .leading, spacing: 2) { Text(w.name).display(24, .bold).lineLimit(1); Text(title).label(14, .medium).opacity(0.9) }
+                        Spacer(minLength: 0); Image(systemName: "chevron.right").font(.system(size: 15, weight: .bold)).frame(width: 34, height: 34).background(.white.opacity(0.24), in: .circle)
+                    }.foregroundStyle(.white).padding(14).padding(.top, 44).background { LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .top, endPoint: .bottom) }
+                }
+                .clipShape(.rect(cornerRadius: 26, style: .continuous))
+        }.buttonStyle(Press()).accessibilityLabel("\(w.name). \(title)").accessibilityIdentifier("themes")
     }
 
     // MARK: Loading
@@ -179,8 +166,18 @@ struct CustomizeSheet: View {
             box {
                 HStack { Text("Name").label(17); TextField("Marvin", text: $style.marvin).label(17).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { if style.marvin.trimmingCharacters(in: .whitespaces).isEmpty { style.marvin = "Marvin" }; twin.play(.wave) } }.frame(minHeight: 50)
                 toggle("Sits in the bar on websites", $style.marvinOnPages)
+                toggle("Answers questions in the panel", $style.hubAsk)
+                if style.hubAsk { toggle("Looks things up when a page doesn't say", $style.lookups) }
                 toggle("Offers help when he spots something", $style.marvinOffers)
                 toggle("Soft notes when you tap him", $style.marvinSounds)
+            }
+            if !style.notes.isEmpty {
+                Text("What he remembers").label(14, .semibold).foregroundStyle(.secondary)
+                box {
+                    ForEach(style.notes, id: \.self) { n in
+                        HStack { Text(n).label(16).fixedSize(horizontal: false, vertical: true); Spacer(minLength: 8); Button("Forget", systemImage: "xmark.circle.fill") { withAnimation(.spring) { style.notes.removeAll { $0 == n } }; Haptics.shared.tick() }.labelStyle(.iconOnly).foregroundStyle(.secondary).font(.system(size: 20)) }.frame(minHeight: 48)
+                    }
+                }
             }
         }
     }
@@ -232,6 +229,7 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section { NavigationLink { PanelEditor() } label: { Label("Panel and quick actions", systemImage: "square.grid.2x2") } } footer: { Text("Choose the buttons in the panel, their order, and whether \(style.marvin) is there to ask.") }
                 Section("Search") {
                     Picker("Search with", selection: $style.engine) { ForEach(Engine.allCases) { Text($0.name).tag($0) } }
                     Toggle("Suggestions as you type", isOn: $style.suggestions)

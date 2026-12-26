@@ -21,6 +21,7 @@ struct HomeView: View {
                     if touch == nil { Motes.shared.pop(g.location, 9, force: 46); Haptics.shared.tick() }
                     touch = p
                     Sounds.shared.pluck(1 - p.y, volume: 0.20, pan: Float(p.x) * 1.2 - 0.6)
+                    guard !browser.isPrivate else { return }
                     let c = CGPoint(x: full.width / 2, y: full.height * 0.37)
                     Marvin.shared.interest = CGPoint(x: max(-1, min(1, (g.location.x - c.x) / (full.width * 0.42))), y: max(-1, min(1, (c.y - g.location.y) / (full.height * 0.28))))
                 }.onEnded { _ in touch = nil; Marvin.shared.interest = nil })
@@ -33,6 +34,18 @@ struct HomeView: View {
             }
             .shadow(color: style.world.dark ? .black.opacity(0.30) : .clear, radius: 7).padding(.top, wide ? 4 : 18).arrive(0, on).allowsHitTesting(false)
 
+            if browser.isPrivate {
+                VStack(spacing: 26) {
+                    PrivateMark()
+                    if !wide {
+                        VStack(alignment: .leading, spacing: 16) {
+                            Label("Your history and searches aren't saved", systemImage: "clock.badge.xmark")
+                            Label("Cookies go when you close your private tabs", systemImage: "trash")
+                            Label("Your network and the sites you visit can still see you", systemImage: "eye")
+                        }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
+                    }
+                }.position(x: full.width / 2, y: full.height * (wide ? 0.42 : 0.42)).arrive(2, on).allowsHitTesting(false)
+            }
             if style.showFavorites, !browser.isPrivate, !wide {
                 VStack { Spacer(); places }.padding(.bottom, 92).arrive(3, on)
             }
@@ -81,4 +94,9 @@ struct HomeView: View {
         }
         .padding(.horizontal, 18)
     }
+}
+
+/// What stands where Marvin would, in a private tab. He is not there.
+struct PrivateMark: View {
+    var body: some View { Image(systemName: "sunglasses").font(.system(size: 64, weight: .light)).foregroundStyle(Style.shared.ink).accessibilityHidden(true) }
 }

@@ -8,8 +8,8 @@ final class Browser {
     static let shared = Browser()
 
     struct Veil: Identifiable { let id = UUID(); var tab: UUID; var style: VeilStyle; var tint: UInt32; var began = Date.now; var opening = false }
-    enum Sheet: Identifiable { case menu, library, customize, settings, reader(Article)
-        var id: String { switch self { case .menu: "menu"; case .library: "library"; case .customize: "customize"; case .settings: "settings"; case .reader: "reader" } } }
+    enum Sheet: Identifiable { case themes, panel, library, customize, settings, reader(Article)
+        var id: String { switch self { case .themes: "themes"; case .panel: "panel"; case .library: "library"; case .customize: "customize"; case .settings: "settings"; case .reader: "reader" } } }
     struct Closed: Codable, Identifiable { var id = UUID(); var url: URL; var title: String; var date: Date }
 
     var tabs: [WebTab] = []
@@ -186,7 +186,7 @@ final class Browser {
 
     /// The page has settled. Marvin reads it, and if it is long he offers the short version.
     func settled(_ t: WebTab) {
-        guard t.id == currentID, t.failure == nil, Style.shared.marvinOnPages, !Demo.on || Demo.screen == "page" else { return }
+        guard t.id == currentID, !t.isPrivate, t.failure == nil, Style.shared.marvinOnPages, !Demo.on || Demo.screen == "page" else { return }
         let m = Marvin.shared, key = t.url?.absoluteString ?? ""
         Task {
             try? await Task.sleep(for: .seconds(veil == nil ? 0.3 : 1.3))
@@ -197,7 +197,7 @@ final class Browser {
             m.scanning = false
             guard t.id == currentID, !asking, !searching, !grid, sheet == nil, t.url?.absoluteString == key else { return }
             if t.stopped > 0 { m.play(.munch) }
-            guard Style.shared.marvinOffers, !t.isPrivate, let a, a.words > 900, -lastNudge.timeIntervalSinceNow > 90, nudged.insert(key).inserted else { return }
+            guard Style.shared.marvinOffers, Style.shared.asks, let a, a.words > 900, -lastNudge.timeIntervalSinceNow > 90, nudged.insert(key).inserted else { return }
             lastNudge = .now
             m.think(.init(icon: "text.append", label: "\(max(2, a.words / 230)) min. Sum up?"), for: 7) { [weak self] in m.forget(); self?.seed = .summary; self?.asking = true }
         }
@@ -216,8 +216,7 @@ final class Browser {
     func new(private p: Bool = false) {
         if let blank = tabs.first(where: { $0.url == nil && $0.ahead == nil && $0.isPrivate == p }) { select(blank) } else { insert(WebTab(isPrivate: p), after: nil, show: true) }
         Sounds.shared.open(); Haptics.shared.soft()
-        Marvin.shared.hiding = p
-        Marvin.shared.play(p ? .nod : .hop)
+        if !p { Marvin.shared.play(.hop) }
         if Style.shared.readyToType { withAnimation(.spring(duration: 0.45)) { searching = true } }
     }
     func insert(_ t: WebTab, after: WebTab?, show: Bool) {
@@ -232,7 +231,6 @@ final class Browser {
         t.lastUsed = .now
         Marvin.shared.forget(); Marvin.shared.scanning = false; Marvin.shared.listening = t.playing
         currentID = t.id; collapsed = false; asking = false; showsPrivate = t.isPrivate
-        Marvin.shared.hiding = t.isPrivate
         if t.url != nil { t.wake() }
     }
     func close(_ t: WebTab) {
@@ -243,8 +241,8 @@ final class Browser {
         t.close()
         if was {
             let same = tabs(private: t.isPrivate)
-            if let next = same.min(by: { abs(index($0) - i) < abs(index($1) - i) }) ?? (t.isPrivate ? tabs.last : nil) { currentID = next.id; showsPrivate = next.isPrivate; Marvin.shared.hiding = next.isPrivate; if !grid, next.url != nil { next.wake() } }
-            else { let n = WebTab(); tabs.append(n); currentID = n.id; showsPrivate = false; Marvin.shared.hiding = false }
+            if let next = same.min(by: { abs(index($0) - i) < abs(index($1) - i) }) ?? (t.isPrivate ? tabs.last : nil) { currentID = next.id; showsPrivate = next.isPrivate; if !grid, next.url != nil { next.wake() } }
+            else { let n = WebTab(); tabs.append(n); currentID = n.id; showsPrivate = false }
         }
         if t.isPrivate, tabs(private: true).isEmpty { WebTab.ghost.removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) {} ; unlocked = false }
         try? FileManager.default.removeItem(at: folder.appending(path: t.id.uuidString + ".jpg"))
@@ -280,7 +278,7 @@ final class Browser {
 
     /// Something small happened. Marvin shows it when he is around; otherwise a short line does.
     func note(_ text: String, icon: String) {
-        if Style.shared.marvinOnPages, !isHome, !grid, sheet == nil, !asking, briefing == nil { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon, label: text), for: 2.2); UIAccessibility.post(notification: .announcement, argument: text) }
+        if Style.shared.marvinOnPages, !isPrivate, !isHome, !grid, sheet == nil, !asking, briefing == nil { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon, label: text), for: 2.2); UIAccessibility.post(notification: .announcement, argument: text) }
         else { toast = Toast(text, icon: icon) }
     }
 

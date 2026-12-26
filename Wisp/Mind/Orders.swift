@@ -46,11 +46,22 @@ struct Order {
             } }
         }
 
+        // What he remembers. Never from a private tab.
+        if !style.hushed {
+            for lead in ["remember that ", "remember "] where s.hasPrefix(lead) && s.count > lead.count + 3 {
+                let raw = text.trimmingCharacters(in: CharacterSet(charactersIn: " .!\n")), note = raw.range(of: lead, options: .caseInsensitive).map { String(raw[$0.upperBound...]) } ?? String(s.dropFirst(lead.count))
+                return order("Remember “\(note.count > 40 ? String(note.prefix(38)) + "…" : note)”", "brain") { style.notes = Array((style.notes.filter { $0 != note } + [note]).suffix(20)); Sounds.shared.keep() }
+            }
+            if any("forget everything", "forget what you know about me", "forget everything about me", "forget it all"), !style.notes.isEmpty { return order("Forget everything", "eraser") { style.notes = []; Sounds.shared.sweep() } }
+        }
+
         // The app
         if any("history", "show history", "show my history", "open history") { return order("Open history", "clock") { b.sheet = .library } }
         if any("downloads", "bookmarks", "show downloads", "show bookmarks", "open downloads", "open bookmarks", "show my bookmarks", "show my downloads") { return order("Open bookmarks and downloads", "books.vertical") { b.sheet = .library } }
         if any("settings", "open settings") { return order("Open settings", "gearshape") { b.sheet = .settings } }
-        if any("customize", "themes", "change theme", "change the theme", "change my theme") { return order("Change the theme", "paintpalette") { b.sheet = .customize } }
+        if any("themes", "change theme", "change the theme", "change my theme", "theme store") { return order("Open the theme store", "paintpalette") { b.sheet = .themes } }
+        if any("customize", "customize marvin", "customize wisp") { return order("Customize", "slider.horizontal.3") { b.sheet = .customize } }
+        if any("edit the panel", "change the panel", "quick actions", "edit quick actions") { return order("Change the panel", "square.grid.2x2") { b.sheet = .panel } }
         if any("surprise me", "random theme", "new theme") { return order("Pick a theme for me", "shuffle") { style.mode = .one; style.worldID = World.all.filter { $0.id != style.world.id }.randomElement()!.id } }
         if any("follow the sun", "automatic theme", "match the time of day") { return order("Follow the sun outside", "sun.horizon") { style.mode = .day; Place.shared.ask() } }
         for verb in ["switch to ", "change to ", "set theme to ", "use the ", "use ", "theme "] where s.hasPrefix(verb) {
@@ -62,7 +73,7 @@ struct Order {
         if any("clear history", "clear my history", "delete my history", "delete history") {
             return order("Clear all history", "trash") { Task { if await Ask.confirm("Clear all history?", "Every page you've visited is removed from Wisp.", yes: "Clear") { lib.clear(since: nil); Sounds.shared.sweep() } } }
         }
-        if any("wave", "spin", "dance", "do a trick", "jump") { return order("\(style.marvin), \(s)", "sparkles") { Marvin.shared.play(s == "wave" ? .wave : s == "spin" ? .spin : s == "jump" ? .hop : .dance) } }
+        if !style.hushed, any("wave", "spin", "dance", "do a trick", "jump") { return order("\(style.marvin), \(s)", "sparkles") { Marvin.shared.play(s == "wave" ? .wave : s == "spin" ? .spin : s == "jump" ? .hop : .dance) } }
 
         // "open youtube": a bookmark, somewhere you go often, or the obvious address
         for verb in ["open ", "go to ", "take me to "] where s.hasPrefix(verb) {
@@ -76,8 +87,8 @@ struct Order {
 
     /// Does it, with a nod and a picture of what was done.
     @MainActor func carryOut() {
-        Marvin.shared.play(.nod); Haptics.shared.double()
-        Marvin.shared.think(.init(icon: icon), for: 1.8)
+        Haptics.shared.double()
+        if !Style.shared.hushed { Marvin.shared.play(.nod); Marvin.shared.think(.init(icon: icon), for: 1.8) }
         run()
     }
 }

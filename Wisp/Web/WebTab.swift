@@ -50,6 +50,7 @@ final class WebTab: NSObject, Identifiable {
     var pull = 0.0                  // how far the page is pulled past its top, 0...1 and beyond
     var refreshing = false          // loading the same page again
     var refreshes = 0
+    var talk: [Turn] = []           // what you and Marvin have said about it
     /// The page you left by going back to the new tab page. Going forward returns to it.
     private(set) var ahead: URL?
     @ObservationIgnored private var aheadTitle = ""
@@ -377,7 +378,7 @@ final class WebTab: NSObject, Identifiable {
 final class PageWeb: WKWebView {
     override func buildMenu(with builder: UIMenuBuilder) {
         super.buildMenu(with: builder)
-        guard builder.system == .context else { return }
+        guard builder.system == .context, Style.shared.asks else { return }
         let ask = UIAction(title: "Ask \(Style.shared.marvin)", image: Portrait.face) { [weak self] _ in
             Task { @MainActor in
                 guard let s = try? await self?.evaluateJavaScript(Scripts.selection) as? String, !s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -513,7 +514,7 @@ extension WebTab: WKUIDelegate {
                 UIAction(title: "Open in background", image: UIImage(systemName: "square.stack")) { _ in Browser.shared.insert(WebTab(url: link, isPrivate: self.isPrivate), after: self, show: false); Sounds.shared.keep(); Browser.shared.note("Opened in background", icon: "square.stack") },
             ]
             if !self.isPrivate { items.append(UIAction(title: "Open in private tab", image: UIImage(systemName: "sunglasses")) { _ in Browser.shared.insert(WebTab(url: link, isPrivate: true), after: nil, show: true); Sounds.shared.open() }) }
-            items.insert(UIAction(title: "What's this about?", image: Portrait.face) { _ in Browser.shared.seed = .link(link, element.linkURL?.absoluteString ?? ""); Browser.shared.asking = true }, at: 0)
+            if Style.shared.asks { items.insert(UIAction(title: "What's this about?", image: Portrait.face) { _ in Browser.shared.seed = .link(link, element.linkURL?.absoluteString ?? ""); Browser.shared.asking = true }, at: 0) }
             items.append(UIAction(title: "Copy link", image: UIImage(systemName: "link")) { _ in UIPasteboard.general.url = link; Sounds.shared.keep() })
             let extra = suggested.filter { m in !["WKElementActionTypeOpen", "WKElementActionTypeCopy"].contains((m as? UIAction)?.identifier.rawValue ?? "") }
             return UIMenu(children: items + extra)

@@ -11,7 +11,7 @@ struct World: Identifiable, Equatable {
     var id: String, name: String, line: String
     var dark: Bool
     var ink: UInt32, accent: UInt32, onAccent: UInt32
-    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468, "private": 0x4A4A4C][id] ?? accent }
+    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468, "private": 0x4A4A4C, "lanterns": 0x8A4A1E, "tide": 0x8FE0E4, "lava": 0x9A2F4E, "arcade": 0x9A2A8A, "marble": 0xF0CE8E, "contour": 0x9FDDB8, "maple": 0x9C3E16, "koi": 0x14606A, "facets": 0x5A3FA8, "crest": 0x8A5A14, "foil": 0xE2C2FF, "balloons": 0xFFB7B0, "agate": 0x0F6A78, "lavender": 0x7A3F9A, "bamboo": 0xBFEFA4][id] ?? accent }
     var sky: [UInt32]            // top, mid, low, sun, lit, shade, magic
     var weather: [Float]         // light height, disc radius, stars, aurora, cover, rain, glow, disc height
     var root: Int, scale: [Int]
@@ -19,8 +19,20 @@ struct World: Identifiable, Equatable {
     var photo = false            // one of your own pictures
     var other: UInt32 = 0        // its accent when the page is the other way round, light or dark
 
-    enum Kind: String, CaseIterable { case sky = "Skies", place = "Places", plain = "Simple" }
-    var kind: Kind { scene == 0 ? .sky : scene == 1 ? .plain : .place }
+    /// The shelves in the theme store.
+    enum Kind: String, CaseIterable, Hashable { case sky = "Skies", nature = "Nature", night = "After dark", made = "Patterns", plain = "Simple" }
+    var kind: Kind { switch Int(scene) { case 0, 24: .sky; case 2, 3, 4, 7, 9, 10, 11, 14, 19, 20, 26, 27: .nature; case 5, 8, 13, 16: .night; case 1, 15: .plain; default: .made } }
+    var fresh: Bool { scene >= 13 }
+    /// Its colours by name, so "blue" finds the blue ones.
+    var hues: [String] {
+        var out: Set<String> = []
+        for (i, c) in sky.enumerated() where i != 3 && i != 5 {
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0; UIColor(Color(c)).getHue(&h, saturation: &s, brightness: &b, alpha: nil)
+            if b < 0.16 { out.insert("black"); continue }; if s < 0.10 { out.insert(b > 0.85 ? "white" : "grey gray"); continue }
+            out.insert(h < 0.035 || h > 0.95 ? "red" : h < 0.10 ? "orange" : h < 0.17 ? "yellow gold" : h < 0.45 ? "green" : h < 0.53 ? "teal" : h < 0.68 ? "blue" : h < 0.80 ? "purple" : "pink")
+        }
+        return Array(out)
+    }
 
     static func == (a: World, b: World) -> Bool { a.id == b.id && a.dark == b.dark }
 
@@ -79,6 +91,36 @@ struct World: Identifiable, Equatable {
               sky: [0xB9E8D8, 0xDDF3E4, 0xF6F8E4, 0xFFFFFF, 0xA6DCD2, 0xBFE3C8, 0xE8F2C4], weather: [0.3, 0, 0, 0, 1, 0, 0.6, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "plum", name: "Plum", line: "Deep, warm and dark", dark: true, ink: 0xFBEFF6, accent: 0xF7B1CC, onAccent: 0x34162B,
               sky: [0x2A1836, 0x5B2A52, 0x1C1024, 0xF0A0B8, 0x7A2F5C, 0x140A1A, 0x3B2A6E], weather: [0.3, 0, 0, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
+        World(id: "lanterns", name: "Lanterns", line: "Paper lights over a lake", dark: true, ink: 0xFFF1DF, accent: 0xFFC987, onAccent: 0x2A1838,
+              sky: [0x0B1030, 0x2B2456, 0x7A3E66, 0xFFC46A, 0xFFF0C8, 0x090B20, 0xFF7A3C], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 48, scale: [0, 3, 5, 7, 10], scene: 13),
+        World(id: "tide", name: "Tide", line: "The sea coming up the sand", dark: false, ink: 0x0A3440, accent: 0x0B6273, onAccent: 0xFFFFFF,
+              sky: [0x4FAFC0, 0x8FD8D6, 0xF1DDBB, 0xFFF3DC, 0xFFFFFF, 0xB08E68, 0xBFF0EA], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 14),
+        World(id: "lava", name: "Lava", line: "Slow, warm and a bit retro", dark: true, ink: 0xFFEFF3, accent: 0xFFC36E, onAccent: 0x3A0F2E,
+              sky: [0x2A0F3C, 0xFF7A4A, 0x4A1240, 0xFFD37A, 0xFFC0A0, 0x1A0826, 0xF0386B], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 15),
+        World(id: "arcade", name: "Arcade", line: "Neon lines to the horizon", dark: true, ink: 0xF6ECFF, accent: 0xFF8AD8, onAccent: 0x2A0A3E,
+              sky: [0x0C0626, 0x3A1168, 0xC2358E, 0xFFB86E, 0xD8F6FF, 0x0B0420, 0xFF3FA8], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 16),
+        World(id: "marble", name: "Marble", line: "Cool stone, a little gold", dark: false, ink: 0x2C2B33, accent: 0x7E5A1E, onAccent: 0xFFFFFF,
+              sky: [0xC9CDD8, 0xDDDEE5, 0xEDEBEA, 0xF3D38C, 0xFAF9F8, 0x8A8E9C, 0xB98A3A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 17),
+        World(id: "contour", name: "Contour", line: "A map of nowhere in particular", dark: false, ink: 0x243026, accent: 0x2F6A4C, onAccent: 0xFFFFFF,
+              sky: [0xF3EBD6, 0xCBDDB8, 0x9CC7B4, 0x8A6A44, 0x6F8F78, 0x5E7C68, 0xDCE8C4], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 18),
+        World(id: "maple", name: "Fall", line: "Leaves coming down in the sun", dark: true, ink: 0xFFF5E6, accent: 0xFFD58A, onAccent: 0x3E1A10,
+              sky: [0x5E2A1E, 0xA65026, 0x6B2D1C, 0xFFC25A, 0xF08A34, 0x3A160E, 0xD8482A], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 47, scale: [0, 3, 5, 7, 10], scene: 19),
+        World(id: "koi", name: "Koi", line: "Fish in a still pond", dark: true, ink: 0xEFFBF6, accent: 0xFFB694, onAccent: 0x0E2F33,
+              sky: [0x0F3F48, 0x1D5E62, 0x2E7A5C, 0xFFB04A, 0xFFF7EC, 0x0A2328, 0xF2562E], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 20),
+        World(id: "facets", name: "Facets", line: "Folded color, catching light", dark: true, ink: 0xF7F3FF, accent: 0xFFD0DE, onAccent: 0x2A1E5C,
+              sky: [0x2E2A78, 0x5B49B8, 0xF08A8E, 0xFFE2B8, 0xE9DFFF, 0x1C1850, 0xB057B4], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 57, scale: [0, 3, 5, 7, 10], scene: 21),
+        World(id: "crest", name: "Crest", line: "Wave after wave, the old way", dark: true, ink: 0xF2F7FF, accent: 0xF7D79A, onAccent: 0x12264A,
+              sky: [0x16305E, 0x2F5E9A, 0x0E2246, 0xF2C46E, 0xE6F0FA, 0x0A1834, 0x7FB2DC], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 22),
+        World(id: "foil", name: "Foil", line: "Shifts color as it moves", dark: false, ink: 0x33284E, accent: 0x6A3FA0, onAccent: 0xFFFFFF,
+              sky: [0xBFE3F7, 0xD9C8F7, 0xF9CDE4, 0xFFFFFF, 0xFDEBC8, 0x9A8FC8, 0xC4F2DE], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 60, scale: [0, 2, 4, 7, 9], scene: 23),
+        World(id: "balloons", name: "Balloons", line: "Up early, over the hills", dark: false, ink: 0x34264A, accent: 0x9C3D4E, onAccent: 0xFFFFFF,
+              sky: [0x8FB4E0, 0xF6CDBB, 0xFFE3B8, 0xFFD07A, 0xFFF6EA, 0xA79AC8, 0xE85A50], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 53, scale: [0, 2, 4, 7, 9], scene: 24),
+        World(id: "agate", name: "Agate", line: "A slice of stone, band by band", dark: true, ink: 0xF0FBFF, accent: 0x9FE6EA, onAccent: 0x0B2C3C,
+              sky: [0x0E3E54, 0x1F6F84, 0x14304C, 0xF0C987, 0xE6F7F6, 0x081C2C, 0x4BA6A8], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 43, scale: [0, 3, 5, 7, 10], scene: 25),
+        World(id: "lavender", name: "Lavender", line: "Rows and rows, last light", dark: true, ink: 0xFFF3FA, accent: 0xFFD3A8, onAccent: 0x33204E,
+              sky: [0x5A5AA6, 0xB88AC0, 0xFFC9A8, 0xFFE0A0, 0xF6DDF2, 0x2E1F4C, 0x8A5CC8], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 50, scale: [0, 3, 5, 7, 10], scene: 26),
+        World(id: "bamboo", name: "Bamboo", line: "Green light and quiet", dark: false, ink: 0x17301F, accent: 0x2C6A35, onAccent: 0xFFFFFF,
+              sky: [0x9CC98E, 0xBFDDA6, 0xEDF5D2, 0xFFF6CE, 0xB9DC8E, 0x3E6B3A, 0x6FA858], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 27),
     ]
     /// What everything turns to in a private tab, whichever theme you use. Plain grey, so it can't be taken for any of them.
     static let hush = World(id: "private", name: "Private", line: "Nothing is remembered", dark: true, ink: 0xF5F5F6, accent: 0xE6E6E8, onAccent: 0x1D1D1E,
@@ -183,9 +225,33 @@ final class Style {
     var lockPrivate: Bool { didSet { d.set(lockPrivate, forKey: "lock") } }
     var welcomed: Bool { didSet { d.set(welcomed, forKey: "welcomed") } }
 
+    // The panel
+    var quick: [QuickAction] { didSet { d.set(quick.map(\.rawValue), forKey: "quick") } }
+    var hubAsk: Bool { didSet { d.set(hubAsk, forKey: "hubAsk") } }
+    var hubShield: Bool { didSet { d.set(hubShield, forKey: "hubShield") } }
+    var hubText: Bool { didSet { d.set(hubText, forKey: "hubText") } }
+    var lookups: Bool { didSet { d.set(lookups, forKey: "lookups") } }                 // Marvin may look things up on the web
+    var notes: [String] { didSet { d.set(notes, forKey: "notes") } }                   // what you asked Marvin to remember
+    var saved: [String] { didSet { d.set(saved, forKey: "savedThemes") } }
+    /// Marvin is around to ask. Never in a private tab.
+    var asks: Bool { hubAsk && !hushed }
+
+    /// Puts a theme on, in whichever place the current mode has for it.
+    func wear(_ id: String) {
+        switch mode {
+        case .one: worldID = id
+        case .appearance: if phoneIsDark { darkID = id } else { lightID = id }
+        case .day: mode = .one; worldID = id
+        }
+        worn(.named(id))
+    }
+    func worn(_ w: World) { Haptics.shared.double(); Marvin.shared.play(.starry); Task { await Sounds.shared.prepare(hushed ? .hush : w); Sounds.shared.world() } }
+    func keep(_ id: String) { Haptics.shared.tick(); Sounds.shared.keep(); withAnimation(.spring(duration: 0.35)) { if let i = saved.firstIndex(of: id) { saved.remove(at: i) } else { saved.insert(id, at: 0) } } }
+
     private init() {
         d.register(defaults: ["world": "dawn", "light": "day", "dark": "night", "veilOn": true, "sounds": true, "volume": 0.8, "typing": true, "haptics": true, "motion": 1.0, "marvin": "Marvin",
-                              "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30])
+                              "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30,
+                              "hubAsk": true, "hubShield": true, "hubText": true, "lookups": true])
         let id = d.string(forKey: "world") ?? "dawn"
         worldID = id
         world = .named(id); own = .named(id)
@@ -205,6 +271,9 @@ final class Style {
         suggestions = d.bool(forKey: "suggest"); shields = d.bool(forKey: "shields"); cookies = d.bool(forKey: "cookies")
         privacySignal = d.bool(forKey: "gpc"); darkPages = d.bool(forKey: "darkPages"); archiveDays = d.integer(forKey: "archive")
         lockPrivate = d.bool(forKey: "lock"); welcomed = d.bool(forKey: "welcomed")
+        quick = d.stringArray(forKey: "quick")?.compactMap(QuickAction.init) ?? QuickAction.standard
+        hubAsk = d.bool(forKey: "hubAsk"); hubShield = d.bool(forKey: "hubShield"); hubText = d.bool(forKey: "hubText"); lookups = d.bool(forKey: "lookups")
+        notes = d.stringArray(forKey: "notes") ?? []; saved = d.stringArray(forKey: "savedThemes") ?? []
     }
 
     /// What the phone itself is set to, whatever sky is showing.
@@ -227,7 +296,7 @@ final class Style {
         if hushed { return 0xDCDCDE }
         if glow > 0, glow < Self.glows.count { return Self.glows[glow] }
         return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF,
-                "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "plum": 0xFFA3C4][world.id] ?? 0xFFC861
+                "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "plum": 0xFFA3C4, "lanterns": 0xFFC27A, "tide": 0xBFF3F0, "lava": 0xFFC36E, "arcade": 0xFF8AD8, "marble": 0xF3D08A, "contour": 0xD6F0B4, "maple": 0xFFC25A, "koi": 0xFFC08A, "facets": 0xFFB9CF, "crest": 0xF2C46E, "foil": 0xE4C8FF, "balloons": 0xFFC58A, "agate": 0x9FE6EA, "lavender": 0xE6B8FF, "bamboo": 0xDDF3A0][world.id] ?? 0xFFC861
     }
     /// Set while a web page fills the screen: true over a bright page, false over a dark one.
     var pageLight: Bool?
