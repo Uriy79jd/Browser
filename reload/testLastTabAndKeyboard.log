@@ -1,0 +1,49 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testLastTabAndKeyboard" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 02:04:56.200 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:05:02.537196+0000 WispUITests-Runner[6239:26642] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 02:05:10.390.
+Test Suite 'WispUITests.xctest' started at 2026-12-26 02:05:10.391.
+Test Suite 'FlowTests' started at 2026-12-26 02:05:10.391.
+Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' started.
+    t =     0.02s Start Test at 2026-12-26 02:05:10.409
+2026-12-26 02:05:10.858 xcodebuild[5724:25278] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 02:05:10.858 xcodebuild[5724:25278] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     0.10s Set Up
+    t =     0.11s Open com.camren.wisp
+    t =     0.11s     Launch com.camren.wisp
+2026-12-26 02:05:11.057 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+objc[6239]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.T17s2V/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107878310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.T17s2V/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1078cc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:9: error: -[WispUITests.FlowTests testLastTabAndKeyboard] : Application 'com.camren.wisp' does not have a process ID
+    t =    83.31s Tear Down
+Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' failed (84.283 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 02:06:34.692.
+	 Executed 1 test, with 1 failure (0 unexpected) in 84.283 (84.301) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 02:06:34.693.
+	 Executed 1 test, with 1 failure (0 unexpected) in 84.283 (84.302) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 02:06:34.695.
+	 Executed 1 test, with 1 failure (0 unexpected) in 84.283 (84.305) seconds
+2026-12-26 02:06:35.932 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:06:35.940 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:06:36.467 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:06:36.764 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:06:36.812 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:06:36.813 xcodebuild[5724:25278] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:07:35.296 xcodebuild[5724:25278] [MT] IDETestOperationsObserverDebug: 159.412 elapsed -- Testing started completed.
+2026-12-26 02:07:35.296 xcodebuild[5724:25278] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 02:07:35.296 xcodebuild[5724:25278] [MT] IDETestOperationsObserverDebug: 159.412 sec, +159.412 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_02-04-55-+0000.xcresult
+
+Failing tests:
+	FlowTests.testLastTabAndKeyboard()
+
+** TEST EXECUTE FAILED **
+
+Testing started

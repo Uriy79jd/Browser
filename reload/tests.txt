@@ -2,3 +2,8 @@ Test Case '-[WispUITests.FlowTests testReload]' passed (131.882 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 02:04:30.386.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 02:04:30.393.
 Test Suite 'Selected tests' passed at 2026-12-26 02:04:30.394.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:9: error: -[WispUITests.FlowTests testLastTabAndKeyboard] : Application 'com.camren.wisp' does not have a process ID
+Test Case '-[WispUITests.FlowTests testLastTabAndKeyboard]' failed (84.283 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 02:06:34.692.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 02:06:34.693.
+Test Suite 'Selected tests' failed at 2026-12-26 02:06:34.695.
