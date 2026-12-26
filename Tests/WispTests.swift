@@ -159,7 +159,7 @@ final class WispTests: XCTestCase {
     }
 
     func testOrders() {
-        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to ink", "Switch to Ink"), ("mute", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
+        for (say, title) in [("new tab", "Open a new tab"), ("Marvin, open a new tab please", "Open a new tab"), ("switch to lagoon", "Switch to Lagoon"), ("mute", "Turn sounds off")] { XCTAssertEqual(Order.match(say)?.title, title, say) }
         for ask in ["why do clouds float", "how do i close a tab on iphone", "open source software", "weather tomorrow"] { XCTAssertNil(Order.match(ask), ask) }
     }
 

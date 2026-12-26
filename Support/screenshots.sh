@@ -28,6 +28,7 @@ check() { # a name, then what to run
   tail -c 60000 "$OUT/$n.log" > "$OUT/$n.tail"; mv "$OUT/$n.tail" "$OUT/$n.log"
   cp /tmp/wisp-shots/*.png "$OUT/" 2>/dev/null || true
   xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "WISPLOG"' 2>/dev/null | cut -c1-300 | tail -300 > "$OUT/$n.said" || true
+  tail -400 /tmp/wisp-shots/said.txt > "$OUT/said.txt" 2>/dev/null || true
   send "$n"
 }
 ui() { check "$1" "-only-testing:WispUITests/FlowTests/$1"; }
@@ -40,6 +41,7 @@ one)      # everything that matters just now, on a single phone
   shot() { local n=$1 w=$2; shift 2; xcrun simctl terminate "$ID" com.camren.wisp 2>/dev/null || true
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
   shot 0-warm 20 -demo home -world balloons
+  shot 0-warm2 8 -demo home -world tide
   for w in falls lagoon canyon ice valley redwood autumn milkyway moonsea thunder trails tulips sunflower wisteria koi storm snowfall balloons; do shot "n-$w" 6 -demo home -world $w; done
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks
@@ -49,7 +51,7 @@ one)      # everything that matters just now, on a single phone
   xcrun simctl terminate "$ID" com.camren.wisp || true
   cp shots/* "$OUT/"; send shots
   xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
-  ui testPanel; kill -INT $REC; wait $REC || true
+  ui testPull; ui testMarvinDoes; kill -INT $REC; wait $REC || true
   avconvert --source /tmp/store.mp4 --output "$OUT/store.mp4" --preset Preset960x540 --replace || true; ls -la /tmp/store.mp4 "$OUT/store.mp4"; send store ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
@@ -86,5 +88,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) ui testMarvinDoes; ui testPanel; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+flows) ui testPull; ui testPanel; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac

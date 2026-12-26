@@ -143,6 +143,20 @@ final class FlowTests: XCTestCase {
         app.buttons["Menu"].tap(); sleep(3); XCTAssertFalse(any(app, "ask").exists, "nobody to ask in private"); save("t55-private-panel")
     }
 
+    /// Every pull has to close the theme, wherever the finger starts and however fast it goes.
+    func testPull() {
+        let app = launch("-demo", "themes", "-world", "tide"), w = app.windows.firstMatch, use = app.buttons["Use this theme"], card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Waterfall.'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 30)); sleep(3); var bad: [String] = []
+        for (x, a, b, v) in [(0.5, 0.30, 0.75, 900.0), (0.4, 0.3, 0.8, 1500), (0.15, 0.45, 0.85, 700), (0.65, 0.5, 0.9, 1200), (0.5, 0.86, 0.98, 1800), (0.3, 0.7, 0.95, 500), (0.5, 0.15, 0.6, 2500), (0.8, 0.25, 0.7, 350)] {
+            card.tap(); guard use.waitForExistence(timeout: 8) else { bad.append("\(x),\(a) didn't open"); continue }; sleep(2)
+            w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)).press(forDuration: 0.02, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: b)), withVelocity: .init(v), thenHoldForDuration: 0); sleep(2)
+            if use.exists { bad.append("\(x),\(a)"); app.buttons["theme-close"].tap(); sleep(2) }
+        }
+        XCTAssertTrue(bad.isEmpty, "these pulls did nothing: \(bad)"); XCTAssertTrue(app.staticTexts["Using now"].exists)
+        card.tap(); sleep(3); w.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.45)).press(forDuration: 0.05, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.45))); sleep(2); XCTAssertTrue(use.exists, "sideways turns the page"); save("t70-sideways")
+        use.tap(); sleep(3); save("t71-used")
+    }
+
     /// The buttons stay level, the last card leaves a new tab behind, and that tab is ready to type in.
     func testLastTabAndKeyboard() {
         let app = launch("-demo", "home", "-ready", "YES", "-world", "reef")
