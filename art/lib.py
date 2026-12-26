@@ -3,6 +3,10 @@ import numpy as np
 from mathutils import Vector, Matrix, Euler
 D = bpy.data
 TAU = math.tau
+WIDE = False
+def wd(a, b):
+    """One number for a tall picture, another for a wide one."""
+    return b if WIDE else a
 
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
