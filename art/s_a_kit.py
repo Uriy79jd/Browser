@@ -17,7 +17,7 @@ def alpine(name, line=(0.9, 2.2), low=(0x24361A, 0x4A5A28), tree=(0.75, 1.5), fo
         s = g.mix(g.step(strata, 0.35, 0.65), *stone); s = g.mix(g.step(n2, 0.4, 0.7, 0, 0.6), s, 0x26262B)
         gr = g.mix(g.step(n2, 0.35, 0.65), *low); green = g.mul(g.step(g.add(z, g.mul(n1, 1.2)), tree[1], tree[0]), g.step(g.add(up, g.mul(n2, 0.3)), 0.72, 0.92)); s = g.mix(green, s, gr)
         cover = g.add(up, g.add(g.mul(g.math('SUBTRACT', n1, 0.5), 0.45), g.mul(g.math('SUBTRACT', n2, 0.5), 0.30))); snow = g.mul(g.step(cover, 0.50, 0.62), g.step(g.add(z, g.mul(n1, 1.6)), *line)); c = g.mix(snow, s, 0xEEF3FA)
-        r = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=g.math('SUBTRACT', 0.9, g.mul(snow, 0.35)), Subsurface_Weight=g.mul(snow, 0.15), Subsurface_Scale=0.02, Normal=g.bump(g.add(n2, g.mul(g.noise(40, 6, 0.7, p), 0.35)), 0.55, 0.06)); return aerial(g, r, *fog)
+        r = g('ShaderNodeBsdfPrincipled', Base_Color=c, Roughness=g.math('SUBTRACT', 0.9, g.mul(snow, 0.35)), Subsurface_Weight=g.mul(snow, 0.15), Subsurface_Scale=0.02, Normal=g.bump(g.add(n2, g.mul(g.noise(40, 6, 0.7, p), 0.25)), 0.38, 0.06)); return aerial(g, r, *fog)
     return material(name, b)
 def boulders(k, rng, mat, seg=44):
     out = []
@@ -74,7 +74,7 @@ def direction(g): return g('ShaderNodeTexCoord').outputs['Generated']
 def deck(g, light=(0.6, -0.4), scale=1.0, cover=(0.36, 0.60), dark=(0.02, 0.024, 0.035), lit=(0.35, 0.38, 0.45), gap=(0.5, 0.55, 0.62), horizon=(0.4, 0.4, 0.42), rise=(0.0, 0.16), depth=9.0, seed=0.0, flat=0.16):
     """A ceiling of cloud seen from below, lit from one side."""
     d = direction(g); x = g.xyz(d); z = g.math('MAXIMUM', x[2], 0.0); q = g.add(z, flat); p = g.scale(g.vec(g.math('DIVIDE', x[0], q), g.math('DIVIDE', x[1], q), seed), scale); w = g.noise(1.1, 4, 0.55, p, color=True); p = g.vmath('ADD', p, g.scale(w, 0.9))
-    f = lambda v: g.add(g.mul(g.noise(0.9, 3, 0.5, v), 0.62), g.mul(g.noise(2.6, 9, 0.60, v), 0.42)); a = f(p); b = f(g.vmath('ADD', p, (light[0] * 0.16, light[1] * 0.16, 0))); r = g.math('MULTIPLY_ADD', g.math('SUBTRACT', a, b), depth, 0.42, True); thick = g.step(a, cover[0], cover[1]); c = g.mix(r, dark, lit); c = g.mix(g.step(a, cover[1] + 0.12, cover[1] - 0.04), c, g.mix(0.5, lit, gap)); c = g.mix(thick, gap, c); return g.mix(g.step(z, *rise), horizon, c)
+    f = lambda v: g.add(g.mul(g.noise(0.9, 3, 0.5, v), 0.62), g.mul(g.noise(2.6, 9, 0.60, v), 0.42)); a = f(p); b = f(g.vmath('ADD', p, (light[0] * 0.16, light[1] * 0.16, 0))); r = g.math('MULTIPLY_ADD', g.math('SUBTRACT', a, b), depth, 0.42, True); thick = g.step(a, cover[0], cover[1]); c = g.mix(r, dark, lit); c = g.mix(g.step(a, cover[1] + 0.12, cover[1] - 0.04), c, g.mix(0.5, lit, gap)); c = g.mix(thick, gap, c); t = g.add(0.50, g.mul(g.noise(3.4, 9, 0.64, g.vmath('ADD', p, g.scale(w, 0.4))), 1.0)); c = g.vmath('SCALE', c, scale=t); return g.mix(g.step(z, *rise), horizon, c)
 def stars(g, base, k=1.0, scale=190, faint=520):
     d = direction(g)
     for s, r, p, m in ((scale, 0.085, 8.0, 1.0), (faint, 0.11, 4.5, 0.32)):
