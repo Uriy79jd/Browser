@@ -15,7 +15,9 @@ xcodebuild -downloadComponent MetalToolchain 2>&1 | tail -c 300
 xcodebuild -project Wisp.xcodeproj -scheme Wisp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim ARCHS=arm64 build-for-testing 2>&1 | grep -E "error:|BUILD"
 time (xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b | tail -1)
 mkdir -p /tmp/duo-shots
+( set +x; while true; do for w in /tmp/duo-shots/want-*; do [ -e "$w" ] || continue; n=${w##*want-}
+  for d in primary primary-1; do xcrun simctl io "$ID" screenshot --display=$d "/tmp/duo-shots/$n-$d.png" >/dev/null 2>&1; done; rm -f "$w"; done; sleep 0.15; done ) &
 for t in ${TESTS:-testBook testClosed testOpen testUpright}; do
   xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -only-testing:WispUITests/DuoTests/$t test-without-building 2>&1 | grep -E "error:|' (passed|failed|skipped)|skipped"
 done
-cp /tmp/duo-shots/measure.txt out/measure.txt; cd /tmp/duo-shots; for f in *.png; do sips -Z 1300 "$f" --out "$OLDPWD/out/$f" >/dev/null; done; ls -la
+cp /tmp/duo-shots/measure.txt out/measure.txt; cd /tmp/duo-shots; for f in *.png; do sips -Z 1000 -s format jpeg "$f" --out "$OLDPWD/out/${f%.png}.jpg" >/dev/null; done; ls -la

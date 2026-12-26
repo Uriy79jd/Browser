@@ -6,9 +6,10 @@ final class DuoTests: XCTestCase {
     private func launch(_ args: String...) { continueAfterFailure = true; app = XCUIApplication(); app.launchArguments = args + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]; app.launch() }
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
     private func fold(_ degrees: Double) throws { guard let h = XCUIDevice.shared.hinge else { throw XCTSkip("no hinge") }; h.angle = degrees * .pi / 180; sleep(4) }
+    /// Whoever is running this takes the picture, of both displays.
     private func save(_ n: String) {
-        let shots = XCUIScreen.screens.map { $0.screenshot() }
-        for (i, s) in shots.enumerated() { try? s.pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/duo-shots/\(n)-\(i).png")) }
+        let want = "/tmp/duo-shots/want-\(n)"; FileManager.default.createFile(atPath: want, contents: nil)
+        for _ in 0..<40 where FileManager.default.fileExists(atPath: want) { usleep(250_000) }
     }
     private func tour(_ p: String) {
         launch("-demo", "home", "-world", "peaks"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); sleep(7); save(p + "-1home")
