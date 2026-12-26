@@ -2,3 +2,9 @@ Test Case '-[WispUITests.FlowTests testMarvinDoes]' passed (140.159 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 08:21:38.408.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 08:21:38.419.
 Test Suite 'Selected tests' passed at 2026-12-26 08:21:38.419.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:132: error: -[WispUITests.FlowTests testPanel] : XCTAssertTrue failed
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:136: error: -[WispUITests.FlowTests testPanel] : XCTAssertTrue failed
+Test Case '-[WispUITests.FlowTests testPanel]' failed (128.230 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 08:25:01.244.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 08:25:01.273.
+Test Suite 'Selected tests' failed at 2026-12-26 08:25:01.280.
