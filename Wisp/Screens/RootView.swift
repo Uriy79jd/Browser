@@ -78,11 +78,13 @@ struct RootView: View {
         .foregroundStyle(style.ink)
         .onChange(of: brightness, initial: true) { _, b in style.pageLight = b }
         .onChange(of: browser.grid) { _, on in if !on { deck.fold() } }
-        .onChange(of: style.world) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.world.dark ? .dark : .light } }
+        .onChange(of: style.own) { _, _ in for t in browser.tabs { t.web?.overrideUserInterfaceStyle = style.own.dark ? .dark : .light } }
+        .onChange(of: browser.grid ? browser.showsPrivate : browser.isPrivate, initial: true) { _, p in style.hushed = p }
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.asking)
         .animation(.spring(duration: 0.55, bounce: 0.18), value: browser.briefing == nil)
         .animation(.easeInOut(duration: 0.9), value: style.welcomed)
-        .animation(.easeInOut(duration: 1.2), value: style.world)
+        .animation(.easeInOut(duration: 0.55), value: style.hushed)
+        .animation(.easeInOut(duration: 1.2), value: style.own)
         .sheet(item: $browser.sheet) { s in
             Group {
                 switch s {
@@ -332,6 +334,11 @@ struct RootView: View {
                 for i in 0...70 { riseTabs(CGFloat(i) / 100); try? await Task.sleep(for: .milliseconds(20)) }
                 dropTabs(true, 0)
             }
+        case "private":
+            browser.new(private: true)
+            if UserDefaults.standard.string(forKey: "page") != nil { browser.go(page) }
+            if UserDefaults.standard.bool(forKey: "cards") { after(10) { openGrid(browser.stack) } }
+        case "drain": after(8) { browser.new(private: true); try? await Task.sleep(for: .seconds(3)); browser.go(page); try? await Task.sleep(for: .seconds(8)); openGrid(browser.stack); try? await Task.sleep(for: .seconds(3)); browser.showsPrivate = false }
         case "trail": browser.go(page); after(16) { browser.current.load(URL(string: "https://example.org")!) }
         case "search": after(1.5) { withAnimation(.spring) { browser.searching = true }; browser.draft = "cloud" }
         case "tabs":
@@ -375,7 +382,7 @@ struct TabPeek: View {
     var body: some View {
         ZStack(alignment: .top) {
             if let tab, tab.url != nil {
-                tab.edge.map { Color($0) } ?? tab.tint.map { Color($0) } ?? (tab.light ? .white : Color(0x121212))
+                tab.isPrivate ? Style.shared.pane : tab.edge.map { Color($0) } ?? tab.tint.map { Color($0) } ?? (tab.light ? .white : Color(0x121212))
                 if let i = tab.snapshot { Image(uiImage: i).resizable().scaledToFill().frame(width: full.width, height: max(0, full.height - safe.top), alignment: .top).clipped().offset(y: safe.top) }
                 else { SiteIcon(url: tab.url, size: 72).frame(maxHeight: .infinity) }
             } else {

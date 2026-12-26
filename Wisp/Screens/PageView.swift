@@ -16,7 +16,7 @@ struct PageView: View {
         }
         .animation(.easeInOut(duration: 0.3), value: tab.failure)
     }
-    private var edge: Color { tab.edge.map { Color($0) } ?? (tab.light ? .white : Color(0x121212)) }
+    private var edge: Color { tab.isPrivate ? Style.shared.pane : tab.edge.map { Color($0) } ?? (tab.light ? .white : Color(0x121212)) }
 }
 
 struct WebHost: UIViewRepresentable {

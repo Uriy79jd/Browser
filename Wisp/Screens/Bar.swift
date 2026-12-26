@@ -65,7 +65,7 @@ struct Bar: View {
         let back: Double = home || away ? 0 : 1 - ease(0, 0.26), specs = away ? 0 : ease(0.66, 0.98), first = max(back, specs)
         let stack: Double = away ? 0 : 1 - (tapped ? ease(0.12, 0.50) : ease(0, 0.24)), last: Double = away ? 0 : max(1 - ease(0, 0.26), ease(0.66, 0.98))
         let iconOut = 1 - ease(0, 0.14), iconIn = ease(0.80, 1), later = t > 0.5
-        let solid: Double = (home ? 0 : small ? 0.55 : 0.32) * (1 - ease(0, 0.6)), open = browser.tabs(private: browser.isPrivate).count
+        let solid: Double = (home ? 0 : style.hushed ? 0.88 : small ? 0.55 : 0.32) * (1 - ease(0, 0.6)), open = browser.tabs(private: browser.isPrivate).count
         // Glass this close together runs into one piece. While a card is being drawn out it reaches further, which is what makes the neck.
         let reach: CGFloat = 9 + (deck.pouring ? 38 * ease(0.01, 0.12) * (1 - ease(0.84, 0.99)) : 10 * ease(0, 0.2) * (1 - ease(0.8, 1)))
         return GlassEffectContainer(spacing: reach) {
@@ -75,7 +75,7 @@ struct Bar: View {
                     GeometryReader { g in
                         let o = g.frame(in: .global).origin
                         Color.clear.frame(width: r.width, height: r.height)
-                            .glassEffect(.regular.tint(Color(uiColor: .systemBackground).opacity(solid)), in: RoundedRectangle(cornerRadius: f.corner + rim, style: .continuous))
+                            .glassEffect(.regular.tint(style.pane.opacity(solid)), in: RoundedRectangle(cornerRadius: f.corner + rim, style: .continuous))
                             .offset(x: r.minX - o.x, y: r.minY - o.y)
                     }
                     .allowsHitTesting(false).accessibilityHidden(true).transition(.identity)
@@ -147,11 +147,11 @@ struct Bar: View {
             } else {
                     HStack(spacing: 8) {
                         if home {
-                            Image(systemName: "magnifyingglass").font(.system(size: 18, weight: .medium)).opacity(0.7)
-                            Text("Search or ask").label(18).opacity(0.82)
+                            Image(systemName: browser.isPrivate ? "sunglasses" : "magnifyingglass").font(.system(size: 18, weight: .medium)).opacity(0.7)
+                            Text(browser.isPrivate ? "Search privately" : "Search or ask").label(18).opacity(0.82)
                             Spacer(minLength: 0)
                         } else {
-                            if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 11 : 14)) }
+                            if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 12 : 17, weight: .medium)).accessibilityLabel("Private") }
                             else if !tab.secure { Image(systemName: "lock.open.trianglebadge.exclamationmark").font(.system(size: 13)).foregroundStyle(.orange).accessibilityLabel("Not secure") }
                             Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).minimumScaleFactor(0.82).truncationMode(.middle)
                         }
@@ -160,12 +160,12 @@ struct Bar: View {
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .opacity(old).blur(radius: 6 * (1 - old)).offset(y: -14 * (1 - old))
-                    .overlay { if t > 0.6 { Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).fixedSize().opacity(new).blur(radius: 5 * (1 - new)).scaleEffect(0.8 + 0.2 * new) } }
+                    .overlay { if t > 0.6 { Label(browser.showsPrivate ? "New private tab" : "New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).fixedSize().opacity(new).blur(radius: 5 * (1 - new)).scaleEffect(0.8 + 0.2 * new) } }
                     .contentShape(.capsule)
                     .onTapGesture { grid ? fresh() : start(tab) }
                     .gesture(BarPan { pulled($0) })
                     .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { grid ? fresh() : start(tab) }
-                .accessibilityLabel(grid ? "New tab" : home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier(grid ? "new" : "address")
+                .accessibilityLabel(grid ? (browser.showsPrivate ? "New private tab" : "New tab") : home ? (browser.isPrivate ? "Search privately" : "Search or ask") : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier(grid ? "new" : "address")
                 .overlay(alignment: .trailing) {
                     if !small, !home, t < 0.5 {      // reload, or stop while it loads
                         Button { if tab.loading { tab.stop() } else { Sounds.shared.phrase([9, 12], glass: true, volume: 0.24, gap: 0.07); tab.reload() } } label: {

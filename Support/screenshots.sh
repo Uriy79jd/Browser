@@ -31,6 +31,22 @@ check() { # a name, then what to run
 }
 ui() { check "$1" "-only-testing:WispUITests/FlowTests/$1"; }
 case "$PART" in
+one)      # everything that matters just now, on a single phone
+  xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
+  xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
+  xcrun simctl privacy "$ID" grant location com.camren.wisp || true
+  mkdir -p shots
+  shot() { local n=$1 w=$2; shift 2; xcrun simctl terminate "$ID" com.camren.wisp 2>/dev/null || true
+    xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
+  shot 0-warm 25 -demo home -world dusk
+  xcrun simctl terminate "$ID" com.camren.wisp || true
+  xcrun simctl io "$ID" recordVideo --codec h264 --force shots/drain.mp4 & REC=$!
+  xcrun simctl launch "$ID" com.camren.wisp -demo drain -world dusk -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep 32; kill -INT $REC; wait $REC || true
+  shot p-home 9 -demo private -world blossom
+  shot p-page 16 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -world blossom
+  shot p-cards 18 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -cards YES -world blossom
+  cp shots/* "$OUT/"; send shots
+  ui testSwipes; ui testCards ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
   xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100

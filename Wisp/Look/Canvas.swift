@@ -73,7 +73,7 @@ class Canvas3: MTKView, MTKViewDelegate {
 }
 
 final class SkyCanvas: Canvas3 {
-    var world = World.all[0] { didSet { if world != oldValue { from = blend < 1 ? shown : oldValue.colors; blend = 0; settle = 0; density = [0, 5, 6, 7, 8, 12].contains(Int(world.scene)) ? 2 : 1.5 } } }
+    var world = World.all[0] { didSet { if world != oldValue { brisk = world.id == "private" || oldValue.id == "private"; from = blend < 1 ? shown : oldValue.colors; blend = 0; settle = 0; density = [0, 5, 6, 7, 8, 12].contains(Int(world.scene)) ? 2 : 1.5 } } }
     var speed: Float = 1, lift: Float = 0, dim: Float = 0
     var touch = SIMD2<Float>(0.5, 0.5), touching = false
     var still = false { didSet { settle = 0 } }
@@ -81,13 +81,14 @@ final class SkyCanvas: Canvas3 {
     private lazy var shown = world.colors
     private lazy var from = world.colors
     private var clouds: MTLTexture?, cloudy = ""
+    private var brisk = false           // the grey of a private tab comes and goes quickly
 
     override func draw(in view: MTKView) {
         let dt = Float(tick()), art = Art.shared
         pace(world.scene == 1 ? 20 : 30)
         if still { settle += 1; if settle > 50, glow < 0.01 { return } }
         guard drawableSize.width > 8, let buffer = art.queue?.makeCommandBuffer() else { return }
-        blend = min(1, blend + dt / 1.6)
+        blend = min(1, blend + dt / (brisk ? 0.7 : 1.6))
         let e = blend * blend * (3 - 2 * blend), dissolve = blend < 1 && (from.scene != 0 || world.scene != 0)
         shown = blend < 1 && !dissolve ? .mix(from, world.colors, e) : world.colors
         time += still ? 0 : dt * (0.35 + 0.65 * speed)

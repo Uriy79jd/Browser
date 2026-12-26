@@ -11,7 +11,7 @@ struct World: Identifiable, Equatable {
     var id: String, name: String, line: String
     var dark: Bool
     var ink: UInt32, accent: UInt32, onAccent: UInt32
-    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468][id] ?? accent }
+    var otherAccent: UInt32 { photo ? other : ["dawn": 0xFFB892, "day": 0x8EC5FF, "dusk": 0x9A3F6E, "night": 0x0B7461, "pearl": 0xC0BEFF, "rain": 0x2A6A5C, "ember": 0xB4501F, "grove": 0x2F6B4F, "reef": 0x0E6A80, "dunes": 0xFFB98A, "city": 0xA34F16, "paper": 0xFFB59E, "blush": 0xC0B8FF, "ink": 0x4B4691, "cotton": 0xDDB8FF, "storm": 0x33506E, "peaks": 0x34508F, "orbit": 0x3B4FA8, "meadow": 0x7A4A22, "snowfall": 0x2D5691, "blossom": 0xFFB3C9, "glass": 0x8A3B5E, "mint": 0x9BE8CF, "plum": 0x8E3468, "private": 0x4A4A4C][id] ?? accent }
     var sky: [UInt32]            // top, mid, low, sun, lit, shade, magic
     var weather: [Float]         // light height, disc radius, stars, aurora, cover, rain, glow, disc height
     var root: Int, scale: [Int]
@@ -80,6 +80,10 @@ struct World: Identifiable, Equatable {
         World(id: "plum", name: "Plum", line: "Deep, warm and dark", dark: true, ink: 0xFBEFF6, accent: 0xF7B1CC, onAccent: 0x34162B,
               sky: [0x2A1836, 0x5B2A52, 0x1C1024, 0xF0A0B8, 0x7A2F5C, 0x140A1A, 0x3B2A6E], weather: [0.3, 0, 0, 0, 1, 0, 0.5, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
     ]
+    /// What everything turns to in a private tab, whichever theme you use. Plain grey, so it can't be taken for any of them.
+    static let hush = World(id: "private", name: "Private", line: "Nothing is remembered", dark: true, ink: 0xF5F5F6, accent: 0xE6E6E8, onAccent: 0x1D1D1E,
+                            sky: [0x3E3E3F, 0x505051, 0x2C2C2D, 0x9E9E9F, 0x606061, 0x252526, 0x707071], weather: [0.3, 0, 0, 0, 1, 0, 0.4, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1)
+
     static func named(_ id: String) -> World { all.first { $0.id == id } ?? Photos.shared.world(id) ?? all[0] }
 }
 
@@ -142,6 +146,9 @@ final class Style {
     var lightID: String { didSet { d.set(lightID, forKey: "light"); refresh() } }     // when the phone is light
     var darkID: String { didSet { d.set(darkID, forKey: "dark"); refresh() } }        // when it is dark
     private(set) var world: World
+    private(set) var own: World          // the theme you chose, even while a private tab has turned everything grey
+    /// A private tab is showing.
+    var hushed = false { didSet { if hushed != oldValue { refresh() } } }
     var glow: Int { didSet { d.set(glow, forKey: "glow") } }                          // 0 is the world's own
     var lettering: Lettering { didSet { d.set(lettering.rawValue, forKey: "lettering") } }
     var veil: VeilStyle { didSet { d.set(veil.rawValue, forKey: "veil") } }
@@ -181,7 +188,7 @@ final class Style {
                               "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30])
         let id = d.string(forKey: "world") ?? "dawn"
         worldID = id
-        world = .named(id)
+        world = .named(id); own = .named(id)
         lightID = d.string(forKey: "light") ?? "day"; darkID = d.string(forKey: "dark") ?? "night"
         mode = SkyMode(rawValue: d.string(forKey: "mode") ?? "") ?? .one
         glow = d.integer(forKey: "glow")
@@ -209,27 +216,32 @@ final class Style {
         case .appearance: .named(phoneIsDark ? darkID : lightID)
         case .day: .named(Sun.world(at: .now, place: Place.shared.here))
         }
-        if w != world { world = w }
+        if w != own { own = w }
+        let now = hushed ? World.hush : w
+        if now != world { world = now }
     }
 
     static let glows: [UInt32] = [0, 0xFFC861, 0xFF9A6B, 0xFF8FB1, 0xB79CFF, 0x7CC4FF, 0x7DF0C8]
     /// The colour of loading.
     var light: UInt32 {
+        if hushed { return 0xDCDCDE }
         if glow > 0, glow < Self.glows.count { return Self.glows[glow] }
         return ["night": 0x7DF0C8, "day": 0xFFD36B, "rain": 0xD8FFE4, "pearl": 0xC9B8FF, "grove": 0xE8F29A, "reef": 0x86F2DA, "blush": 0xC3B1FF, "ink": 0xB9B2FF,
                 "cotton": 0xFFC4E0, "storm": 0xD6E6FF, "peaks": 0xFFD9A8, "orbit": 0x8FD0FF, "meadow": 0xF4F08A, "snowfall": 0xBFE0FF, "blossom": 0xFF9DBB, "mint": 0x9BE8C8, "plum": 0xFFA3C4][world.id] ?? 0xFFC861
     }
     /// Set while a web page fills the screen: true over a bright page, false over a dark one.
     var pageLight: Bool?
-    var dark: Bool { pageLight.map { !$0 } ?? world.dark }
+    var dark: Bool { hushed || pageLight.map { !$0 } ?? world.dark }        // a private tab keeps its dark grey over any page
     private var native: Bool { dark == world.dark }
+    /// What the glass over a page is made of.
+    var pane: Color { hushed ? Color(0x3A3A3B) : Color(uiColor: .systemBackground) }
     var ink: Color { native ? Color(world.ink) : dark ? .white : Color(0x1B1A24) }
     var soft: Color { ink.opacity(0.74) }
     var accent: Color { Color(native ? world.accent : world.otherAccent) }
     var onAccent: Color { native ? Color(world.onAccent) : dark ? Color(0x1B1A24) : .white }
     static let marks: [UInt32] = [0, 0xF2604F, 0xF29F0C, 0x2BAE76, 0x3D86F5, 0x8A67F2, 0xF0579B]
     /// The colour you picked for Marvin, or nil to let him match what he is standing on.
-    var chosen: Color? { mark > 0 && mark < Self.marks.count ? Color(Self.marks[mark]) : nil }
+    var chosen: Color? { !hushed && mark > 0 && mark < Self.marks.count ? Color(Self.marks[mark]) : nil }
 }
 
 extension View {

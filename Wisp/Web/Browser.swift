@@ -156,7 +156,7 @@ final class Browser {
     }
 
     private func raise(_ t: WebTab, _ url: URL) {
-        let v = Veil(tab: t.id, style: Style.shared.veilMix ? VeilStyle.allCases.filter { $0 != lastVeil }.randomElement()! : Style.shared.veil, tint: Style.shared.light)
+        let v = Veil(tab: t.id, style: t.isPrivate ? .clouds : Style.shared.veilMix ? VeilStyle.allCases.filter { $0 != lastVeil }.randomElement()! : Style.shared.veil, tint: Style.shared.light)
         lastVeil = v.style
         withAnimation(.easeOut(duration: 0.28)) { veil = v }
         notes = 0

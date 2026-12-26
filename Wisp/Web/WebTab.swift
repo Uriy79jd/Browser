@@ -108,7 +108,7 @@ final class WebTab: NSObject, Identifiable {
         w.scrollView.keyboardDismissMode = .interactive
         w.scrollView.bouncesZoom = false
         w.scrollView.alwaysBounceVertical = true        // short pages can be pulled too
-        w.overrideUserInterfaceStyle = style.world.dark ? .dark : .light
+        w.overrideUserInterfaceStyle = style.own.dark ? .dark : .light        // websites follow your theme, private or not, so they can't tell the difference
         #if DEBUG
         w.isInspectable = true
         #endif

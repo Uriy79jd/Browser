@@ -58,6 +58,7 @@ struct CustomizeSheet: View {
 
     private var sky: some View {
         part("Theme") {
+            if style.hushed { Label("Private tabs are always grey. Your theme is back as soon as you leave.", systemImage: "sunglasses").label(15).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             Picker("How the theme is chosen", selection: Binding(get: { style.mode }, set: { m in
                 Sounds.shared.toggle(true); Haptics.shared.tick()
                 withAnimation(.spring(duration: 0.45)) { style.mode = m }
@@ -76,9 +77,9 @@ struct CustomizeSheet: View {
                     ForEach([("dawn", "Sunrise"), ("day", "Day"), ("dusk", "Sunset"), ("night", "Night")], id: \.0) { id, name in
                         VStack(spacing: 7) {
                             Image("world-" + id).resizable().scaledToFill().frame(height: 96).frame(maxWidth: .infinity).clipShape(.rect(cornerRadius: 18, style: .continuous))
-                                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(style.accent, lineWidth: style.world.id == id ? 3 : 0) }
+                                .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(style.accent, lineWidth: style.own.id == id ? 3 : 0) }
                             Text(name).label(13, .medium)
-                        }.accessibilityElement(children: .combine).accessibilityAddTraits(style.world.id == id ? .isSelected : [])
+                        }.accessibilityElement(children: .combine).accessibilityAddTraits(style.own.id == id ? .isSelected : [])
                     }
                 }
                 if place.refused {
@@ -152,7 +153,7 @@ struct CustomizeSheet: View {
             MarvinView(brain: twin, color: style.chosen ?? Color(style.world.ink)).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
                 .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 350) * 2 - 1, y: 1 - (p.y / 220) * 2)) }
                 .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                .background { GeometryReader { g in let h = g.size.width * 4 / 3; WorldPicture(world: style.world).frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }
+                .background { GeometryReader { g in let h = g.size.width * 4 / 3; WorldPicture(world: style.own).frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }
                 .clipShape(.rect(cornerRadius: 28, style: .continuous))
             slider("Line", "scribble.variable", Binding(get: { (style.line - 0.65) / 0.85 }, set: { style.line = 0.65 + $0 * 0.85 }))
             HStack(spacing: 0) {

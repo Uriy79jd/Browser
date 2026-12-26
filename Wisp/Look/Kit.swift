@@ -15,8 +15,8 @@ struct Stage<C: View>: View {
 extension View {
     /// Glass that sits over web pages, a little more solid so text stays readable on anything.
     /// `ink` colours it, as far as `much`.
-    func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32, _ ink: Color? = nil, _ much: Double = 1) -> some View {
-        let plain = Color(uiColor: .systemBackground).opacity(solid)
+    @MainActor func pageGlass<S: Shape>(_ shape: S, _ solid: Double = 0.32, _ ink: Color? = nil, _ much: Double = 1) -> some View {
+        let plain = Style.shared.pane.opacity(solid)
         return glassEffect(.regular.tint(ink.map { much >= 1 ? $0 : plain.mix(with: $0, by: max(0, much)) } ?? plain).interactive(), in: shape)
     }
     func glass<S: Shape>(_ shape: S, tint: Color? = nil) -> some View { glassEffect(tint.map { .regular.tint($0).interactive() } ?? .regular.interactive(), in: shape) }
