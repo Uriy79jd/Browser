@@ -44,8 +44,8 @@ struct World: Identifiable, Equatable {
     var step: UInt32 { photo ? ink : Self.lightStep.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
 
     // where the picture is light, low down behind the labels and at the very bottom
-    static let lightFoot: Set<String> = ["agate", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "ember", "falls", "foil", "lagoon", "marble", "mint", "paper", "pearl", "sunflower", "tide"]
-    static let lightStep: Set<String> = ["agate", "blossom", "blush", "contour", "cotton", "dawn", "day", "dunes", "dusk", "foil", "lagoon", "marble", "mint", "pearl", "reef", "snowfall", "tide"]
+    static let lightFoot: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "ember", "falls", "lagoon", "mint", "pearl", "sunflower", "tide"]
+    static let lightStep: Set<String> = ["blossom", "cotton", "dawn", "day", "dunes", "dusk", "lagoon", "mint", "pearl", "reef", "snowfall", "tide"]
     static func == (a: World, b: World) -> Bool { a.id == b.id && a.dark == b.dark }
 
     var colors: WorldColors {
@@ -78,7 +78,7 @@ struct World: Identifiable, Equatable {
         World(id: "cotton", name: "Cotton", line: "Clouds the color of candy", dark: false, ink: 0x35275A, accent: 0x7A3F9E, onAccent: 0xFFFFFF,
               sky: [0x9993D2, 0xBA9BD2, 0xE3D5E3, 0xF3E9EE, 0xF2EAEF, 0x8585D0, 0x8384D0], weather: [0.10, 0, 0, 0, 1.05, 0, 0.9, 0.47], root: 52, scale: [0, 2, 4, 7, 9]),
         World(id: "storm", name: "Storm", line: "Rough sea, light breaking through", dark: true, ink: 0xF1F5F8, accent: 0xC9DDF5, onAccent: 0x1B2230,
-              sky: [0x62676D, 0x97948F, 0x767A7C, 0xD0C6BA, 0xD0C9BF, 0x161A1D, 0xAB9E8C], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
+              sky: [0x4E545A, 0x85827D, 0x686B6C, 0xEEE3D5, 0xECE0D2, 0x0B1317, 0xD2C4B3], weather: [0.28, 0, 0, 0, 1.3, 0.55, 0.5, 0.47], root: 43, scale: [0, 3, 5, 7, 10]),
         World(id: "peaks", name: "Peaks", line: "Snowy mountains on still water", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
               sky: [0x879DB0, 0x99AAB7, 0x586573, 0xB0BFC8, 0xB3C0C7, 0x1C2833, 0x7F98AF], weather: [0.2, 0, 0.8, 0, 1, 0, 0.8, 0.47], root: 50, scale: [0, 2, 4, 7, 9], scene: 7),
         World(id: "orbit", name: "Orbit", line: "High above a blue planet", dark: true, ink: 0xF1F3FF, accent: 0x9CD4FF, onAccent: 0x070A20,
