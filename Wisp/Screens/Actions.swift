@@ -66,7 +66,7 @@ enum QuickAction: String, CaseIterable, Identifiable {
     @MainActor func run(_ t: WebTab, _ a: Article?) {
         let b = Browser.shared, lib = Library.shared, style = Style.shared
         switch self {
-        case .share: if let u = t.url { share([u]) }
+        case .share: if let u = t.url { handOver([u]) }
         case .save: if let u = t.url { let on = lib.toggleFavorite(u, title: t.title); Sounds.shared.keep(); Haptics.shared.double(); if on { Marvin.shared.play(.love) } }
         case .reader: if let a { b.sheet = .reader(a) }
         case .listen: if Voice.page.on { Voice.page.stop() } else if let a { Voice.page.start(a); b.note("Reading aloud", icon: "speaker.wave.2") }
@@ -82,7 +82,7 @@ enum QuickAction: String, CaseIterable, Identifiable {
             Task {
                 guard let d = try? await t.web?.pdf(configuration: WKPDFConfiguration()) else { return }
                 let clean = String(t.name.map { $0.isLetter || $0.isNumber || $0 == " " ? $0 : "-" }.prefix(60)), f = FileManager.default.temporaryDirectory.appending(path: clean + ".pdf")
-                try? d.write(to: f); share([f])
+                try? d.write(to: f); handOver([f])
             }
         case .print: let p = UIPrintInteractionController.shared; if let f = t.web?.viewPrintFormatter() { p.printFormatter = f; p.present(animated: true) }
         case .duplicate: b.duplicate(t)
@@ -161,3 +161,6 @@ private struct PanelPreview: View {
         .frame(maxWidth: 300).frame(maxWidth: .infinity).accessibilityHidden(true)
     }
 }
+
+/// The share sheet, under a name that doesn't clash with the `share` button.
+@MainActor private func handOver(_ items: [Any]) { share(items) }
