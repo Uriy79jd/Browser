@@ -46,7 +46,9 @@ one)      # everything that matters just now, on a single phone
   shot p-page 16 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -world blossom
   shot p-cards 18 -demo private -page https://en.m.wikipedia.org/wiki/Cloud -cards YES -world blossom
   cp shots/* "$OUT/"; send shots
-  ui testSwipes; ui testCards ;;
+  # The test runner sometimes falls over before it starts, so it gets a second go.
+  ui testSwipes; grep -q "testSwipes\]. \(passed\|failed\)" "$OUT/tests.txt" || ui testSwipes
+  ui testCards ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
   xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
