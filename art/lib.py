@@ -96,7 +96,7 @@ def glow(name, color, power): return material(name, lambda g: g('ShaderNodeEmiss
 def link(o, coll=None): (coll or bpy.context.scene.collection).objects.link(o); return o
 def mesh(name, v, f, mat=None, smooth=True, tag=0, coll=None, attrs=None):
     """v: Nx3. f: MxK array of equal sided faces, or a list of such arrays."""
-    m = D.meshes.new(name); fs = [np.asarray(x, np.int32) for x in (f if isinstance(f, list) else [f]) if len(x)]
+    m = D.meshes.new(name); fs = [np.asarray(x, np.int32) for x in (f if isinstance(f, list) and len(f) and isinstance(f[0], np.ndarray) and f[0].ndim == 2 else [f]) if len(x)]
     v = np.asarray(v, np.float32); m.vertices.add(len(v)); m.vertices.foreach_set('co', v.ravel())
     loops = np.concatenate([x.ravel() for x in fs]); sizes = np.concatenate([np.full(len(x), x.shape[1], np.int32) for x in fs])
     m.loops.add(len(loops)); m.loops.foreach_set('vertex_index', loops)
