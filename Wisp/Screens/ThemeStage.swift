@@ -81,6 +81,7 @@ private struct ThemeStage: View {
     /// Down closes it, and so does a swipe in from the left edge. Sideways still turns to the next theme.
     private func moved(_ g: UIPanGestureRecognizer) {
         let t = g.translation(in: nil), v = g.velocity(in: nil)
+        Demo.say("PULL \(g.state.rawValue) t \(t) v \(v)")
         switch g.state {
         case .began, .changed: pull = CGSize(width: t.x * 0.7, height: max(0, t.y))
         case .ended where t.y > 110 || v.y > 700 || t.x > 120 || v.x > 700: close()
@@ -103,9 +104,12 @@ private struct PullAway: UIGestureRecognizerRepresentable {
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard let p = g as? UIPanGestureRecognizer else { return true }
-            let v = p.velocity(in: nil); return v.y > abs(v.x) * 1.2 || p.location(in: nil).x < 40 && v.x > abs(v.y)
+            let v = p.velocity(in: nil), t = p.translation(in: nil), d = hypot(t.x, t.y) > 1 ? t : v
+            Demo.say("PULL begin? v \(v) t \(t) in \(type(of: p.view!))")
+            return d.y > abs(d.x) * 1.2 || p.location(in: nil).x < 40 && d.x > abs(d.y)
         }
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }        // so the sheet itself stays where it is
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { !(other.view is UIScrollView) }        // and if it won't wait, it can't stop this either
     }
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer { let g = UIPanGestureRecognizer(); g.maximumNumberOfTouches = 1; g.delegate = context.coordinator; return g }
