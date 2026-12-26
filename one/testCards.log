@@ -1,0 +1,129 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testCards" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 03:29:32.260 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:29:37.666527+0000 WispUITests-Runner[22558:66380] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 03:29:46.480.
+Test Suite 'WispUITests.xctest' started at 2026-12-26 03:29:46.483.
+Test Suite 'FlowTests' started at 2026-12-26 03:29:46.483.
+Test Case '-[WispUITests.FlowTests testCards]' started.
+    t =     0.01s Start Test at 2026-12-26 03:29:46.489
+    t =     0.08s Set Up
+    t =     0.09s Open com.camren.wisp
+    t =     0.09s     Launch com.camren.wisp
+2026-12-26 03:29:46.892 xcodebuild[22522:66049] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 03:29:46.892 xcodebuild[22522:66049] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-26 03:29:46.990 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+objc[22558]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.8BmeNp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107ba8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.8BmeNp/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x104b98398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     4.17s         Setting up automation session
+    t =    11.44s         Wait for com.camren.wisp to idle
+    t =    16.46s Waiting 90.0s for "card-3" Any to exist
+    t =    17.49s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    17.49s         Checking existence of `"card-3" Any`
+    t =    31.11s         Capturing element debug description
+    t =    31.55s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    31.56s         Checking existence of `"card-3" Any`
+    t =    38.68s         Capturing element debug description
+    t =    39.51s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    39.51s         Checking existence of `"card-3" Any`
+    t =    39.95s Ignoring failure to get hierarchy for remote element in process 23855 (Error getting main window kAXErrorServerNotFound)
+    t =    39.97s         Capturing element debug description
+    t =    40.52s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    40.52s         Checking existence of `"card-3" Any`
+    t =    43.44s         Capturing element debug description
+    t =    43.54s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    43.56s         Checking existence of `"card-3" Any`
+    t =    44.09s Ignoring failure to get hierarchy for remote element in process 23975 (Error getting main window kAXErrorServerNotFound)
+    t =    44.11s         Capturing element debug description
+    t =    44.53s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    44.53s         Checking existence of `"card-3" Any`
+    t =    44.70s         Capturing element debug description
+    t =    45.47s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    45.47s         Checking existence of `"card-3" Any`
+    t =    46.08s         Capturing element debug description
+    t =    46.48s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    46.48s         Checking existence of `"card-3" Any`
+    t =    46.83s         Capturing element debug description
+    t =    47.48s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    47.48s         Checking existence of `"card-3" Any`
+    t =    48.47s         Capturing element debug description
+    t =    49.54s     Checking `Expect predicate `existsNoRetry == 1` for object "card-3" Any`
+    t =    49.54s         Checking existence of `"card-3" Any`
+    t =    52.35s Press Window (First Match)[0.35, 0.45] for 0.0 seconds, then drag to Window (First Match)[0.80, 0.45] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    52.35s     Wait for com.camren.wisp to idle
+    t =    52.36s     Find the Window (First Match)
+    t =    52.44s     Check for interrupting elements affecting Window
+    t =    53.27s     Synthesize event
+    t =    53.27s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    53.45s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    53.73s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    53.95s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    54.17s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    55.00s     Wait for com.camren.wisp to idle
+    t =    57.56s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.50] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.04] with velocity of 750.00 pixels per second, and then hold for 0.0 seconds 
+    t =    57.56s     Wait for com.camren.wisp to idle
+    t =    57.57s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    57.73s     Check for interrupting elements affecting Window
+    t =    58.39s     Synthesize event
+    t =    58.39s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    58.53s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    58.76s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    59.04s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    59.31s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    60.19s     Wait for com.camren.wisp to idle
+    t =    62.87s Get number of matches for: Elements matching predicate 'identifier BEGINSWITH "card-"'
+    t =    63.49s Tap Window at {{0.0, 0.0}, {402.0, 874.0}}[0.93, 0.45]
+    t =    63.49s     Wait for com.camren.wisp to idle
+    t =    63.55s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    63.78s     Check for interrupting elements affecting Window
+    t =    64.53s     Synthesize event
+    t =    64.53s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    64.98s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    65.37s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    65.79s     Wait for com.camren.wisp to idle
+    t =    69.32s Waiting 6.0s for Button (First Match) to exist
+    t =    70.40s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    70.40s         Checking existence of `Button (First Match)`
+    t =    75.63s         Capturing element debug description
+    t =    75.64s     Checking existence of `Button (First Match)`
+    t =    76.93s Find the Button (First Match)
+    t =    77.64s Tap "Tabs, 5 open" Button
+    t =    77.64s     Wait for com.camren.wisp to idle
+    t =    77.66s     Find the "Tabs, 5 open" Button
+    t =    78.48s     Check for interrupting elements affecting "Tabs, 5 open" Button
+    t =    79.10s     Synthesize event
+    t =    79.50s     Wait for com.camren.wisp to idle
+    t =    81.91s Tap "New tab" Button
+    t =    81.91s     Wait for com.camren.wisp to idle
+    t =    81.99s     Find the "New tab" Button
+    t =    82.65s     Check for interrupting elements affecting "new" Button
+    t =    83.05s     Synthesize event
+    t =    83.53s     Wait for com.camren.wisp to idle
+    t =    86.24s Tear Down
+Test Case '-[WispUITests.FlowTests testCards]' passed (86.840 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 03:31:13.330.
+	 Executed 1 test, with 0 failures (0 unexpected) in 86.840 (86.846) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 03:31:13.331.
+	 Executed 1 test, with 0 failures (0 unexpected) in 86.840 (86.848) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 03:31:13.332.
+	 Executed 1 test, with 0 failures (0 unexpected) in 86.840 (86.852) seconds
+2026-12-26 03:31:14.713 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:14.714 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:14.718 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:14.916 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:14.916 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:14.916 xcodebuild[22522:66049] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 03:31:15.332 xcodebuild[22522:66049] [MT] IDETestOperationsObserverDebug: 103.437 elapsed -- Testing started completed.
+2026-12-26 03:31:15.332 xcodebuild[22522:66049] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 03:31:15.332 xcodebuild[22522:66049] [MT] IDETestOperationsObserverDebug: 103.437 sec, +103.437 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_03-29-31-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
