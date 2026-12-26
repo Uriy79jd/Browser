@@ -1,0 +1,112 @@
+import SwiftUI
+
+/// Which theme is open, and the picture it grew out of.
+@Observable @MainActor
+final class ThemeWindow {
+    static let shared = ThemeWindow()
+    struct Open: Equatable { var id: String, among: [String], from: CGRect, corner: CGFloat }
+    var open: Open?
+}
+
+/// Remembers where a picture is without redrawing anything as it scrolls past.
+final class Whereabouts { var rect = CGRect.zero }
+
+/// Opens a theme from its picture.
+struct ThemeDoor<Content: View>: View {
+    var id: String
+    var among: [String]
+    var corner: CGFloat
+    @ViewBuilder var content: (Whereabouts) -> Content
+    @State private var spot = Whereabouts()
+    var body: some View {
+        Button { Haptics.shared.soft(); ThemeWindow.shared.open = .init(id: id, among: among, from: spot.rect, corner: corner) } label: { content(spot) }.buttonStyle(Press())
+    }
+}
+extension View {
+    func whereabouts(_ s: Whereabouts) -> some View { onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { s.rect = $0 } }
+    /// Lets themes open over this sheet.
+    func themeStage() -> some View { modifier(StageFront()) }
+}
+private struct StageFront: ViewModifier {
+    @State private var window = ThemeWindow.shared
+    func body(content: Content) -> some View {
+        content.overlay { if let o = window.open { ThemeStage(open: o).id(o.id).transition(.identity) } }
+            .interactiveDismissDisabled(window.open != nil).onDisappear { window.open = nil }
+    }
+}
+
+/// One picture, all the way: it grows out of the shelf, becomes the page, and shrinks back to where it was. The shelf stays put behind it.
+private struct ThemeStage: View {
+    var open: ThemeWindow.Open
+    @State private var grown = false
+    @State private var landed = false          // the picture has arrived, so the page takes over from it
+    @State private var at = ""
+    @State private var pull = CGSize.zero
+    private let motion = Animation.spring(duration: 0.42, bounce: 0.12)
+
+    var body: some View { GeometryReader { o in stage(o.safeAreaInsets) } }
+    private func stage(_ safe: EdgeInsets) -> some View {
+        GeometryReader { g in
+            let whole = g.frame(in: .global), k = 1 - min(0.22, hypot(pull.width, pull.height) / 1400), id = at.isEmpty ? open.id : at
+            let home = CGRect(x: open.from.minX - whole.minX, y: open.from.minY - whole.minY, width: max(open.from.width, 1), height: max(open.from.height, 1))
+            let full = CGRect(x: whole.width * (1 - k) / 2 + pull.width, y: whole.height * (1 - k) / 2 + pull.height, width: whole.width * k, height: whole.height * k), r = grown ? full : home
+            ZStack(alignment: .topLeading) {
+                Color.black.opacity(grown ? 0.28 * (1 - min(1, pull.height / 500)) : 0).contentShape(.rect)
+                if !landed {
+                    ZStack {
+                        WorldPicture(world: .named(id), tall: true, wide: whole.width > whole.height * 1.15).frame(width: r.width, height: r.height).clipped()
+                        WorldPicture(world: .named(id)).frame(width: r.width, height: r.height).clipped().opacity(grown ? 0 : 1)
+                    }
+                    .frame(width: r.width, height: r.height)
+                    .clipShape(.rect(cornerRadius: grown ? 38 : open.corner, style: .continuous))
+                    .opacity(!grown && id != open.id ? 0 : 1)        // a theme you swiped to has no picture here to go back to
+                    .offset(x: r.minX, y: r.minY)
+                } else {
+                    ThemePage(start: open.id, among: open.among, at: Binding(get: { at }, set: { at = $0 }), safe: safe, close: close)
+                        .clipShape(.rect(cornerRadius: pull == .zero ? 0 : 38, style: .continuous))
+                        .scaleEffect(k).offset(pull)
+                        .gesture(PullAway { moved($0) })
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .accessibilityAddTraits(.isModal).accessibilityAction(.escape) { close() }
+        .onAppear {
+            at = open.id
+            withAnimation(motion) { grown = true } completion: { landed = true }
+        }
+    }
+
+    /// Down closes it, and so does a swipe in from the left edge. Sideways still turns to the next theme.
+    private func moved(_ g: UIPanGestureRecognizer) {
+        let t = g.translation(in: nil), v = g.velocity(in: nil)
+        switch g.state {
+        case .began, .changed: pull = CGSize(width: t.x * 0.7, height: max(0, t.y))
+        case .ended where t.y > 110 || v.y > 700 || t.x > 120 || v.x > 700: close()
+        default: withAnimation(.spring(duration: 0.4, bounce: 0.2)) { pull = .zero }
+        }
+    }
+    private func close() {
+        guard landed else { return }
+        landed = false; Haptics.shared.soft()
+        Task {
+            try? await Task.sleep(for: .milliseconds(16))        // the picture is back in the page's place before it moves
+            withAnimation(.spring(duration: 0.38, bounce: 0.06)) { grown = false; pull = .zero } completion: { ThemeWindow.shared.open = nil }
+        }
+    }
+}
+
+/// A finger pulling down, or in from the left edge. Anything else is left to whoever wants it.
+private struct PullAway: UIGestureRecognizerRepresentable {
+    var moved: (UIPanGestureRecognizer) -> Void
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+            guard let p = g as? UIPanGestureRecognizer else { return true }
+            let v = p.velocity(in: nil); return v.y > abs(v.x) * 1.2 || p.location(in: nil).x < 40 && v.x > abs(v.y)
+        }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }        // so the sheet itself stays where it is
+    }
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer { let g = UIPanGestureRecognizer(); g.maximumNumberOfTouches = 1; g.delegate = context.coordinator; return g }
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) { moved(g) }
+}

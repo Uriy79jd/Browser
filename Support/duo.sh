@@ -23,7 +23,7 @@ mkdir -p /tmp/duo-shots
   if [ -e /tmp/duo-shots/film-stop ]; then kill -INT $CAM; wait $CAM; CAM=; rm -f /tmp/duo-shots/film-stop; fi
   sleep 0.15; done ) &
 LOOP=$!
-for t in ${TESTS:-testFilm testExtra testWorlds}; do
+for t in ${TESTS:-testStore}; do
   xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -only-testing:WispUITests/DuoTests/$t test-without-building 2>&1 | grep -E "error:|' (passed|failed|skipped)|skipped"
 done
 kill $LOOP; cp /tmp/duo-shots/*.txt /tmp/duo-shots/*.log /tmp/duo-shots/*.mov out/; cd /tmp/duo-shots; for f in *.png; do sips -Z 1000 -s format jpeg "$f" --out "$OLDPWD/out/${f%.png}.jpg" >/dev/null; done; ls -la

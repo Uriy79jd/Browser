@@ -50,6 +50,7 @@ struct CustomizeSheet: View {
             .navigationTitle("Customize").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
         }
+        .themeStage()
         .presentationDetents([.large]).presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.disabled)
     }

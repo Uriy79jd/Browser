@@ -47,15 +47,13 @@ final class DuoTests: XCTestCase {
         tap(0.2, 0.12); sleep(2); if any("ask").exists { tap(0.2, 0.12) }; sleep(4); note("open-end")
         film("primary"); try fold(0, wait: 5); note("shut"); sleep(1); app.buttons["Menu"].tap(); sleep(3); tap(0.3, 0.1); sleep(3); note("end"); ask("film-stop", 200)
     }
-    func testExtra() throws {
-        launch("-demo", "home"); try fold(0); app.terminate(); launch("-demo", "tabs", "-world", "lanterns"); sleep(26); save("x-a-before"); sleep(7); save("x-a-tabs"); app.terminate()
-        launch("-demo", "themes", "-world", "koi"); sleep(5); app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil'")).firstMatch.tap(); sleep(4); save("x-a-theme"); app.terminate()
-        launch("-demo", "page"); sleep(16); save("x-a-page"); app.terminate()
-        launch("-demo", "welcome", "-world", "dawn"); sleep(6); any("wake").tap(); sleep(4); app.buttons["Hello, Marvin"].tap(); sleep(3); save("x-a-name"); app.terminate()
-        launch("-demo", "home"); sleep(2); try fold(180); app.terminate(); launch("-demo", "tabs", "-world", "lanterns"); sleep(26); save("x-b-before"); sleep(7); save("x-b-tabs"); app.terminate()
-        launch("-demo", "themes", "-world", "koi"); sleep(5); app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil'")).firstMatch.tap(); sleep(4); save("x-b-theme"); app.terminate()
-        launch("-demo", "page"); sleep(16); save("x-b-page"); app.terminate()
-        launch("-demo", "library"); sleep(5); save("x-b-library"); app.terminate(); launch("-demo", "settings"); sleep(5); save("x-b-settings"); app.terminate()
+    func testStore() throws {
+        for (n, d) in [("a", 0.0), ("b", 180)] {
+            launch("-demo", "home"); sleep(3); try fold(d); app.terminate(); launch("-demo", "themes", "-world", "koi"); sleep(6)
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Foil.'")).firstMatch.tap(); sleep(3); save("s-\(n)-1open"); XCTAssertTrue(app.buttons["Use this theme"].exists)
+            app.buttons.matching(NSPredicate(format: "label == 'Close'")).allElementsBoundByIndex.last?.tap(); sleep(2); save("s-\(n)-2closed"); XCTAssertFalse(app.buttons["Use this theme"].exists); app.terminate()
+            launch("-demo", "tabs", "-world", "lanterns"); sleep(36); save("s-\(n)-3tabs"); app.terminate()
+        }
     }
     func testWorlds() throws {
         launch("-demo", "home"); sleep(3); try fold(180)

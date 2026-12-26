@@ -8,7 +8,7 @@ struct ThemesSheet: View {
             ThemeShelves()
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
         }
-        .presentationDragIndicator(.visible)
+        .themeStage().presentationDragIndicator(.visible)
     }
 }
 
@@ -24,12 +24,10 @@ struct ThemeShelves: View {
             }
         }
     }
-    struct Look: Hashable { var id: String; var among: [String]; var from: String }        // `from` is the picture it grows out of
 
     @State private var style = Style.shared
     @State private var find = ""
     @State private var place = Place.shared
-    @Namespace private var space
 
     var body: some View {
         ScrollView {
@@ -44,7 +42,7 @@ struct ThemeShelves: View {
                     HStack(spacing: 12) { door(false); door(true) }
                 } else {
                     let hits = Self.search(find)
-                    if hits.isEmpty { ContentUnavailableView.search(text: find).padding(.top, 60) } else { ThemeGrid(worlds: hits, space: space) }
+                    if hits.isEmpty { ContentUnavailableView.search(text: find).padding(.top, 60) } else { ThemeGrid(worlds: hits) }
                 }
             }
             .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 30)
@@ -52,9 +50,8 @@ struct ThemeShelves: View {
         .navigationTitle("Themes")
         .searchable(text: $find, placement: .navigationBarDrawer(displayMode: .always), prompt: "Blue, calm, night…")
         .navigationDestination(for: Aisle.self) { a in
-            ScrollView { ThemeGrid(worlds: a.worlds, space: space).padding(20) }.navigationTitle(a.title)
+            ScrollView { ThemeGrid(worlds: a.worlds).padding(20) }.navigationTitle(a.title)
         }
-        .navigationDestination(for: Look.self) { l in ThemePage(start: l.id, among: l.among).navigationTransition(.zoom(sourceID: l.from, in: space)) }
     }
 
     /// Finds themes by name, by what they are like, or by colour.
@@ -103,7 +100,7 @@ struct ThemeShelves: View {
         ScrollView(.horizontal) {
             HStack(spacing: 14) {
                 ForEach(picks) { w in
-                    NavigationLink(value: Look(id: w.id, among: picks.map(\.id), from: "front-" + w.id)) {
+                    ThemeDoor(id: w.id, among: picks.map(\.id), corner: 30) { spot in
                         WorldPicture(world: w, tall: true).frame(width: 300, height: 372).clipped()
                             .overlay(alignment: .bottom) {
                                 HStack(alignment: .bottom) {
@@ -114,9 +111,9 @@ struct ThemeShelves: View {
                                 .foregroundStyle(.white).padding(18).padding(.top, 60).background { LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom) }
                             }
                             .clipShape(.rect(cornerRadius: 30, style: .continuous))
-                            .matchedTransitionSource(id: "front-" + w.id, in: space)
+                            .whereabouts(spot)
                             .scrollTransition(axis: .horizontal) { v, p in v.scaleEffect(1 - abs(p.value) * 0.07).opacity(1 - abs(p.value) * 0.25) }
-                    }.buttonStyle(Press()).accessibilityLabel("\(w.name). \(w.line)")
+                    }.accessibilityLabel("\(w.name). \(w.line)")
                 }
             }.scrollTargetLayout().padding(.horizontal, 20)
         }.scrollIndicators(.hidden).scrollTargetBehavior(.viewAligned).padding(.horizontal, -20)
@@ -131,7 +128,7 @@ struct ThemeShelves: View {
                 HStack(spacing: 6) { Text(a.title).display(23, .semibold); Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold)).foregroundStyle(.secondary); Spacer(); Text("\(list.count)").label(15, .medium).foregroundStyle(.secondary) }.contentShape(.rect)
             }.buttonStyle(.plain).accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 13) { ForEach(list) { w in ThemeCard(world: w, among: list, space: space, tag: a.title).frame(width: 124) } }.padding(.horizontal, 20)
+                LazyHStack(alignment: .top, spacing: 13) { ForEach(list) { w in ThemeCard(world: w, among: list).frame(width: 124) } }.padding(.horizontal, 20)
             }.scrollIndicators(.hidden).padding(.horizontal, -20).frame(height: 212)
         }
     }
@@ -148,9 +145,8 @@ struct ThemeShelves: View {
 
 struct ThemeGrid: View {
     var worlds: [World]
-    var space: Namespace.ID
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 13)], spacing: 20) { ForEach(worlds) { ThemeCard(world: $0, among: worlds, space: space) } }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 13)], spacing: 20) { ForEach(worlds) { ThemeCard(world: $0, among: worlds) } }
     }
 }
 
@@ -158,12 +154,10 @@ struct ThemeGrid: View {
 struct ThemeCard: View {
     var world: World
     var among: [World]
-    var space: Namespace.ID
-    var tag = ""
     private var style: Style { .shared }
     var body: some View {
         let on = style.own.id == world.id, shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-        NavigationLink(value: ThemeShelves.Look(id: world.id, among: among.map(\.id), from: tag + world.id)) {
+        ThemeDoor(id: world.id, among: among.map(\.id), corner: 22) { spot in
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.aspectRatio(0.80, contentMode: .fit).overlay { WorldPicture(world: world) }.clipShape(shape)
                     .overlay { shape.strokeBorder(style.accent, lineWidth: on ? 3.5 : 0) }
@@ -171,12 +165,12 @@ struct ThemeCard: View {
                         if on { Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(style.onAccent).frame(width: 26, height: 26).background(style.accent, in: .circle).padding(9) }
                         else if style.saved.contains(world.id) { Image(systemName: "heart.fill").font(.system(size: 13)).foregroundStyle(.white).shadow(color: .black.opacity(0.4), radius: 3).padding(12) }
                     }
-                    .matchedTransitionSource(id: tag + world.id, in: space)
+                    .whereabouts(spot)
                 Text(world.name).label(16, .semibold).lineLimit(1).padding(.top, 9)
                 Text(world.dark ? "Dark" : "Light").label(13).foregroundStyle(.secondary)
             }
         }
-        .buttonStyle(Press()).accessibilityLabel("\(world.name). \(world.line)").accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityLabel("\(world.name). \(world.line)").accessibilityAddTraits(on ? .isSelected : [])
         .contextMenu {
             Button("Use", systemImage: "checkmark") { style.wear(world.id) }
             Button(style.saved.contains(world.id) ? "Unsave" : "Save", systemImage: "heart") { style.keep(world.id) }
@@ -199,38 +193,47 @@ struct UseButton: View {
 struct ThemePage: View {
     var start: String
     var among: [String]
-    @Environment(\.dismiss) private var dismiss
-    @State private var at: String?
+    @Binding var at: String
+    var safe = EdgeInsets()
+    var close: () -> Void
     @State private var style = Style.shared
     @State private var twin = { let m = Marvin(); m.dozes = false; return m }()
-    @State private var live = false        // moving, once the page has finished opening
+    @State private var live = false        // moving, once the page is in place
+    @State private var here = false        // the words and buttons, which come in over the picture
 
     var body: some View {
-        let w = World.named(at ?? start), saved = style.saved.contains(w.id)
+        let w = World.named(at), saved = style.saved.contains(w.id)
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(among, id: \.self) { id in
-                    ZStack { Color.clear.overlay { WorldPicture(world: .named(id), tall: true) }.clipped(); if live, id == (at ?? start) { SkyCanvasView(world: .named(id)).transition(.opacity) } }
-                        .containerRelativeFrame([.horizontal, .vertical]).clipped()
+                    GeometryReader { g in
+                        WorldPicture(world: .named(id), tall: true, wide: g.size.width > g.size.height * 1.15).frame(width: g.size.width, height: g.size.height).clipped()
+                        if live, id == at { SkyCanvasView(world: .named(id)).transition(.opacity) }
+                    }
+                    .containerRelativeFrame([.horizontal, .vertical]).clipped()
                 }
             }.scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging).scrollPosition(id: $at).scrollIndicators(.hidden).ignoresSafeArea()
+        .scrollTargetBehavior(.paging).scrollPosition(id: Binding(get: { at }, set: { if let v = $0 { at = v } })).scrollIndicators(.hidden).ignoresSafeArea()
         .overlay(alignment: .top) {
             MarvinView(brain: twin, color: style.chosen ?? Color(w.ink)).frame(width: 300, height: 300).shadow(color: w.dark ? .black.opacity(0.38) : .white.opacity(0.55), radius: 12)
-                .contentShape(.circle).onTapGesture { p in twin.poke(CGPoint(x: p.x / 150 - 1, y: 1 - p.y / 150)) }.accessibilityLabel(style.marvin).padding(.top, 70).opacity(style.alone ? 0 : 1).allowsHitTesting(!style.alone)
+                .contentShape(.circle).onTapGesture { p in twin.poke(CGPoint(x: p.x / 150 - 1, y: 1 - p.y / 150)) }.accessibilityLabel(style.marvin).padding(.top, 70).padding(.trailing, safe.trailing).opacity(style.alone || !here ? 0 : 1).allowsHitTesting(!style.alone)
         }
-        .overlay(alignment: .bottom) { card(w, saved) }
-        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button(saved ? "Unsave" : "Save", systemImage: saved ? "heart.fill" : "heart") { style.keep(w.id); if !saved { twin.play(.love) } }
+        .overlay(alignment: .bottom) { card(w, saved).frame(maxWidth: 560).padding(.bottom, max(safe.bottom - 8, 0)).padding(.leading, safe.leading).padding(.trailing, safe.trailing).opacity(here ? 1 : 0).offset(y: here ? 0 : 26) }
+        .overlay(alignment: .top) {
+            HStack {
+                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).frame(width: 48, height: 48).contentShape(.circle) }.buttonStyle(Press()).glass(.circle).accessibilityLabel("Close")
+                Spacer()
+                Button { style.keep(w.id); if !saved { twin.play(.love) } } label: { Image(systemName: saved ? "heart.fill" : "heart").font(.system(size: 18, weight: .semibold)).contentTransition(.symbolEffect(.replace)).frame(width: 48, height: 48).contentShape(.circle) }
+                    .buttonStyle(Press()).glass(.circle).accessibilityLabel(saved ? "Unsave" : "Save")
             }
+            .foregroundStyle(Color(w.ink)).environment(\.colorScheme, w.dark ? .dark : .light).padding(.leading, 16 + safe.leading).padding(.trailing, 16 + safe.trailing).padding(.top, 16).opacity(here ? 1 : 0)
         }
-        .toolbarColorScheme(w.dark ? .dark : .light, for: .navigationBar)
-        .onAppear { if at == nil { at = start } }
-        .task { try? await Task.sleep(for: .seconds(0.6)); withAnimation(.easeOut(duration: 0.4)) { live = true } }
-        .onChange(of: at) { old, _ in if old != nil { Haptics.shared.tick(); twin.play(.peek) } }
+        .task {
+            withAnimation(.easeOut(duration: 0.28)) { here = true }
+            try? await Task.sleep(for: .seconds(0.45)); withAnimation(.easeOut(duration: 0.4)) { live = true }
+        }
+        .onChange(of: at) { _, _ in Haptics.shared.tick(); twin.play(.peek) }
     }
 
     private func card(_ w: World, _ saved: Bool) -> some View {
