@@ -157,7 +157,8 @@ private struct PanelPreview: View {
                 }.font(.system(size: 14))
             }
         }
-        .padding(13).background { ZStack { WorldPicture(world: style.own).frame(maxWidth: .infinity, maxHeight: .infinity); Rectangle().fill(.regularMaterial) }.clipShape(.rect(cornerRadius: 24, style: .continuous)) }
+        .padding(13).background { ZStack { Color.clear.overlay { WorldPicture(world: style.own) }.clipped(); Rectangle().fill(.regularMaterial) } }
+        .clipShape(.rect(cornerRadius: 24, style: .continuous))
         .frame(maxWidth: 300).frame(maxWidth: .infinity).accessibilityHidden(true)
     }
 }

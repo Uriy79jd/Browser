@@ -39,9 +39,9 @@ struct HomeView: View {
                     PrivateMark()
                     if !wide {
                         VStack(alignment: .leading, spacing: 16) {
-                            Label("Your history and searches aren't saved", systemImage: "clock.badge.xmark")
-                            Label("Cookies go when you close your private tabs", systemImage: "trash")
-                            Label("Your network and the sites you visit can still see you", systemImage: "eye")
+                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "clock.badge.xmark").frame(width: 24); Text("Your history and searches aren't saved") }
+                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "trash").frame(width: 24); Text("Cookies go when you close your private tabs") }
+                            HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
                         }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
                     }
                 }.position(x: full.width / 2, y: full.height * (wide ? 0.42 : 0.42)).arrive(2, on).allowsHitTesting(false)

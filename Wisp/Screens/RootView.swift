@@ -181,8 +181,8 @@ struct RootView: View {
             MarvinView(brain: marvin, color: tone, weight: s.weight, paused: !s.shown)
                 .frame(width: s.size, height: s.size)
                 .shadow(color: s.tucked || browser.asking ? .clear : style.world.dark ? .black.opacity(0.38) : .white.opacity(0.55), radius: 12)      // keeps him readable on anything, without a shape behind him
-                .overlay { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                    .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) }.accessibilityHidden(seated || !s.shown) }
+                .overlay { if s.shown, !seated { Color.clear.contentShape(.circle).frame(width: s.size * 0.66, height: s.size * 0.80).gesture(touching(s)).accessibilityElement().accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
+                    .accessibilityHint(face ? "Tap to play" : "Ask about this page").accessibilityIdentifier("marvin").accessibilityAction { tapped(CGPoint(x: 0, y: 0)) } } }
                 .allowsHitTesting(!seated && s.shown)
                 .offset(carry)
                 .position(x: s.x, y: s.y)

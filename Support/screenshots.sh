@@ -88,5 +88,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) ui testSwipes; ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+flows) ui testSwipes; ui testPanel; ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac

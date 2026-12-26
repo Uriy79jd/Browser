@@ -83,6 +83,9 @@ final class SkyCanvas: Canvas3 {
     private var clouds: MTLTexture?, cloudy = ""
     private var brisk = false           // the grey of a private tab comes and goes quickly
 
+    /// The first theme is simply there. Only a change of theme dissolves.
+    func begin(_ w: World) { world = w; from = w.colors; shown = w.colors; blend = 1 }
+
     override func draw(in view: MTKView) {
         let dt = Float(tick()), art = Art.shared
         pace(world.scene == 1 ? 20 : 30)
@@ -178,7 +181,7 @@ struct SkyCanvasView: UIViewRepresentable {
     var touch: CGPoint? = nil          // 0...1
     @Environment(\.accessibilityReduceMotion) private var reduce
 
-    func makeUIView(context: Context) -> SkyCanvas { let v = SkyCanvas(clear: false, fps: 30); v.world = world; return v }
+    func makeUIView(context: Context) -> SkyCanvas { let v = SkyCanvas(clear: false, fps: 30); v.begin(world); return v }
     func updateUIView(_ v: SkyCanvas, context: Context) {
         v.world = world
         v.lift = Float(lift); v.dim = Float(dim)

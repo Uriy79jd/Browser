@@ -78,7 +78,7 @@ struct Hub: View {
             if ask { Color.clear.frame(width: 62, height: 48) } else if page { SiteIcon(url: tab.url, size: 46) } else { Image(systemName: browser.isPrivate ? "sunglasses" : "square.grid.2x2").font(.system(size: 21, weight: .medium)).frame(width: 46, height: 46).background(style.ink.opacity(0.08), in: .rect(cornerRadius: 14, style: .continuous)) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(page ? tab.name : browser.isPrivate ? "Private" : ask ? "What do you need?" : "Wisp").display(19, .semibold).lineLimit(1)
-                Text(page ? facts : browser.isPrivate ? "Nothing here is remembered." : ask ? "Ask about your tabs, or where you've been." : "Everything in one place.").label(14).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
+                Text(page ? facts : browser.isPrivate ? "Nothing here is remembered." : ask ? "Ask about your tabs or history" : "Everything in one place.").label(14).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.85).contentTransition(.opacity)
             }
             Spacer(minLength: 4)
             if open { round("Done talking", "chevron.down") { Sounds.shared.close(); withAnimation(.spring(duration: 0.45)) { talking = false } } }

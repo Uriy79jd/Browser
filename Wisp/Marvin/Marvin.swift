@@ -92,10 +92,10 @@ final class Marvin {
         lastPoke = clock; heat = min(12, heat + (quick ? 1 : 0.5)); count += 1
         if clock < cross { cross = clock + 1.6; play(.huff); s.say(.curious); h.soft(); return }        // not now
         switch heat {
-        case 10...: play(.faint); s.say(.dizzy); h.arrive(); return
-        case 6.5...: play(.dizzy); s.say(.dizzy); h.giggle(); return
-        case 4.5...: play(.woozy); s.say(.surprise); h.double(); return
-        case 3...: play(.giggle); s.say(.giggle); h.giggle(); return
+        case 8.5...: play(.faint); s.say(.dizzy); h.arrive(); return
+        case 6...: play(.dizzy); s.say(.dizzy); h.giggle(); return
+        case 4...: play(.woozy); s.say(.surprise); h.double(); return
+        case 2.5...: play(.giggle); s.say(.giggle); h.giggle(); return
         default: break
         }
         if p.y > 0.12, abs(p.x) > 0.08, count % 2 == 0 { play(.wink(p.x > 0)); s.say(.curious); h.tick(); return }

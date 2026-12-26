@@ -54,7 +54,7 @@ final class WebTab: NSObject, Identifiable {
     /// The page you left by going back to the new tab page. Going forward returns to it.
     private(set) var ahead: URL?
     @ObservationIgnored private var aheadTitle = ""
-    @ObservationIgnored private var folding = false
+    @ObservationIgnored private var folding: CGFloat?        // how far the pinch had come when the page began to shrink
     @ObservationIgnored private var armed = false
     @ObservationIgnored private var fromTop = false
     @ObservationIgnored private var home: CGFloat?       // where the page sits when it is at its top
@@ -144,7 +144,9 @@ final class WebTab: NSObject, Identifiable {
             w.scrollView.observe(\.contentOffset) { [weak self] s, _ in MainActor.assumeIsolated { self?.scrolled(s) } },
         ]
         w.scrollView.panGestureRecognizer.addTarget(self, action: #selector(panned))
-        w.scrollView.pinchGestureRecognizer?.addTarget(self, action: #selector(pinched))
+        // A pinch of our own: a page that forbids zooming switches the built-in one off, and that is most sites on a phone.
+        let two = UIPinchGestureRecognizer(target: self, action: #selector(pinched)); two.delegate = Together.shared; two.cancelsTouchesInView = false
+        w.addGestureRecognizer(two)
     }
     /// Reads the colours at the page's edges, so the strip under the clock and the bar always match it.
     func look(after wait: Double = 0) {
@@ -161,10 +163,12 @@ final class WebTab: NSObject, Identifiable {
     @objc private func pinched(_ g: UIPinchGestureRecognizer) {
         guard let s = web?.scrollView else { return }
         switch g.state {
-        case .began: folding = s.zoomScale <= s.minimumZoomScale + 0.02
-        case .changed: if folding { Browser.shared.squeezed(g.scale) }
-        case .ended: if folding { Browser.shared.letGo(g.scale) }; folding = false
-        default: if folding { Browser.shared.letGo(1) }; folding = false
+        case .began, .changed:
+            // it starts once the page can't get any smaller, even halfway through a pinch
+            if folding == nil, g.numberOfTouches > 1, g.scale < 0.97 || g.state == .began, s.zoomScale <= s.minimumZoomScale + 0.02 || s.pinchGestureRecognizer?.isEnabled != true { folding = max(0.2, g.scale) }
+            if let f = folding, g.numberOfTouches > 1 { Browser.shared.squeezed(g.scale / f) }
+        case .ended: if let f = folding { Browser.shared.letGo(g.scale / f) }; folding = nil
+        default: if folding != nil { Browser.shared.letGo(1) }; folding = nil
         }
     }
 
@@ -557,4 +561,10 @@ extension UIImage {
         for n in 0..<(48 * 24) where n % 4 != 3 { if abs(Int(p[n]) - Int(p[n % 4])) > 5 { return false } }
         return true
     }
+}
+
+/// Lets our pinch work alongside whatever the page is doing with the same fingers.
+private final class Together: NSObject, UIGestureRecognizerDelegate {
+    static let shared = Together()
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }

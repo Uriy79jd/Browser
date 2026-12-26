@@ -238,7 +238,7 @@ struct ThemePage: View {
                 Text(w.line).label(16).opacity(0.85).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
-                tag(w.kind.rawValue, "square.grid.2x2"); tag(w.dark ? "Dark" : "Light", w.dark ? "moon" : "sun.max"); if w.fresh { tag("New", "sparkle") }
+                tag(w.kind.rawValue, "square.grid.2x2"); tag(w.dark ? "Dark" : "Light", w.dark ? "moon" : "sun.max")
                 Spacer(minLength: 0)
                 HStack(spacing: -7) { ForEach([0, 1, 2, 6, 3], id: \.self) { i in Circle().fill(Color(w.sky[i])).frame(width: 21, height: 21).overlay { Circle().strokeBorder(.white.opacity(0.6), lineWidth: 1) } } }.accessibilityHidden(true)
             }
@@ -255,7 +255,7 @@ struct ThemePage: View {
         .padding(.horizontal, 14).padding(.bottom, 8)
         .animation(.easeInOut(duration: 0.3), value: w)
     }
-    private func tag(_ s: String, _ icon: String) -> some View { Label(s, systemImage: icon).labelStyle(.titleAndIcon).label(13, .medium).padding(.horizontal, 11).frame(height: 29).background(.primary.opacity(0.10), in: .capsule) }
+    private func tag(_ s: String, _ icon: String) -> some View { Label(s, systemImage: icon).labelStyle(.titleAndIcon).label(13, .medium).lineLimit(1).fixedSize().padding(.horizontal, 11).frame(height: 29).background(.primary.opacity(0.10), in: .capsule) }
     private func use(_ title: String, _ on: Bool, _ w: World, _ f: @escaping () -> Void) -> some View {
         Button { f(); style.worn(w); twin.play(.cheer) } label: {
             Label(title, systemImage: on ? "checkmark" : "paintbrush").labelStyle(.titleAndIcon).label(17, .semibold).foregroundStyle(on ? Color(w.ink) : Color(w.onAccent)).frame(maxWidth: .infinity).frame(height: 52)
