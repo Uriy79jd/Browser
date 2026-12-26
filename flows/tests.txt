@@ -1,33 +1,6 @@
 /Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - left edge reaches the new tab page: Address, example.org
 /Users/runner/work/Browser/Browser/UITests/FlowTests.swift:115: error: -[WispUITests.FlowTests testSwipes] : XCTAssertTrue failed - a pinch shows the tabs
-Test Case '-[WispUITests.FlowTests testSwipes]' failed (100.601 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 05:30:10.044.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 05:30:10.047.
-Test Suite 'Selected tests' failed at 2026-12-26 05:30:10.049.
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:47: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : Failed to swipe up WebView (First Match): Timed out while evaluating UI query.
-Test Case '-[WispUITests.FlowTests testBrowseAskAndTabs]' failed (251.402 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 05:36:21.071.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 05:36:21.082.
-Test Suite 'Selected tests' failed at 2026-12-26 05:36:21.082.
-Test Case '-[WispTests.WispTests testAddresses]' passed (0.018 seconds).
-Test Case '-[WispTests.WispTests testContext]' passed (0.010 seconds).
-Test Case '-[WispTests.WispTests testFilters]' passed (0.002 seconds).
-Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.004 seconds).
-Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.112 seconds).
-Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.022 seconds).
-Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
-Test Case '-[WispTests.WispTests testPageEdges]' passed (9.904 seconds).
-Test Case '-[WispTests.WispTests testPanel]' passed (0.038 seconds).
-2026-12-26 05:39:58.131209+0000 Wisp[14867:52601] [ProcessSuspension] 0x17b94c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15518, error: (null)
-2026-12-26 05:39:58.210862+0000 Wisp[14867:53193] [ProcessSuspension] 0x17b94c300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15519, error: (null)
-Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.440 seconds).
-Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.005 seconds).
-Test Case '-[WispTests.WispTests testRawPages]' passed (0.007 seconds).
-ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
-Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (12.695 seconds).
-Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.006 seconds).
-Test Case '-[WispTests.WispTests testThemes]' passed (0.076 seconds).
-Test Suite 'WispTests' passed at 2026-12-26 05:40:11.240.
-Test Suite 'WispTests.xctest' passed at 2026-12-26 05:40:11.241.
-Test Suite 'Selected tests' passed at 2026-12-26 05:40:11.264.
-2026-12-26 05:40:12.212725+0000 Wisp[14867:52601] [ProcessSuspension] 0x17b94c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15535, error: (null)
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (126.731 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 06:06:33.555.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 06:06:33.576.
+Test Suite 'Selected tests' failed at 2026-12-26 06:06:33.582.
