@@ -80,7 +80,7 @@ struct HomeView: View {
                 Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
                     VStack(spacing: 7) {
                         SiteIcon(url: f.url, size: 40).padding(11).glass(.rect(cornerRadius: 20, style: .continuous))
-                        Text(f.title).label(13, .medium).lineLimit(1).shadow(color: style.world.dark ? .black.opacity(0.35) : .clear, radius: 4)
+                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(Color(style.world.foot)).shadow(color: style.world.foot == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
                 }

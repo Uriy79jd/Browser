@@ -35,7 +35,7 @@ struct WelcomeView: View {
                     Button { next() } label: { Text(step == 1 ? "Hello, \(style.marvin)" : step == 2 ? (name.isEmpty ? "Skip" : "That's me") : "Start browsing").contentTransition(.opacity).label(18, .semibold).foregroundStyle(style.onAccent).frame(maxWidth: .infinity).frame(height: 58).contentShape(.capsule) }
                         .buttonStyle(Press()).glass(.capsule, tint: style.accent).padding(.horizontal, 28).padding(.bottom, 14).transition(.opacity.combined(with: .offset(y: 30)))
                     if step == 1 {
-                        Button { alone() } label: { Text("Use Wisp without him").label(17, .medium).foregroundStyle(style.ink).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }.buttonStyle(Press()).padding(.horizontal, 28).padding(.top, -6).padding(.bottom, 8).accessibilityIdentifier("without")
+                        Button { alone() } label: { Text("Use Wisp without him").label(17, .medium).foregroundStyle(Color(style.world.step)).shadow(color: style.world.step == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }.buttonStyle(Press()).padding(.horizontal, 28).padding(.top, -6).padding(.bottom, 8).accessibilityIdentifier("without")
                             .accessibilityHint("Turns off everything AI").transition(.opacity)
                     }
                 }
@@ -65,7 +65,7 @@ struct WelcomeView: View {
                         VStack(spacing: 8) {
                             WorldPicture(world: w).frame(width: 92, height: 118).clipShape(.rect(cornerRadius: 22, style: .continuous))
                                 .overlay { RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white, lineWidth: style.world.id == w.id ? 4 : 0) }.shadow(color: .black.opacity(0.18), radius: 10, y: 5)
-                            Text(w.name).label(15, .semibold)
+                            Text(w.name).label(15, .semibold).foregroundStyle(Color(style.world.step)).shadow(color: style.world.step == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4)
                         }
                     }.buttonStyle(Press()).accessibilityAddTraits(style.world.id == w.id ? .isSelected : [])
                 }

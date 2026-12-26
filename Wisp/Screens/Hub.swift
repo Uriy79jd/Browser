@@ -167,6 +167,8 @@ struct Hub: View {
             }
             .frame(maxHeight: min(380, full.height * 0.42)).fixedSize(horizontal: false, vertical: tab.talk.count == 1 && (tab.talk.last?.reply.count ?? 0) < 420)
             .onChange(of: tab.talk.last?.reply) { _, _ in r.scrollTo("end", anchor: .bottom) }
+            .onChange(of: tab.talk.last?.done) { _, _ in Task { try? await Task.sleep(for: .seconds(0.25)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }
+            .onChange(of: tab.talk.count) { _, _ in Task { try? await Task.sleep(for: .seconds(0.45)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }
             .onAppear { r.scrollTo("end", anchor: .bottom) }
         }
     }

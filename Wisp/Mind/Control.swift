@@ -196,7 +196,7 @@ enum Taste {
             return (w, n)
         }.sorted { $0.1 > $1.1 }
         let top = scored.first?.1 ?? 0; guard top > 1 else { return [] }
-        return scored.filter { $0.1 >= max(1, top - 1.6) }.prefix(6).map(\.0)
+        return scored.enumerated().filter { $0.element.1 >= max(1, top - ($0.offset < 4 ? 2.6 : 1.2)) }.prefix(6).map(\.element.0)
     }
     static func words(_ p: Pick) -> String {
         if p.worlds.isEmpty { return "I don't have one like that yet. You can use a photo of your own, though." }
