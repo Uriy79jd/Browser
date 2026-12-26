@@ -321,7 +321,7 @@ final class WebTab: NSObject, Identifiable {
         let c = WKSnapshotConfiguration()
         c.rect = CGRect(x: insets.left, y: insets.top, width: max(100, web.bounds.width - insets.left - insets.right), height: max(100, web.bounds.height - insets.top))
         c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
-        if let s = try? await web.takeSnapshot(configuration: c) { keep(s) }
+        if let s = try? await web.takeSnapshot(configuration: c), snapshot == nil || !s.blank { keep(s) }        // an empty picture never replaces a good one
     }
     private func keep(_ i: UIImage) {
         snapshot = i

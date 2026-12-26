@@ -33,7 +33,7 @@ struct TabsView: View {
                         let form = deck.form(d, shape), born = deck.birth(d), out = deck.gone(t.id), sway = deck.sway(t.id)
                         let lean: Double = Double(sway) * 0.055 * min(1, max(0, -Double(up) / 160)), drift: CGFloat = sway * max(0, min(1, -up / 60))
                         let seen: Double = max(0, min(1, (d + 3.6) / 0.8)) * (1 - max(0, out - 0.50) * 2) * (abs(d) < 0.5 ? 1 : min(1, born * 6))
-                        TabCard(tab: t, d: d, size: shape.card, now: form.rect.size, corner: form.corner, shown: form.shown, titled: form.titled)
+                        TabCard(tab: t, d: d, size: shape.card, now: form.rect.size, corner: form.corner, shown: form.shown, titled: form.titled * (Room(full: full, safe: safe).sided ? max(0, min(1, 1.6 - d * 2)) : 1))
                             // Thrown away, it leans back, shrinks and melts into light.
                             .rotation3DEffect(.degrees(out * 34), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.45)
                             .rotationEffect(.degrees(lean), anchor: .bottom)
@@ -140,9 +140,10 @@ struct TabCard: View {
     }
     @ViewBuilder private var picture: some View {
         if tab.url == nil {
-            WorldPicture(world: style.world, tall: true).frame(width: size.width, height: size.height).clipped().overlay(alignment: .top) {      // Marvin as he looks today
+            WorldPicture(world: style.world, tall: true, wide: size.width > size.height).frame(width: size.width, height: size.height).clipped().overlay(alignment: .top) {      // Marvin as he looks today
                 if tab.isPrivate { Image(systemName: "sunglasses").font(.system(size: size.width * 0.17, weight: .light)).foregroundStyle(Color(style.world.ink)).position(x: size.width / 2, y: size.height * 0.40) } else if style.here {
-                MarvinStill(look: Look()).foregroundStyle(style.chosen ?? Color(style.world.ink)).frame(width: size.width * 0.92, height: size.width * 0.92).offset(y: size.width * (2.173 * RootView.perch - 0.15 - 0.46))
+                MarvinStill(look: Look()).foregroundStyle(style.chosen ?? Color(style.world.ink)).frame(width: size.width > size.height ? size.height * 0.60 : size.width * 0.92, height: size.width > size.height ? size.height * 0.60 : size.width * 0.92)
+                    .offset(x: size.width > size.height ? -size.width * 0.25 : 0, y: size.width > size.height ? size.height * 0.16 : size.width * (2.173 * RootView.perch - 0.15 - 0.46))
                 }
             }
         }

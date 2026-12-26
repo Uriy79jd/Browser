@@ -86,7 +86,7 @@ struct SkyView: View {
         ZStack {
             if world.photo { PhotoBackdrop(world: world, paused: paused).id(world.id).transition(.opacity) }
             else {
-                Color.clear.overlay { WorldPicture(world: world, tall: true) }.clipped()        // there at once; the moving one fades in over it
+                GeometryReader { g in WorldPicture(world: world, tall: true, wide: g.size.width > g.size.height * 1.15).frame(width: g.size.width, height: g.size.height).clipped() }        // there at once; the moving one fades in over it
                 SkyCanvasView(world: world, paused: paused, lift: lift, dim: dim, touch: touch).transition(.opacity)
             }
         }

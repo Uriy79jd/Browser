@@ -29,6 +29,13 @@ struct HomeView: View {
                 }.onEnded { _ in touch = nil; Marvin.shared.interest = nil })
                 .ignoresSafeArea()
 
+            if broad {        // a breath of mist behind the words and behind him, so both can be read over any picture
+                let mist: Color = style.world.dark ? .black : .white
+                ForEach(0..<2, id: \.self) { i in
+                    Ellipse().fill(RadialGradient(colors: [mist.opacity(i == 0 ? 0.40 : 0.26), mist.opacity(i == 0 ? 0.26 : 0.13), .clear], center: .center, startRadius: 0, endRadius: 200)).frame(width: 400, height: 400)
+                        .scaleEffect(x: i == 0 ? 1.35 : 0.9, y: i == 0 ? 1.0 : 0.9).position(x: i == 0 ? gap + (room.area.maxX - safe.left - gap) / 2 : own, y: full.height * (i == 0 ? 0.31 : 0.46))
+                }.allowsHitTesting(false)
+            }
             VStack(spacing: 6) {
                 VStack(spacing: 6) {
                 Text(browser.isPrivate ? "Private" : greeting).display(wide ? 24 : 34, .semibold).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 24).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
