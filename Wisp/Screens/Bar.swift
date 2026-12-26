@@ -14,8 +14,6 @@ struct Bar: View {
     @State private var words: [String] = []
     @State private var drag: CGFloat = 0
     @State private var upward: Bool?         // which way this swipe is going
-    @State private var moved = false         // a touch that has travelled is a swipe, anything else is a tap
-    @GestureState private var touching = false
     @FocusState private var typing: Bool
     @State private var began = Date.distantPast
     private var style: Style { .shared }
@@ -37,6 +35,7 @@ struct Bar: View {
             }
             liquid(home: home, small: small, searching: searching)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .springs(.spring(duration: 0.5, bounce: 0.22), on: searching)
         .springs(.spring(duration: 0.55, bounce: 0.26), on: small)
         .springs(.spring(duration: 0.5, bounce: 0.22), on: home)
@@ -163,8 +162,8 @@ struct Bar: View {
                     .opacity(old).blur(radius: 6 * (1 - old)).offset(y: -14 * (1 - old))
                     .overlay { if t > 0.6 { Label("New tab", systemImage: "plus").label(17, .semibold).foregroundStyle(style.onAccent).fixedSize().opacity(new).blur(radius: 5 * (1 - new)).scaleEffect(0.8 + 0.2 * new) } }
                     .contentShape(.capsule)
-                    .gesture(touch(tab))
-                    .onChange(of: touching) { _, on in if !on { letGo() } }
+                    .onTapGesture { grid ? fresh() : start(tab) }
+                    .gesture(BarPan { pulled($0) })
                     .accessibilityElement(children: .ignore).accessibilityAddTraits(.isButton).accessibilityAction { grid ? fresh() : start(tab) }
                 .accessibilityLabel(grid ? "New tab" : home ? "Search or ask" : "Address, \(tab.host)").accessibilityValue(Demo.on ? "Reloads \(tab.refreshes)" : tab.refreshing ? "Reloading" : "").accessibilityIdentifier(grid ? "new" : "address")
                 .overlay(alignment: .trailing) {
@@ -184,33 +183,25 @@ struct Bar: View {
         .overlay { LightThread(progress: tab.progress, active: tab.loading && !searching && browser.veil == nil && t < 0.1, color: Color(style.light)) }
     }
 
-    /// One gesture for everything the address does, so a tap can't be mistaken for a swipe or lost to one.
     /// Sideways slides between tabs. Up draws the tab cards out of the bar, as far as your finger goes.
-    private func touch(_ tab: WebTab) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .updating($touching) { _, on, _ in on = true }
-            .onChanged { g in
-                if browser.grid { return }
-                let x = g.translation.width, y = g.translation.height
-                if !moved { if hypot(x, y) < 10 { return }; moved = true; upward = -y > abs(x) }
-                if upward == true { rise(max(0, min(1, (-y - 8) / 300))) } else { drag = x; browser.slide(x) }
-            }
-            .onEnded { g in
-                let x = g.translation.width, y = g.translation.height
-                if browser.grid, !moved { if hypot(x, y) < 12 { fresh() }; return }
-                guard moved else { start(tab); return }
-                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
-                if upward == true { drop(-y > 76 || -g.predictedEndTranslation.height > 190, max(0, -g.velocity.height / 420)) } else { browser.letSlide(x, g.predictedEndTranslation.width) }
-                moved = false; upward = nil
-            }
+    private func pulled(_ g: UIPanGestureRecognizer) {
+        let p = g.translation(in: nil), v = g.velocity(in: nil)
+        switch g.state {
+        case .began: upward = browser.grid ? nil : v.y < 0 && abs(v.y) > abs(v.x)
+        case .changed:
+            guard let up = upward else { return }
+            if up { rise(max(0, min(1, -p.y / 300))) } else { drag = p.x; browser.slide(p.x) }
+        case .ended:
+            guard let up = upward else { return }
+            if up { drop(-p.y > 72 || v.y < -520, max(0, -v.y / 420)) } else { browser.letSlide(p.x, p.x + v.x * 0.2) }
+            settle()
+        default:        // the system took the touch away, for a call or a swipe home
+            guard let up = upward else { return }
+            if up { drop(false, 0) } else { browser.letSlide(0, 0) }
+            settle()
+        }
     }
-    /// The system can take a touch away halfway, for a call or a swipe home. Everything goes back to where it was.
-    private func letGo() {
-        guard moved else { return }
-        if upward == true { drop(false, 0) } else { browser.letSlide(0, 0) }
-        withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
-        moved = false; upward = nil
-    }
+    private func settle() { upward = nil; withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 } }
 
     /// Marvin turns over what you might mean, and pictures it.
     private func guess(_ d: String) {
@@ -328,4 +319,11 @@ struct Matches: View {
 private extension View {
     /// Tucks a round button inside the end of the capsule next to it, where its glass becomes part of the capsule's.
 func melted(_ out: Double, _ size: CGFloat, _ edge: Edge.Set) -> some View { padding(edge, (size + 10) * out - size).allowsHitTesting(out > 0.95).accessibilityHidden(out < 0.5) }
+}
+
+/// A finger moving along the bar. Taps are left alone.
+struct BarPan: UIGestureRecognizerRepresentable {
+    var moved: (UIPanGestureRecognizer) -> Void
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer { let g = UIPanGestureRecognizer(); g.maximumNumberOfTouches = 1; return g }
+    func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) { moved(g) }
 }

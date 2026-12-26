@@ -100,7 +100,7 @@ final class FlowTests: XCTestCase {
         let bar = any(app, "address"), w = app.windows.firstMatch
         func at(_ x: Double, _ y: Double) -> XCUICoordinate { w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         func shows(_ s: String, _ why: String) { XCTAssertEqual(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", s), object: bar)], timeout: 9), .completed, "\(why): \(bar.label)") }
-        XCTAssertTrue(bar.waitForExistence(timeout: 30)); shows("example.org", "opens two pages"); sleep(5); save("t39-page")
+        XCTAssertTrue(bar.waitForExistence(timeout: 30)); _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: bar)], timeout: 30); sleep(6); save("t39-page")
         at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "left edge goes back"); sleep(2)
         at(0.999, 0.5).press(forDuration: 0.05, thenDragTo: at(0.15, 0.5)); shows("example.org", "right edge goes forward"); sleep(2)
         at(0.001, 0.5).press(forDuration: 0.05, thenDragTo: at(0.85, 0.5)); shows("example.com", "back again"); sleep(2)

@@ -20,6 +20,8 @@ struct RootView: View {
     var body: some View {
         let page = !browser.isHome && !browser.grid, still = !browser.turning && browser.sliding == 0 && browser.side == 0 && browser.squeeze == 0 && browser.lift == 0 && !browser.grid
         let start = browser.isHome || browser.turning, showing = !browser.isHome || (browser.turning && browser.current.ahead != nil)
+        // While the cards are out, a picture stands in for the page. The page itself never moves, so nothing on it shifts.
+        let stand = (browser.grid || browser.rising) && deck.origin != nil && browser.current.url != nil && browser.current.snapshot != nil && flight == .none
         let far = full.width + 14, round: CGFloat = still ? 0 : 44
         ZStack {
             Color.clear.onGeometryChange(for: CGSize.self) { $0.size } action: { _ in measure() }.ignoresSafeArea().ignoresSafeArea(.keyboard)
@@ -42,7 +44,11 @@ struct RootView: View {
                         .overlay(alignment: .leading) { if browser.turning { LinearGradient(colors: [.clear, .black.opacity(0.22)], startPoint: .leading, endPoint: .trailing).frame(width: 26).offset(x: -26).allowsHitTesting(false) } }
                         .scaleEffect(browser.shrink).offset(x: ((browser.isHome ? 1 : 0) + browser.edge) * full.width + browser.side * far)
                         .id(browser.currentID).ignoresSafeArea()
-                        .modifier(Leaving(deck: deck, on: browser.grid || browser.rising, flight: flight)).transition(.opacity)
+                        .modifier(Leaving(deck: deck, on: browser.grid || browser.rising, flight: stand ? .flying : flight)).transition(.opacity)
+                }
+                if stand {
+                    Stage { TabPeek(tab: browser.current, full: full, safe: safe).clipShape(.rect(cornerRadius: 44, style: .continuous)) }
+                        .modifier(Leaving(deck: deck, on: true)).allowsHitTesting(false).transition(.identity)
                 }
                 if browser.sliding != 0 {
                     Stage { TabPeek(tab: browser.neighbour(browser.sliding), full: full, safe: safe).clipShape(.rect(cornerRadius: round, style: .continuous)).offset(x: (browser.side + CGFloat(browser.sliding)) * far) }
@@ -154,7 +160,7 @@ struct RootView: View {
     /// Out in a theme he takes the theme's own ink, which is white on the dark ones. Over a page he matches the page.
     private var tone: Color { style.chosen ?? (seated || browser.asking ? style.ink : Color(style.world.ink)) }
     /// The controls take their colours from the page while one is showing, and from the sky otherwise.
-    private var brightness: Bool? { !browser.isHome && !browser.grid && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
+    private var brightness: Bool? { !browser.isHome && (!browser.grid || deck.early) && browser.briefing == nil && (browser.veil == nil || browser.veil?.opening == true) && browser.sheet == nil && browser.current.failure == nil && style.welcomed ? browser.current.light : nil }
     /// A page is on its way and nothing is covering the wait.
     private var waiting: Bool { !browser.isHome && !browser.grid && browser.veil == nil && browser.current.loading && browser.current.progress < 0.9 }
 
@@ -266,9 +272,13 @@ struct RootView: View {
     private func riseTabs(_ p: CGFloat) {
         if !browser.rising {
             let t = browser.current
-            Task { await t.capture() }
+            if !t.grab() { Task { await t.capture() } }
             browser.showsPrivate = t.isPrivate; browser.origin = browser.address; deck.prepare(browser.address)
-            deck.sank = { if !browser.grid { browser.rising = false; browser.lift = 0 } }
+            deck.sank = {
+                guard !browser.grid else { return }
+                flight = .landed; browser.rising = false; browser.lift = 0        // the page is back exactly where its picture was
+                Task { try? await Task.sleep(for: .milliseconds(80)); if flight == .landed { flight = .none } }
+            }
             browser.rising = true; marvin.forget(); marvin.scanning = false; Haptics.shared.tick()
         }
         browser.lift = p; deck.rise(Double(p))
@@ -322,7 +332,7 @@ struct RootView: View {
                 for i in 0...70 { riseTabs(CGFloat(i) / 100); try? await Task.sleep(for: .milliseconds(20)) }
                 dropTabs(true, 0)
             }
-        case "trail": browser.go(page); after(7) { browser.current.load(URL(string: "https://example.org")!) }
+        case "trail": browser.go(page); after(16) { browser.current.load(URL(string: "https://example.org")!) }
         case "search": after(1.5) { withAnimation(.spring) { browser.searching = true }; browser.draft = "cloud" }
         case "tabs":
             Task {      // one at a time, so every card has a picture
@@ -385,6 +395,7 @@ struct EdgeSwipe: UIGestureRecognizerRepresentable {
     var moved: (UIScreenEdgePanGestureRecognizer) -> Void
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool { other is UIPanGestureRecognizer }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { !(other is UIPanGestureRecognizer) }     // the new tab page follows touches of its own
     }
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
     func makeUIGestureRecognizer(context: Context) -> UIScreenEdgePanGestureRecognizer { let g = UIScreenEdgePanGestureRecognizer(); g.edges = side; g.isEnabled = on; g.delegate = context.coordinator; return g }

@@ -41,6 +41,8 @@ final class Deck: NSObject {
     private(set) var enter = Spring()
     /// The first card is still made of glass, joined to the bar it is coming from.
     private(set) var pouring = false
+    /// It has only just begun, so the glass still belongs to the page.
+    private(set) var early = false
     /// How far the bar has turned from its everyday self (0) into the buttons for the cards (1).
     private(set) var turn = Spring()
     /// The jolt left in the bar when the card lets go of it.
@@ -76,13 +78,13 @@ final class Deck: NSObject {
     }
     /// Called just before the cards are shown, so nothing is left over from last time.
     func prepare(_ from: CGRect?) {
-        origin = from; pouring = from != nil; cleared = false; gripped = false; snapped = false; sinking = false; tied = true
+        origin = from; pouring = from != nil; early = from != nil; cleared = false; gripped = false; snapped = false; sinking = false; tied = true
         ids = []; places = [:]; lifts = [:]; sways = [:]; enter = Spring(x: 0, to: 0, k: 300, c: 26); turn = Spring(); recoil = Spring(k: 260, c: 11)
     }
     /// The cards are closing: the bar turns back into itself.
-    func fold() { tied = false; pouring = false; turn = Spring(x: turn.x, to: 0, k: 62, c: 13); run() }
+    func fold() { tied = false; pouring = false; early = false; turn = Spring(x: turn.x, to: 0, k: 62, c: 13); run() }
     /// How far the page has cleared out of the way. It is gone before the first card shows its picture, so you never see it twice.
-    var away: Double { cleared ? 1 : Self.smooth(0.02, 0.40, enter.x) }
+    var away: Double { cleared ? 1 : Self.smooth(0.02, 0.34, enter.x) }
     static func smooth(_ a: Double, _ b: Double, _ x: Double) -> Double { let t = max(0, min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
     /// Swiping up from the bar draws the cards out as far as your finger has gone.
     /// It holds back at first, like something being pulled off a surface, then gives and catches up with your finger.
@@ -202,9 +204,10 @@ final class Deck: NSObject {
         if !gripped, origin != nil {
             if enter.to == 1 {
                 if !cleared, enter.x > 0.42 { cleared = true }
+                if early, enter.x > 0.50 { withAnimation(.easeInOut(duration: 0.25)) { early = false } }
                 if !snapped, enter.x > 0.80 { snapped = true; recoil.v = 9; if tied { Haptics.shared.soft() } }
                 if pouring, enter.x > 0.985 { pouring = false }
-            } else if sinking, enter.x < 0.006 { enter = Spring(); turn = Spring(); tied = false; pouring = false; sinking = false; sank() }
+            } else if sinking, enter.x < 0.006 { enter = Spring(); turn = Spring(); tied = false; pouring = false; early = false; sinking = false; sank() }
         }
         if tied {
             turn.x = max(0, min(1, enter.x)); turn.to = turn.x; turn.v = 0

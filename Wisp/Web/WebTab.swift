@@ -297,24 +297,31 @@ final class WebTab: NSObject, Identifiable {
     }
 
     /// A picture of the page for its card, without the strip under the clock.
-    func capture(_ width: CGFloat = 300) async {
-        guard let web, web.window != nil, web.bounds.width > 0 else { return }
+    /// Straight off the screen, moving parts included, and done before the next frame.
+    @discardableResult func grab(_ width: CGFloat = 300) -> Bool {
+        guard let web, web.window != nil, web.bounds.width > 0 else { return false }
         let k = width / web.bounds.width, top = insets.top, size = CGSize(width: width, height: max(100, web.bounds.height - top) * k)
-        // Straight off the screen, moving parts included. The slower way misses anything the page animates.
         let f = UIGraphicsImageRendererFormat(); f.scale = 2.5; f.opaque = true
         var drawn = false
-        var i = UIGraphicsImageRenderer(size: size, format: f).image { _ in drawn = web.drawHierarchy(in: CGRect(x: 0, y: -top * k, width: width, height: web.bounds.height * k), afterScreenUpdates: false) }
-        if !drawn || i.blank {
-            let c = WKSnapshotConfiguration()
-            c.rect = CGRect(x: 0, y: top, width: web.bounds.width, height: max(100, web.bounds.height - top))
-            c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
-            guard let s = try? await web.takeSnapshot(configuration: c) else { return }
-            i = s
-        }
+        let i = UIGraphicsImageRenderer(size: size, format: f).image { _ in drawn = web.drawHierarchy(in: CGRect(x: 0, y: -top * k, width: width, height: web.bounds.height * k), afterScreenUpdates: false) }
+        guard drawn, !i.blank else { return false }
+        keep(i)
+        return true
+    }
+    /// The slower way misses anything the page animates, so it is only the second choice.
+    func capture(_ width: CGFloat = 300) async {
+        if grab(width) { return }
+        guard let web, web.window != nil, web.bounds.width > 0 else { return }
+        let c = WKSnapshotConfiguration()
+        c.rect = CGRect(x: 0, y: insets.top, width: web.bounds.width, height: max(100, web.bounds.height - insets.top))
+        c.snapshotWidth = NSNumber(value: Double(width)); c.afterScreenUpdates = false
+        if let s = try? await web.takeSnapshot(configuration: c) { keep(s) }
+    }
+    private func keep(_ i: UIImage) {
         snapshot = i
-        // Kept compressed, so many tabs stay light.
-        let raw = i
-        if let small = await Task.detached(operation: { raw.jpegData(compressionQuality: 0.82).flatMap(UIImage.init) }).value, snapshot === raw { snapshot = small }
+        Task {      // kept compressed, so many tabs stay light
+            if let small = await Task.detached(operation: { i.jpegData(compressionQuality: 0.82).flatMap(UIImage.init) }).value, snapshot === i { snapshot = small }
+        }
     }
     func scroll(top: Bool) {
         guard let s = web?.scrollView else { return }
