@@ -30,7 +30,8 @@ extension View {
 private struct StageFront: ViewModifier {
     @State private var window = ThemeWindow.shared
     func body(content: Content) -> some View {
-        content.overlay { if let o = window.open { ThemeStage(open: o).id(o.id).transition(.identity) } }
+        content.accessibilityHidden(window.open != nil).allowsHitTesting(window.open == nil)
+            .overlay { if let o = window.open { ThemeStage(open: o).id(o.id).transition(.identity) } }
             .interactiveDismissDisabled(window.open != nil).onDisappear { window.open = nil }
     }
 }
