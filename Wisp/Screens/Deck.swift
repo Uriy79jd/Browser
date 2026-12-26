@@ -63,7 +63,7 @@ final class Deck: NSObject {
         ids = list; leaving = []; lifts = [:]; sways = [:]; origin = from
         places = Dictionary(uniqueKeysWithValues: list.enumerated().map { ($1, Spring(x: Double($0), to: Double($0))) })
         pos = Spring(x: Double(i), to: Double(i)); focus = i
-        enter = Spring(x: grip ? enter.x : 0, to: grip ? enter.to : 1, k: from == nil ? 90 : 34, c: from == nil ? 16.5 : 10)
+        enter = Spring(x: grip ? enter.x : 0, to: grip ? enter.to : 1, k: from == nil ? 90 : 25, c: from == nil ? 16.5 : 8.6)
         run()
     }
     /// Called just before the cards are shown, so nothing is left over from last time.
@@ -75,7 +75,7 @@ final class Deck: NSObject {
     func rise(_ p: Double) { gripped = true; enter.x = p; enter.to = p; enter.v = 0; run() }
     func release(_ open: Bool, _ speed: Double = 0) {
         gripped = false; enter.v = min(speed, 2.4); enter.to = open ? 1 : 0
-        if !open { enter.k = 120; enter.c = 23 } else { enter.k = 40; enter.c = 11 }
+        if !open { enter.k = 120; enter.c = 23 } else { enter.k = 32; enter.c = 9.9 }
         run()
     }
     /// The tabs changed: everyone slides to a new place.
@@ -105,10 +105,10 @@ final class Deck: NSObject {
         let e = birth(d), over = max(0, e - 1)
         func ease(_ a: Double, _ b: Double) -> CGFloat { CGFloat(Self.smooth(a, b, e)) }
         func go(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
-        let head = ease(0.04, 0.88), foot = ease(0.50, 1), side = ease(0.12, 0.92)
+        let head = ease(0.04, 0.88), foot = ease(0.32, 0.96), side = ease(0.12, 0.92)
         let w = go(o.width, end.width, side) * (1 + over * 0.10), top = go(o.minY, end.minY, head) - over * 26, low = go(o.maxY, end.maxY, foot) - over * 10
         let r = CGRect(x: go(o.midX, end.midX, side) - w / 2, y: top, width: w, height: max(low - top, 20))
-        return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.42, 0.74)), Double(ease(0.80, 1)))
+        return (r, go(min(o.height, o.width) / 2, 27, side), Double(ease(0.36, 0.62)), Double(ease(0.80, 1)))
     }
     func lift(_ id: UUID) -> CGFloat { lifts[id]?.x ?? 0 }
 
@@ -175,7 +175,7 @@ final class Deck: NSObject {
         if !gripped, origin != nil {
             if enter.to == 1 {
                 if !cleared, enter.x > 0.42 { cleared = true }
-                if attached, enter.x > 0.76 { withAnimation(.easeInOut(duration: 0.32)) { attached = false } }
+                if attached, enter.x > 0.90 { withAnimation(.easeInOut(duration: 0.32)) { attached = false } }
             } else if enter.to == 0, attached, enter.x < 0.006 { enter = Spring(); attached = false; sank() }
         }
         for id in leaving where (lifts[id]?.x ?? 0) < (lifts[id]?.to ?? 0) * 0.80 { leaving.remove(id); left(id) }

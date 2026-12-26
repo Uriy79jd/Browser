@@ -67,6 +67,7 @@ final class WebTab: NSObject, Identifiable {
     @ObservationIgnored private var travel = 0.0
     @ObservationIgnored private var committed = false
     @ObservationIgnored private var plucked = 0
+    @ObservationIgnored private var offered = false
     @ObservationIgnored private var insets = UIEdgeInsets.zero
 
     static let ghost = WKWebsiteDataStore.nonPersistent()
@@ -95,13 +96,9 @@ final class WebTab: NSObject, Identifiable {
             c.preferences.isElementFullscreenEnabled = true
             c.preferences.isFraudulentWebsiteWarningEnabled = true
             c.upgradeKnownHostsToHTTPS = true
-            c.applicationNameForUserAgent = "Version/27.0 Mobile/15E148 Safari/604.1"
-            let u = c.userContentController
-            u.add(PageMessages.shared, contentWorld: Scripts.world, name: "wisp")
-            u.addUserScript(WKUserScript(source: Scripts.watcher, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Scripts.world))
-            if style.shields { u.addUserScript(WKUserScript(source: Scripts.videos, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: Scripts.world)) }
-            if style.darkPages { u.addUserScript(WKUserScript(source: Scripts.dark, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: Scripts.world)) }
-        }
+            c.applicationNameForUserAgent = "Version/\(Self.system) Mobile/15E148 Safari/604.1"
+        } else { c.userContentController = WKUserContentController() }      // a window opened by a page gets rules of its own, not its opener's
+        c.userContentController.add(PageMessages.shared, contentWorld: Scripts.world, name: "wisp")
         let w = PageWeb(frame: UIScreen.main.bounds, configuration: c)
         w.navigationDelegate = self; w.uiDelegate = self
         w.allowsBackForwardNavigationGestures = true
@@ -140,7 +137,7 @@ final class WebTab: NSObject, Identifiable {
             w.observe(\.canGoBack) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoBack = w.canGoBack } },
             w.observe(\.canGoForward) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoForward = w.canGoForward } },
             w.observe(\.title) { [weak self] w, _ in MainActor.assumeIsolated { guard let self, self.ahead == nil, let t = w.title, !t.isEmpty else { return }; self.title = t; if !self.isPrivate, self.committed, let u = w.url { Library.shared.visit(u, title: t) } } },
-            w.observe(\.url) { [weak self] w, _ in MainActor.assumeIsolated { if let self, self.ahead == nil, let u = w.url, u.scheme != "about" { self.url = u; self.article = nil } } },
+            w.observe(\.url) { [weak self] w, _ in MainActor.assumeIsolated { if let self, self.ahead == nil, let u = w.url, u.scheme != "about" { self.url = u; self.article = nil; self.turnedAway(u) } } },
             w.observe(\.themeColor) { [weak self] w, _ in MainActor.assumeIsolated { self?.tint = w.themeColor?.hex } },
             w.observe(\.underPageBackgroundColor) { [weak self] _, _ in MainActor.assumeIsolated { self?.look() } },
             w.scrollView.observe(\.contentOffset) { [weak self] s, _ in MainActor.assumeIsolated { self?.scrolled(s) } },
@@ -264,10 +261,34 @@ final class WebTab: NSObject, Identifiable {
     // MARK: Site settings
 
     var host: String { Address.display(url ?? ahead) }
+    /// The iOS this phone really runs, the way websites expect to be told.
+    static let system = UIDevice.current.systemVersion.split(separator: ".").prefix(2).joined(separator: ".")
+
+    /// Pages where you type a password. Wisp blocks nothing on them and changes nothing, because their own safety checks have to run untouched.
+    static func signsIn(_ u: URL?) -> Bool {
+        guard let h = u?.host()?.lowercased() else { return false }
+        return ["accounts.google.com", "accounts.youtube.com", "appleid.apple.com", "idmsa.apple.com", "account.apple.com", "login.microsoftonline.com", "login.live.com", "login.yahoo.com"].contains(h)
+    }
+    /// Google only signs people in on browsers it knows. If it turns Wisp away, there is still a way through.
+    private func turnedAway(_ u: URL) {
+        guard u.host() == "accounts.google.com", u.path().contains("signin/rejected"), !offered else { return }
+        offered = true
+        let goal = URLComponents(url: u, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "continue" }?.value.flatMap(URL.init)
+        let there = goal.flatMap { ["http", "https"].contains($0.scheme ?? "") ? $0 : nil } ?? URL(string: "https://accounts.google.com")!
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if await Ask.confirm("Google won't sign you in here", "Google only allows sign-ins from browsers on its own list, and Wisp isn't on it yet. Nothing is wrong with your account. You can sign in with your default browser instead.", yes: "Open there") { _ = await UIApplication.shared.open(there) }
+        }
+    }
+
     func applyRules(for u: URL?) {
         guard let c = web?.configuration.userContentController else { return }
-        c.removeAllContentRuleLists()
+        c.removeAllContentRuleLists(); c.removeAllUserScripts()
         let s = Style.shared
+        c.addUserScript(WKUserScript(source: Scripts.watcher, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Scripts.world))
+        guard !Self.signsIn(u) else { return }
+        if s.shields { c.addUserScript(WKUserScript(source: Scripts.videos, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: Scripts.world)) }
+        if s.darkPages { c.addUserScript(WKUserScript(source: Scripts.dark, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: Scripts.world)) }
         if s.shields, !Library.shared.open.contains(Address.display(u)) { Shield.shared.lists.forEach(c.add) ; if s.cookies, let l = Shield.shared.cookieList { c.add(l) } }
     }
     var zoom: Double {
@@ -397,7 +418,7 @@ extension WebTab: WKNavigationDelegate {
             applyRules(for: u)
             let site = Address.display(u), wide = Library.shared.desktop.contains(site)
             preferences.preferredContentMode = wide ? .desktop : .recommended
-            let agent = wide ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15" : nil
+            let agent = wide ? "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(Self.system) Safari/605.1.15" : nil
             if webView.customUserAgent != agent, !((webView.customUserAgent ?? "").isEmpty && agent == nil) { webView.customUserAgent = agent }
             // New in iOS 27: tells every site not to sell or share your data.
             if Style.shared.privacySignal, preferences.responds(to: NSSelectorFromString("setGlobalPrivacyControlEnabled:")) { preferences.setValue(true, forKey: "globalPrivacyControlEnabled") }
