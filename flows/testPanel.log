@@ -1,0 +1,124 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testPanel" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 06:08:17.320 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:08:26.987537+0000 WispUITests-Runner[11441:38265] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 06:08:34.990.
+Test Suite 'WispUITests.xctest' started at 2026-12-26 06:08:34.994.
+Test Suite 'FlowTests' started at 2026-12-26 06:08:34.995.
+Test Case '-[WispUITests.FlowTests testPanel]' started.
+    t =     0.04s Start Test at 2026-12-26 06:08:35.038
+    t =     0.31s Set Up
+    t =     0.33s Open com.camren.wisp
+    t =     0.33s     Launch com.camren.wisp
+2026-12-26 06:08:36.366 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:08:36.366 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[11441]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.GD9eNX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1076e8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.GD9eNX/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10771c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-26 06:08:36.533 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     6.64s         Setting up automation session
+    t =    10.08s         Wait for com.camren.wisp to idle
+    t =    14.56s Waiting 30.0s for "seat" Any to exist
+    t =    15.64s     Checking `Expect predicate `existsNoRetry == 1` for object "seat" Any`
+    t =    15.80s         Checking existence of `"seat" Any`
+    t =    28.56s Tap "seat" Any
+    t =    28.56s     Wait for com.camren.wisp to idle
+    t =    28.88s     Find the "seat" Any
+    t =    29.26s     Check for interrupting elements affecting "seat" Button
+    t =    37.27s     Synthesize event
+    t =    37.75s     Wait for com.camren.wisp to idle
+    t =    38.23s Waiting 8.0s for "ask" Any to exist
+    t =    39.31s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    39.31s         Checking existence of `"ask" Any`
+    t =    39.57s Checking existence of `"Settings" Button`
+    t =    40.37s Checking existence of `"Bookmark" Button`
+    t =    44.49s Tap "Bookmark" Button
+    t =    44.50s     Wait for com.camren.wisp to idle
+    t =    44.55s     Find the "Bookmark" Button
+    t =    45.20s     Check for interrupting elements affecting "Bookmark" Button
+    t =    45.66s     Synthesize event
+    t =    46.04s     Wait for com.camren.wisp to idle
+    t =    46.05s Waiting 5.0s for "Saved" Button to exist
+    t =    47.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Saved" Button`
+    t =    47.11s         Checking existence of `"Saved" Button`
+    t =    48.21s Tap "Themes" Button
+    t =    48.21s     Wait for com.camren.wisp to idle
+    t =    48.31s     Find the "Themes" Button
+    t =    48.99s     Check for interrupting elements affecting "Themes" Button
+    t =    49.38s     Synthesize event
+    t =    49.72s     Wait for com.camren.wisp to idle
+    t =    52.10s Waiting 8.0s for "Using now" StaticText to exist
+    t =    53.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Using now" StaticText`
+    t =    53.18s         Checking existence of `"Using now" StaticText`
+    t =    57.60s Tap Button (First Match)
+    t =    57.61s     Wait for com.camren.wisp to idle
+    t =    57.69s     Find the Button (First Match)
+    t =    60.99s     Check for interrupting elements affecting "Lanterns. Paper lights over a lake" Button
+    t =    61.77s     Synthesize event
+    t =    62.24s     Wait for com.camren.wisp to idle
+    t =    67.12s Terminate com.camren.wisp:12129
+2026-12-26 06:09:42.439 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:09:42.494 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:09:42.597 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    68.14s Open com.camren.wisp
+    t =    68.14s     Launch com.camren.wisp
+2026-12-26 06:09:43.142 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:09:43.142 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-26 06:09:43.184 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    68.92s         Setting up automation session
+    t =    72.51s         Wait for com.camren.wisp to idle
+    t =    74.85s Waiting 20.0s for "ask" Any to exist
+    t =    75.90s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    75.90s         Checking existence of `"ask" Any`
+    t =    76.37s         Capturing element debug description
+    t =    76.89s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    76.89s         Checking existence of `"ask" Any`
+    t =    79.52s Terminate com.camren.wisp:13661
+2026-12-26 06:09:54.574 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:09:54.609 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:09:54.617 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    80.58s Open com.camren.wisp
+2026-12-26 06:09:55.576 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 06:09:55.577 xcodebuild[10550:35661] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    80.58s     Launch com.camren.wisp
+2026-12-26 06:09:55.599 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =    81.29s         Setting up automation session
+    t =    84.74s         Wait for com.camren.wisp to idle
+    t =    87.06s Waiting 20.0s for "Private" StaticText to exist
+    t =    88.11s     Checking `Expect predicate `existsNoRetry == 1` for object "Private" StaticText`
+    t =    88.12s         Checking existence of `"Private" StaticText`
+    t =    91.45s Checking existence of `"marvin" Any`
+    t =    91.91s Tap "Menu" Button
+    t =    91.91s     Wait for com.camren.wisp to idle
+    t =    91.93s     Find the "Menu" Button
+    t =    91.97s     Check for interrupting elements affecting "seat" Button
+    t =    92.02s     Synthesize event
+    t =    92.43s     Wait for com.camren.wisp to idle
+    t =    96.30s Checking existence of `"ask" Any`
+    t =    96.86s Tear Down
+Test Case '-[WispUITests.FlowTests testPanel]' passed (98.831 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 06:10:13.869.
+	 Executed 1 test, with 0 failures (0 unexpected) in 98.831 (98.874) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 06:10:13.878.
+	 Executed 1 test, with 0 failures (0 unexpected) in 98.831 (98.883) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 06:10:13.879.
+	 Executed 1 test, with 0 failures (0 unexpected) in 98.831 (98.889) seconds
+2026-12-26 06:10:14.115 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.122 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.127 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.143 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.144 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.181 xcodebuild[10550:35661] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 06:10:14.567 xcodebuild[10550:35661] [MT] IDETestOperationsObserverDebug: 117.572 elapsed -- Testing started completed.
+2026-12-26 06:10:14.568 xcodebuild[10550:35661] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 06:10:14.568 xcodebuild[10550:35661] [MT] IDETestOperationsObserverDebug: 117.572 sec, +117.572 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_06-08-16-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

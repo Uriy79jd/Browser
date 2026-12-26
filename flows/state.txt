@@ -1,1 +1,1 @@
-64bbad9 testSwipes
+64bbad9 testPanel
