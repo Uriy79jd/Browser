@@ -6,3 +6,25 @@ Test Case '-[WispUITests.FlowTests testPanel]' passed (188.750 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 09:34:21.260.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 09:34:21.300.
 Test Suite 'Selected tests' passed at 2026-12-26 09:34:21.343.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.035 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.009 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.025 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.886 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (9.620 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.035 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.262 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.006 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (59.082 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.011 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.011 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.064 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.003 seconds).
+Test Suite 'WispTests' passed at 2026-12-26 09:40:22.921.
+Test Suite 'WispTests.xctest' passed at 2026-12-26 09:40:22.922.
+Test Suite 'Selected tests' passed at 2026-12-26 09:40:22.922.
