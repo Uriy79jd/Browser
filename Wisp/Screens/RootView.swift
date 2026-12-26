@@ -112,6 +112,7 @@ struct RootView: View {
     /// From the left edge back to the new tab page, and from the right edge to the page you just left. Between pages, the web view does this itself.
     private func edgeMoved(_ g: UIScreenEdgePanGestureRecognizer, back: Bool) {
         let x = g.translation(in: g.view).x / max(full.width, 1), v = g.velocity(in: g.view).x
+        Demo.say("EDGE back \(back) state \(g.state.rawValue) x \(x)")
         switch g.state {
         case .began: if back { let t = browser.current; Task { await t.capture() } }; browser.turning = true; marvin.forget()
         case .changed: browser.edge = back ? max(0, min(1, x)) : max(-1, min(0, x))

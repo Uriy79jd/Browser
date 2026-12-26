@@ -215,4 +215,6 @@ struct Toast: Equatable { var text: String, icon: String; var id = UUID(); init(
 enum Demo {
     static let screen = UserDefaults.standard.string(forKey: "demo")
     static var on: Bool { screen != nil }
+    /// Notes for the test phone. Nothing is written in the real app.
+    static func say(_ s: @autoclosure () -> String) { if on { NSLog("%@", "WISPLOG " + s()) } }
 }

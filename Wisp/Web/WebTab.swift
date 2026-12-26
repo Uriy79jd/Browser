@@ -135,7 +135,7 @@ final class WebTab: NSObject, Identifiable {
         watches = [
             w.observe(\.estimatedProgress) { [weak self] w, _ in MainActor.assumeIsolated { self?.progressed(w.estimatedProgress) } },
             w.observe(\.isLoading) { [weak self] w, _ in MainActor.assumeIsolated { self?.loading = w.isLoading } },
-            w.observe(\.canGoBack) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoBack = w.canGoBack } },
+            w.observe(\.canGoBack) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoBack = w.canGoBack; Demo.say("BACK \(w.canGoBack) \(w.backForwardList.backList.count)") } },
             w.observe(\.canGoForward) { [weak self] w, _ in MainActor.assumeIsolated { self?.canGoForward = w.canGoForward } },
             w.observe(\.title) { [weak self] w, _ in MainActor.assumeIsolated { guard let self, self.ahead == nil, let t = w.title, !t.isEmpty else { return }; self.title = t; if !self.isPrivate, self.committed, let u = w.url { Library.shared.visit(u, title: t) } } },
             w.observe(\.url) { [weak self] w, _ in MainActor.assumeIsolated { if let self, self.ahead == nil, let u = w.url, u.scheme != "about" { self.url = u; self.article = nil; self.turnedAway(u) } } },
@@ -162,10 +162,11 @@ final class WebTab: NSObject, Identifiable {
     /// Pinching a page that is already at its smallest shrinks it down to its card.
     @objc private func pinched(_ g: UIPinchGestureRecognizer) {
         guard let s = web?.scrollView else { return }
+        Demo.say("PINCH state \(g.state.rawValue) scale \(g.scale) fingers \(g.numberOfTouches) zoom \(s.zoomScale) min \(s.minimumZoomScale) built-in \(String(describing: s.pinchGestureRecognizer?.isEnabled)) folding \(String(describing: folding))")
         switch g.state {
         case .began, .changed:
             // it starts once the page can't get any smaller, even halfway through a pinch
-            if folding == nil, g.numberOfTouches > 1, g.scale < 0.97 || g.state == .began, s.zoomScale <= s.minimumZoomScale + 0.02 || s.pinchGestureRecognizer?.isEnabled != true { folding = max(0.2, g.scale) }
+            if folding == nil, g.numberOfTouches > 1, g.scale < 0.97 || g.state == .began, s.zoomScale <= s.minimumZoomScale + 0.02 || s.pinchGestureRecognizer?.isEnabled != true { folding = g.state == .began ? 1 : max(0.2, g.scale) }
             if let f = folding, g.numberOfTouches > 1 { Browser.shared.squeezed(g.scale / f) }
         case .ended: if let f = folding { Browser.shared.letGo(g.scale / f) }; folding = nil
         default: if folding != nil { Browser.shared.letGo(1) }; folding = nil

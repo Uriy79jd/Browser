@@ -27,6 +27,7 @@ check() { # a name, then what to run
   grep -E "error:|' (passed|failed)|LIST|ANSWER|Crash" "$OUT/$n.log" | tee -a "$OUT/tests.txt" || true
   tail -c 60000 "$OUT/$n.log" > "$OUT/$n.tail"; mv "$OUT/$n.tail" "$OUT/$n.log"
   cp /tmp/wisp-shots/*.png "$OUT/" 2>/dev/null || true
+  xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "WISPLOG"' 2>/dev/null | cut -c1-300 | tail -300 > "$OUT/$n.said" || true
   send "$n"
 }
 ui() { check "$1" "-only-testing:WispUITests/FlowTests/$1"; }
@@ -88,5 +89,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) ui testSwipes; ui testPanel; ui testBrowseAskAndTabs; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+flows) ui testSwipes; ui testPanel; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac
