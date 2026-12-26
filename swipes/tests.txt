@@ -1,0 +1,5 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : Failed to not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (53.873 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 00:05:18.799.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:05:18.800.
+Test Suite 'Selected tests' failed at 2026-12-26 00:05:18.800.

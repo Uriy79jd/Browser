@@ -1,0 +1,86 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testSwipes" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 00:03:50.375 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:04:13.112011+0000 WispUITests-Runner[4897:20579] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-26 00:04:24.894.
+Test Suite 'WispUITests.xctest' started at 2026-12-26 00:04:24.895.
+Test Suite 'FlowTests' started at 2026-12-26 00:04:24.895.
+Test Case '-[WispUITests.FlowTests testSwipes]' started.
+    t =     0.03s Start Test at 2026-12-26 00:04:24.925
+objc[4897]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.pfEXtA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107e98310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.pfEXtA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107ecc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     1.16s Set Up
+    t =     1.18s Open com.camren.wisp
+    t =     1.19s     Launch com.camren.wisp
+2026-12-26 00:04:28.778 xcodebuild[3588:17012] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-26 00:04:28.778 xcodebuild[3588:17012] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-26 00:04:29.229 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     7.52s         Setting up automation session
+    t =    14.18s         Wait for com.camren.wisp to idle
+    t =    19.59s Waiting 30.0s for "address" Any to exist
+    t =    20.60s     Checking `Expect predicate `existsNoRetry == 1` for object "address" Any`
+    t =    20.60s         Checking existence of `"address" Any`
+    t =    22.42s Checking `Expect predicate `label CONTAINS "example.com"` for object "address" Any`
+    t =    22.42s     Find the "address" Any
+    t =    28.83s Tap Link (First Match)
+    t =    28.83s     Wait for com.camren.wisp to idle
+    t =    28.86s     Find the Link (First Match)
+    t =    31.07s         Find the Link (First Match) (retry 1)
+    t =    32.31s         Find the Link (First Match) (retry 2)
+    t =    36.67s     Check for interrupting elements affecting "Learn more" Link
+    t =    37.04s     Synthesize event
+    t =    37.10s         Scroll element to visible
+    t =    37.12s         Find the "Learn more" Link
+    t =    37.52s         Computed hit point {-1, -1} after scrolling to visible
+    t =    37.52s         Failed: Not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
+    t =    38.52s     Retrying `Tap Link (First Match)` (attempt #2)
+    t =    38.52s         Wait for com.camren.wisp to idle
+    t =    38.54s         Find the "Learn more" Link
+    t =    38.83s         Check for interrupting elements affecting "Learn more" Link
+    t =    39.04s         Synthesize event
+    t =    39.06s             Scroll element to visible
+    t =    39.06s             Find the "Learn more" Link
+    t =    39.63s             Computed hit point {-1, -1} after scrolling to visible
+    t =    39.63s             Failed: Not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
+    t =    40.64s     Retrying `Tap Link (First Match)` (attempt #3)
+    t =    40.64s         Wait for com.camren.wisp to idle
+    t =    40.66s         Find the "Learn more" Link
+    t =    41.09s         Check for interrupting elements affecting "Learn more" Link
+    t =    41.40s         Synthesize event
+    t =    41.41s             Scroll element to visible
+    t =    41.42s             Find the "Learn more" Link
+    t =    41.68s             Computed hit point {-1, -1} after scrolling to visible
+    t =    41.68s             Failed: Not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
+    t =    41.68s Requesting snapshot of accessibility hierarchy for app with pid 5477
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : Failed to not hittable: Link, {{160.0, 784.0}, {82.0, 21.0}}
+    t =    42.71s Tear Down
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (53.873 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 00:05:18.799.
+	 Executed 1 test, with 1 failure (0 unexpected) in 53.873 (53.904) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 00:05:18.800.
+	 Executed 1 test, with 1 failure (0 unexpected) in 53.873 (53.905) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 00:05:18.800.
+	 Executed 1 test, with 1 failure (0 unexpected) in 53.873 (53.907) seconds
+2026-12-26 00:05:19.734 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:05:20.180 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:05:20.194 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:05:20.431 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:05:20.432 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:05:20.432 xcodebuild[3588:17012] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 00:06:14.786 xcodebuild[3588:17012] [MT] IDETestOperationsObserverDebug: 146.308 elapsed -- Testing started completed.
+2026-12-26 00:06:14.786 xcodebuild[3588:17012] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 00:06:14.786 xcodebuild[3588:17012] [MT] IDETestOperationsObserverDebug: 146.308 sec, +146.308 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_00-03-47-+0000.xcresult
+
+Failing tests:
+	FlowTests.testSwipes()
+
+** TEST EXECUTE FAILED **
+
+Testing started
