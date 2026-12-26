@@ -1,0 +1,15 @@
+name: iPhone Duo
+on: { push: { branches: [wisp-duo] } }
+permissions: { contents: write }
+jobs:
+  duo:
+    runs-on: xcode-27
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p out; (bash Support/duo.sh) > out/duo.txt 2>&1 || echo "EXIT $?" >> out/duo.txt
+          tail -c 60000 out/duo.txt > out/t; mv out/t out/duo.txt; tail -40 out/duo.txt
+          for f in out/*; do mv "$f" "out/duo-$(basename "$f" | sed 's/^duo-*//')" 2>/dev/null || true; done; ls -la out
+          for i in 1 2 3 4; do gh release upload wisp-art out/* --clobber && break; sleep 5; done
