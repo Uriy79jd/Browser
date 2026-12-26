@@ -1,27 +1,5 @@
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:43: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : XCTAssertTrue failed - a tap opens search
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:44: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : Failed to get matching snapshot: No matches found for Descendants matching type TextField from input {(
-Test Case '-[WispUITests.FlowTests testBrowseAskAndTabs]' failed (47.924 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 01:15:47.113.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 01:15:47.123.
-Test Suite 'Selected tests' failed at 2026-12-26 01:15:47.125.
-Test Case '-[WispTests.WispTests testAddresses]' passed (0.050 seconds).
-Test Case '-[WispTests.WispTests testFilters]' passed (0.008 seconds).
-Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.006 seconds).
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("426") is not greater than ("500")
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("466") is not greater than ("500")
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:22: error: -[WispTests.WispTests testMarvinDraws] : XCTAssertGreaterThan failed: ("459") is not greater than ("500")
-Test Case '-[WispTests.WispTests testMarvinDraws]' failed (2.674 seconds).
-Test Case '-[WispTests.WispTests testOrders]' passed (0.005 seconds).
-Test Case '-[WispTests.WispTests testPageEdges]' passed (9.450 seconds).
-2026-12-26 01:17:41.425882+0000 Wisp[8085:29785] [ProcessSuspension] 0x7000910540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8415, error: (null)
-2026-12-26 01:17:41.486749+0000 Wisp[8085:29788] [ProcessSuspension] 0x7000910300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8417, error: (null)
-Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.414 seconds).
-Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.003 seconds).
-Test Case '-[WispTests.WispTests testRawPages]' passed (0.033 seconds).
-ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
-Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (4.344 seconds).
-Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.009 seconds).
-Test Suite 'WispTests' failed at 2026-12-26 01:17:46.042.
-Test Suite 'WispTests.xctest' failed at 2026-12-26 01:17:46.049.
-Test Suite 'Selected tests' failed at 2026-12-26 01:17:46.049.
-2026-12-26 01:17:46.373989+0000 Wisp[8085:29787] [ProcessSuspension] 0x70009106c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=8443, error: (null)
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:48: error: -[WispUITests.FlowTests testBrowseAskAndTabs] : XCTAssertFalse failed - the buttons have melted into the address
+Test Case '-[WispUITests.FlowTests testBrowseAskAndTabs]' failed (142.840 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 01:41:19.517.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 01:41:19.524.
+Test Suite 'Selected tests' failed at 2026-12-26 01:41:19.526.
