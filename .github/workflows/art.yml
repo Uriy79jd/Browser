@@ -1,0 +1,40 @@
+name: Render the themes
+on:
+  push:
+    branches: [wisp-art]
+concurrency: { group: wisp-art, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { scenes: "${{ steps.q.outputs.scenes }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: q
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          echo "scenes=$(python3 -c "import json;print(json.dumps(open('art/queue.txt').read().split()))")" >> $GITHUB_OUTPUT
+          gh release view wisp-art >/dev/null 2>&1 || gh release create wisp-art --target wisp-art --latest=false --prerelease --title "Wisp theme renders" --notes "Pictures for the themes, made from scratch in Blender."
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix: { scene: "${{ fromJson(needs.plan.outputs.scenes) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: c
+        with: { path: blender, key: blender-4.5.0 }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: mkdir blender && curl -fsSL https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz | tar xJ -C blender --strip-components=1
+      - run: sudo apt-get update -qq; sudo apt-get install -qq -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 >/dev/null
+      - name: Render
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          S=${{ matrix.scene }}; mkdir -p out
+          (time blender/blender -b --factory-startup -P art/main.py -- $S $(cat art/quality.txt)) > out/$S.log 2>&1 || true
+          grep -vE "^Fra:|Mem:" out/$S.log | tail -c 6000 > out/$S.txt; rm out/$S.log; ls -la out; tail -30 out/$S.txt
+          for i in 1 2 3 4 5; do gh release upload wisp-art out/* --clobber && break; sleep $((RANDOM % 8 + 3)); done
