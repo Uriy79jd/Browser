@@ -2,3 +2,7 @@ Test Case '-[WispUITests.FlowTests testCards]' passed (110.218 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 00:05:22.423.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 00:05:22.446.
 Test Suite 'Selected tests' passed at 2026-12-26 00:05:22.462.
+Test Case '-[WispUITests.FlowTests testWelcome]' passed (195.692 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 00:09:24.935.
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 00:09:24.961.
+Test Suite 'Selected tests' passed at 2026-12-26 00:09:24.974.
