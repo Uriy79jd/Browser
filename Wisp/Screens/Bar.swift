@@ -151,12 +151,12 @@ struct Bar: View {
                             Text(browser.isPrivate ? "Search privately" : "Search or ask").label(18).opacity(0.82)
                             Spacer(minLength: 0)
                         } else {
-                            if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 12 : 17, weight: .medium)).accessibilityLabel("Private") }
+                            if browser.isPrivate { Image(systemName: "sunglasses").font(.system(size: small ? 12 : 15, weight: .medium)).padding(.trailing, -3).accessibilityLabel("Private") }
                             else if !tab.secure { Image(systemName: "lock.open.trianglebadge.exclamationmark").font(.system(size: 13)).foregroundStyle(.orange).accessibilityLabel("Not secure") }
                             Text(style.engine.query(in: tab.url ?? URL(filePath: "/")) ?? tab.host).label(small ? 13 : 17, .medium).lineLimit(1).minimumScaleFactor(0.82).truncationMode(.middle)
                         }
                     }
-                    .padding(.leading, small ? 16 : home ? 20 : 16).padding(.trailing, small ? (seated ? 42 : 16) : home ? 20 : 38)
+                    .padding(.leading, small ? 16 : home ? 20 : browser.isPrivate ? 12 : 16).padding(.trailing, small ? (seated ? 42 : 16) : home ? 20 : 38)
                     .frame(maxWidth: small ? nil : .infinity).frame(height: small ? 30 : 52)
                     .offset(x: drag * 0.5).opacity(1 - min(0.6, abs(drag) / 260))
                     .opacity(old).blur(radius: 6 * (1 - old)).offset(y: -14 * (1 - old))
