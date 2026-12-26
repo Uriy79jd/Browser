@@ -1,36 +1,4 @@
-Test Case '-[WispUITests.FlowTests testMarvinDoes]' passed (135.030 seconds).
-Test Suite 'FlowTests' passed at 2026-12-26 20:07:22.333.
-Test Suite 'WispUITests.xctest' passed at 2026-12-26 20:07:22.337.
-Test Suite 'Selected tests' passed at 2026-12-26 20:07:22.338.
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:138: error: -[WispUITests.FlowTests testPanel] : XCTAssertFalse failed - pulled down, it goes back to the shelf
-/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:139: error: -[WispUITests.FlowTests testPanel] : Failed to not hittable: Button, {{20.0, 515.7}, {124.0, 204.3}}, label: 'Waterfall. Cool mist and mossy rock'
-Test Case '-[WispUITests.FlowTests testPanel]' failed (295.512 seconds).
-Test Suite 'FlowTests' failed at 2026-12-26 20:14:00.065.
-Test Suite 'WispUITests.xctest' failed at 2026-12-26 20:14:00.102.
-Test Suite 'Selected tests' failed at 2026-12-26 20:14:00.105.
-Test Case '-[WispTests.WispTests testAddresses]' passed (0.010 seconds).
-Test Case '-[WispTests.WispTests testContext]' passed (0.011 seconds).
-Test Case '-[WispTests.WispTests testControl]' passed (0.030 seconds).
-Test Case '-[WispTests.WispTests testFilters]' passed (0.002 seconds).
-Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.013 seconds).
-Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.032 seconds).
-Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.014 seconds).
-/Users/runner/work/Browser/Browser/Tests/WispTests.swift:162: error: -[WispTests.WispTests testOrders] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Switch to Ink")") - switch to ink
-Test Case '-[WispTests.WispTests testOrders]' failed (0.350 seconds).
-Test Case '-[WispTests.WispTests testPageEdges]' passed (8.427 seconds).
-Test Case '-[WispTests.WispTests testPanel]' passed (0.029 seconds).
-Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.415 seconds).
-Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.004 seconds).
-Test Case '-[WispTests.WispTests testRawPages]' passed (0.112 seconds).
-2026-12-26 20:20:06.050169+0000 Wisp[22046:68207] [IPC] Passing along Model Catalog error: Error Domain=com.apple.UnifiedAssetFramework Code=5000 "There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides" UserInfo={NSLocalizedFailureReason=There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides} in response to ExecuteRequest
-ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
-Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (15.679 seconds).
-Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.018 seconds).
-Test Case '-[WispTests.WispTests testTaste]' passed (0.008 seconds).
-Test Case '-[WispTests.WispTests testThemes]' passed (0.101 seconds).
-Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.052 seconds).
-Test Suite 'WispTests' failed at 2026-12-26 20:20:07.853.
-Test Suite 'WispTests.xctest' failed at 2026-12-26 20:20:07.867.
-Test Suite 'Selected tests' failed at 2026-12-26 20:20:07.868.
-2026-12-26 20:20:08.927390+0000 Wisp[22046:68211] [ProcessSuspension] 0x11b180600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22227, error: (null)
-2026-12-26 20:20:10.732945+0000 Wisp[22046:68195] [ProcessSuspension] 0x11b1800c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22214, error: (null)
+Test Case '-[WispUITests.FlowTests testPull]' passed (200.426 seconds).
+Test Suite 'FlowTests' passed at 2026-12-26 20:48:20.284.
+Test Suite 'WispUITests.xctest' passed at 2026-12-26 20:48:20.303.
+Test Suite 'Selected tests' passed at 2026-12-26 20:48:20.304.
