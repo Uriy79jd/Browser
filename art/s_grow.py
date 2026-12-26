@@ -36,7 +36,7 @@ def meadow(fine):
     sky(3.5, 16, 0.17, dust=2.0, disc=False, extra=lambda g, c: wisps(g, c, 0.6, 2.4, (1.0, 0.52, 0.42), 2.4)); sun(5, 16, 3.0, (1, 0.58, 0.30), 1.0); camera((0, -0.1, 0.50), (0, 5, 1.36), 30, 2.2, 1.7); exposure(0.15); return {'spp': 128, 'bounces': 6}
 
 def lavender(fine):
-    rng = np.random.default_rng(6); stem, flo = leafy('lstem', 0x55703A, 0x6E8648, 0.3), leafy('lflo', 0x5B3FA6, 0x9A78DC, 0.4, 0.6); bush = []
+    rng = np.random.default_rng(6); stem, flo = leafy('lstem', 0x55703A, 0x6E8648, 0.3), leafy('lflo', 0x6E4BC4, 0xB08CF0, 0.45, 0.6); bush = []
     for i in range(5):
         S, F = [], []; n = 95; t = np.linspace(0, math.pi, 5); bv, bf = lathe(np.stack([np.sin(t) * 0.0062 + 1e-5, -np.cos(t) * 0.0085], 1), 6)
         for j in range(n):
@@ -51,19 +51,19 @@ def lavender(fine):
         y = np.arange(0.35, 62, 0.21 if fine else 0.25); y = y + rng.normal(0, 0.04, len(y)); x = r * 1.02 + 0.51 + rng.normal(0, 0.05, len(y)); k = np.abs(x) < y * 0.58 + 1.6; P.append(np.stack([x[k], y[k], H(x[k], y[k])], 1))
     P = np.concatenate(P); n = len(P); scatter('rows', bush, P, np.stack([rng.normal(0, 0.05, n), rng.normal(0, 0.05, n), rng.random(n) * TAU], 1), 0.95 + 0.35 * rng.random(n), tag=2)
     h = 500; yy, xx = np.meshgrid(np.linspace(0, 1, h), np.linspace(0, 1, h), indexing='ij'); sheet('far', (fbm(xx * 5 + 2, yy * 3, 7, 0.5, seed=18, ridge=True) * 16 - 3) * sstep(0, 0.5, yy) - 1.0, 260, 90, material('far', lambda g: aerial(g, g('ShaderNodeBsdfPrincipled', Base_Color=0x2A3426, Roughness=1.0), 90, (0.66, 0.36, 0.46), 20, 0.85)), at=(0, 130, 0))
-    sky(4.5, -14, 0.17, dust=1.8, disc=False, extra=lambda g, c: wisps(g, c, 0.7, 2.2, (1.0, 0.55, 0.55), 2.3)); sun(6, -14, 3.0, (1, 0.62, 0.40), 1.0); camera((0, -0.6, 1.25), (0, 9, 2.35), 29, 8, 3.5); exposure(0.2); return {'spp': 112, 'bounces': 6}
+    sky(5, -48, 0.17, dust=2.2, disc=False, extra=lambda g, c: wisps(g, c, 0.7, 2.2, (1.0, 0.55, 0.55), 2.3)); sun(13, -62, 7.5, (1, 0.70, 0.46), 1.0); camera((0, -0.6, 1.25), (0, 9, 2.35), 29, 8, 3.5); exposure(0.35); return {'spp': 112, 'bounces': 6}
 
 def spruce(rng, h, snow, needles=1.0):
     """A conifer: whorls of branches that droop, twigs along them, needles along those."""
     trunk = tube(np.stack([0.02 * np.sin(np.linspace(0, 3, 14)), np.zeros(14), np.linspace(0, h, 14)], 1), np.linspace(h * 0.016, 0.004, 14), 8); N, W = [], []; z = h * 0.09
     while z < h * 0.985:
-        k = z / h; L = (h * 0.24) * (1 - k) ** 0.82 + 0.05; m = int(6 + 3 * rng.random()); a0 = rng.random() * TAU
+        k = z / h; L = (h * 0.24) * (1 - k) ** 0.82 + 0.05; m = int(7 + 4 * rng.random()); a0 = rng.random() * TAU
         for j in range(m):
-            a = a0 + j / m * TAU + rng.normal(0, 0.15); l = L * (0.75 + 0.4 * rng.random()); u = np.linspace(0, 1, 9); dr = 0.10 + 0.42 * (1 - k); px = u * l; pz = z + l * (0.22 * k * u - dr * u ** 1.5 + 0.26 * u ** 3 * dr * 2.2); dirx, diry = math.cos(a), math.sin(a); c = np.stack([dirx * px, diry * px, pz], 1); q = max(4, int(l * 30 * needles / math.sqrt(h / 4)))
+            a = a0 + j / m * TAU + rng.normal(0, 0.15); l = L * (0.75 + 0.4 * rng.random()); u = np.linspace(0, 1, 9); dr = 0.10 + 0.42 * (1 - k); px = u * l; pz = z + l * (0.22 * k * u - dr * u ** 1.5 + 0.26 * u ** 3 * dr * 2.2); dirx, diry = math.cos(a), math.sin(a); c = np.stack([dirx * px, diry * px, pz], 1); q = max(5, int(l * 74 * needles / math.sqrt(h / 4)))
             for side in (-1, 1):
-                t = np.linspace(0.10, 1.0, q) + rng.normal(0, 0.02, q); t = np.clip(t, 0.05, 1); b = np.stack([np.interp(t, u, c[:, i]) for i in range(3)], 1); tl = l * 0.30 * (1.12 - t) ** 0.7 * (0.7 + 0.5 * rng.random(q)) + 0.03; fd = np.array([dirx, diry, 0]) * 0.75 + side * np.array([-diry, dirx, 0]) * 0.72; e = b + fd * tl[:, None] + np.array([0, 0, -1]) * (tl * 0.34)[:, None]; sidev = np.cross(fd, [0, 0, 1.0]); w = tl * 0.17 + 0.006
+                t = np.linspace(0.10, 1.0, q) + rng.normal(0, 0.02, q); t = np.clip(t, 0.05, 1); b = np.stack([np.interp(t, u, c[:, i]) for i in range(3)], 1); tl = l * 0.24 * (1.12 - t) ** 0.7 * (0.7 + 0.5 * rng.random(q)) + 0.03; fd = np.array([dirx, diry, 0]) * 0.75 + side * np.array([-diry, dirx, 0]) * 0.72; e = b + fd * tl[:, None] + np.array([0, 0, -1]) * (tl * 0.34)[:, None]; sidev = np.cross(fd, [0, 0, 1.0]); w = tl * 0.085 + 0.0035 * h / 4
                 v = np.stack([b - sidev * (w * 0.35)[:, None], b + sidev * (w * 0.35)[:, None], (b + e) / 2 + sidev * w[:, None], e, (b + e) / 2 - sidev * w[:, None]], 1); v[:, 2:, 2] += 0.02 * tl[:, None]; N.append((v.reshape(-1, 3), (np.arange(q)[:, None] * 5 + np.array([[0, 1, 2, 4]])))); N.append((np.zeros((0, 3)), np.zeros((0, 4), int))); N.append((v[:, [4, 2, 3]].reshape(-1, 3), np.arange(q * 3).reshape(-1, 3)))
-                if snow: sv = v.copy(); sv[..., 2] += 0.016 + 0.02 * tl[:, None]; W.append((sv.reshape(-1, 3), np.arange(q)[:, None] * 5 + np.array([[0, 1, 2, 4]]))); W.append((sv[:, [4, 2, 3]].reshape(-1, 3), np.arange(q * 3).reshape(-1, 3)))
+                if snow: sv = v.copy(); sv[..., 2] += 0.010 + 0.05 * tl[:, None] * (rng.random(q) ** 0.6)[:, None]; W.append((sv.reshape(-1, 3), np.arange(q)[:, None] * 5 + np.array([[0, 1, 2, 4]]))); W.append((sv[:, [4, 2, 3]].reshape(-1, 3), np.arange(q * 3).reshape(-1, 3)))
         z += (0.055 + 0.030 * (1 - k)) * h * (0.30 + 0.25 * rng.random()) * 1.6
     return trunk, join([x for x in N if len(x[0])]), (join(W) if W else None)
 def pines(n, rng, snow, bark, needle, white=None, h=4.0, dense=1.0):
@@ -107,7 +107,7 @@ def grove(fine):
     n = 2600; y = 0.8 + 30 * rng.random(n) ** 1.6; x = (rng.random(n) - 0.5) * (y * 1.0 + 1.5); k = np.abs(x - 0.25 * np.sin(y * 0.5)) > 0.22; x, y = x[k], y[k]; n = len(x); scatter('ferns', FE, np.stack([x, y, H(x, y)], 1), np.stack([rng.normal(0, 0.1, n), rng.normal(0, 0.1, n), rng.random(n) * TAU], 1), 0.6 + 0.8 * rng.random(n), tag=2)
     TU = [mesh(f'gt{i}', *blades(50, 0.16, 0.12, 0.002, 0.8, rng), fm, tag=2) for i in range(3)]; n = 16000; y = 0.5 + 24 * rng.random(n) ** 1.8; x = (rng.random(n) - 0.5) * (y * 1.0 + 1.2); scatter('under', TU, np.stack([x, y, H(x, y)], 1), np.stack([np.zeros(n), np.zeros(n), rng.random(n) * TAU], 1), 0.6 + rng.random(n), tag=2)
     lf = [mesh('leaf', [(0, 0, 0), (0.05, 0.035, 0.01), (0.13, 0, 0), (0.05, -0.035, 0.01)], [(0, 1, 2, 3)], leafy('canopy', 0x4E7A22, 0x9CC044, 0.65, 0.4), tag=2)]; n = 90000 if fine else 60000; cl = np.stack([(rng.random(420) - 0.5) * 34, 1 + rng.random(420) * 38, 5.6 + 5 * rng.random(420)], 1); c = cl[rng.integers(0, 420, n)] + rng.normal(0, 0.62, (n, 3)) * np.array([1.3, 1.3, 0.55]); scatter('leaves', lf, c, rng.random((n, 3)) * TAU, 0.8 + 0.9 * rng.random(n), tag=2)
-    sky(34, 14, 0.10, dust=2, disc=False); sun(36, 13, 16.0, (1, 0.90, 0.66), 0.5); haze(0.050, (0.90, 1.0, 0.82), 0.62, (60, 46, 13), (0, 20, 6)); camera((0, 0, 0.95), (0.05, 8, 2.5), 26, 5.6, 5); exposure(0.45); return {'spp': 160, 'bounces': 5}
+    sky(34, 14, 0.10, dust=2, disc=False); sun(36, 13, 16.0, (1, 0.90, 0.66), 0.5); haze(0.020, (0.92, 1.0, 0.84), 0.62, (60, 46, 13), (0, 20, 6)); camera((0, 0, 0.95), (0.05, 8, 2.5), 26, 5.6, 5); exposure(0.05); return {'spp': 160, 'bounces': 5}
 
 def bamboo(fine):
     rng = np.random.default_rng(13)
@@ -148,7 +148,7 @@ def blossom(fine):
     branch((0.42, 0.95, 0.52), (-1, -0.02, -0.18), 0.80, 0.0115, 2); branch((0.44, 1.05, 0.66), (-0.9, -0.05, 0.10), 0.62, 0.009, 2); branch((-0.42, 1.0, -0.40), (0.95, 0.0, 0.10), 0.55, 0.009, 2); branch((0.40, 1.3, -0.30), (-0.8, 0.05, -0.1), 0.34, 0.007, 1)
     mesh('wood', *join(tubes), bark, tag=2); F = np.array(F); scatter('flowers', [a], F, np.array([list(e) for e in Rt]) + np.stack([np.zeros(len(F)), np.zeros(len(F)), rng.random(len(F)) * TAU], 1), 0.85 + 0.4 * rng.random(len(F)), tag=2); print('blossoms', len(F))
     bk = [ball('bk', 0.03, (0, 0, 0), material('bk', lambda g: g('ShaderNodeBsdfPrincipled', Base_Color=g.mix(g('ShaderNodeObjectInfo').outputs['Random'], 0xF6B8CB, 0xFFF3F6), Roughness=0.6, Subsurface_Weight=0.2, Subsurface_Scale=0.02)), seg=12)]; n = 1500; y = 2.6 + 3.5 * rng.random(n); cl = rng.integers(0, 26, n); cx = (rng.random(26) - 0.5) * 3.0; cz = (rng.random(26) - 0.62) * 4.6; scatter('far', bk, np.stack([cx[cl] + rng.normal(0, 0.26, n), y, cz[cl] + rng.normal(0, 0.22, n)], 1), scale=0.4 + rng.random(n))
-    sky(38, 150, 0.17, dust=1.2, disc=False, tint=(1.0, 1.0, 1.02)); sun(40, 140, 3.0, (1, 0.93, 0.84), 1.0); area((-1.2, 2.4, 1.2), (0, 1, 0), 0.8, 14, 0xFFF0E4); camera((0, 0, 0), (0, 1, 0.045), 40, 2.0, 0.98); exposure(0.55, 'AgX - Base Contrast'); return {'spp': 128, 'bounces': 8}
+    plainworld(lambda g: g.ramp(g.add(g.mul(g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.5), 0.5), [(0.0, (0.55, 0.42, 0.44)), (0.42, (0.86, 0.72, 0.74)), (0.50, (0.80, 0.80, 0.86)), (0.62, (0.46, 0.62, 0.86)), (1, (0.22, 0.42, 0.80))]), 0.85); sun(40, 140, 3.0, (1, 0.93, 0.84), 1.0); area((-1.2, 2.4, 1.2), (0, 1, 0), 0.8, 14, 0xFFF0E4); camera((0, 0, 0), (0, 1, 0.045), 40, 2.0, 0.98); exposure(0.55, 'AgX - Base Contrast'); return {'spp': 128, 'bounces': 8}
 
 def maple(fine):
     rng = np.random.default_rng(18); tips = [(-90 + 0, 0.20), (-52, 0.62), (-20, 0.34), (0 + 8, 0.92), (24, 0.42), (42, 0.86), (66, 0.46), (90, 1.12), (114, 0.46), (138, 0.86), (156, 0.42), (172, 0.92), (200, 0.34), (232, 0.62)]; A = [math.radians(a) for a, _ in tips]; R = [r for _, r in tips]; out = []
@@ -178,5 +178,5 @@ def maple(fine):
                 for q in range(int(rng.integers(1, 4))): P.append(pts[i] + rng.normal(0, 0.016, 3) - np.array([0, 0, 0.03])); E.append((math.pi / 2 + rng.normal(0.1, 0.55), rng.normal(0, 0.5), math.pi + rng.normal(0, 0.9)))
     branch((0.40, 0.95, 0.62), (-1, 0.0, -0.12), 0.95, 0.010, 2); branch((-0.42, 1.1, 0.56), (0.9, 0.0, -0.05), 0.5, 0.007, 2); branch((0.45, 1.2, -0.22), (-0.9, 0, -0.18), 0.5, 0.007, 2); branch((-0.45, 0.9, -0.42), (0.9, 0.05, 0.0), 0.42, 0.007, 2); mesh('wood', *join(tb), bark, tag=2)
     n = 40; P += list(np.stack([(rng.random(n) - 0.5) * 0.9, 0.7 + 1.1 * rng.random(n), (rng.random(n) - 0.5) * 1.6], 1)); E += [tuple(x) for x in rng.random((n, 3)) * TAU]; n = len(P); scatter('leaves', LV, np.array(P), np.array(E), 0.8 + 0.5 * rng.random(n), tag=2); print('leaves', n)
-    bk = [ball('bk', 0.05, (0, 0, 0), material('bk', lambda g: g('ShaderNodeEmission', Color=g.ramp(g('ShaderNodeObjectInfo').outputs['Random'], [(0, 0xB04A14), (0.4, 0xE8902A), (0.75, 0xF7C95A), (1, 0xFFF0C0)]), Strength=g.add(0.5, g.mul(g.math('POWER', g('ShaderNodeObjectInfo').outputs['Random'], 5.0), 7.0)))), seg=10)]; n = 900; y = 3.5 + 6 * rng.random(n); scatter('far', bk, np.stack([(rng.random(n) - 0.5) * y * 0.75, y, (rng.random(n) - 0.42) * y * 1.3], 1), scale=0.4 + 1.3 * rng.random(n) ** 2)
+    bk = [ball('bk', 0.05, (0, 0, 0), material('bk', lambda g: g('ShaderNodeEmission', Color=g.ramp(g('ShaderNodeObjectInfo').outputs['Random'], [(0, 0xB04A14), (0.4, 0xE8902A), (0.75, 0xF7C95A), (1, 0xFFF0C0)]), Strength=g.add(0.5, g.mul(g.math('POWER', g('ShaderNodeObjectInfo').outputs['Random'], 9.0), 2.4)))), seg=10)]; n = 2600; y = 3.0 + 5 * rng.random(n); scatter('far', bk, np.stack([(rng.random(n) - 0.5) * y * 0.75, y, (rng.random(n) - 0.42) * y * 1.3], 1), scale=0.7 + 2.6 * rng.random(n) ** 1.6)
     plainworld(lambda g: g.ramp(g.add(g.mul(g.xyz(g('ShaderNodeTexCoord').outputs['Generated'])[2], 0.5), 0.5), [(0.0, 0x3E1B0C), (0.40, 0x8A4A1C), (0.6, 0xD98A34), (0.8, 0xF2C478), (1, 0xFCE8BC)]), 0.9); area((0.5, 2.6, 1.6), (0, 1, 0), 0.9, 60, 0xFFD79A); area((-0.8, -0.4, 0.6), (0, 1, 0), 0.8, 5, 0xFFE8D0); camera((0, 0, 0), (0, 1, 0), 40, 2.2, 1.0); exposure(0.1); return {'spp': 128, 'bounces': 8}

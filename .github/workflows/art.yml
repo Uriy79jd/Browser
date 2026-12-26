@@ -2,7 +2,7 @@ name: Render the themes
 on:
   push:
     branches: [wisp-art]
-concurrency: { group: wisp-art, cancel-in-progress: false }
+
 permissions: { contents: write }
 jobs:
   plan:
