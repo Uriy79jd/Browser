@@ -8,3 +8,33 @@ Test Case '-[WispUITests.FlowTests testPanel]' failed (325.610 seconds).
 Test Suite 'FlowTests' failed at 2026-12-26 08:54:50.817.
 Test Suite 'WispUITests.xctest' failed at 2026-12-26 08:54:50.819.
 Test Suite 'Selected tests' failed at 2026-12-26 08:54:50.820.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.024 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.005 seconds).
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:168: error: -[WispTests.WispTests testControl] : XCTAssertEqual failed: ("Optional("Turn off dark websites")") is not equal to ("Optional("Make 2 changes")")
+Test Case '-[WispTests.WispTests testControl]' failed (0.157 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.609 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.010 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (26.199 seconds).
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:63: error: -[WispTests.WispTests testPanel] : XCTAssertTrue failed
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:63: error: -[WispTests.WispTests testPanel] : XCTAssertNotNil failed
+Test Case '-[WispTests.WispTests testPanel]' failed (0.015 seconds).
+2026-12-26 08:57:34.562235+0000 Wisp[11689:45542] [ProcessSuspension] 0x17dd1c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12020, error: (null)
+2026-12-26 08:57:34.573865+0000 Wisp[11689:45542] [ProcessSuspension] 0x17dd1c300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12021, error: (null)
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (1.513 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.017 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.002 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (14.398 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.019 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.097 seconds).
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:181: error: -[WispTests.WispTests testWithoutMarvin] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Turn Marvin back on")")
+Test Case '-[WispTests.WispTests testWithoutMarvin]' failed (0.004 seconds).
+Test Suite 'WispTests' failed at 2026-12-26 08:57:49.259.
+Test Suite 'WispTests.xctest' failed at 2026-12-26 08:57:49.264.
+Test Suite 'Selected tests' failed at 2026-12-26 08:57:49.265.
+2026-12-26 08:57:49.694626+0000 Wisp[11689:45550] [ProcessSuspension] 0x17dd1c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12137, error: (null)
+2026-12-26 08:57:49.723463+0000 Wisp[11689:45549] [ProcessSuspension] 0x17dd1c3c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12138, error: (null)
