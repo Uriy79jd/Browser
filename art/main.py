@@ -8,4 +8,4 @@ f = None
 for m in sorted(x[:-3] for x in os.listdir(os.path.dirname(os.path.abspath(__file__))) if x.startswith('s_')):
     f = f or getattr(importlib.import_module(m), name, None)
 s = lib.reset(); opts = f(W >= 1000) or {}
-lib.shoot('out/' + name + ('-full' if W >= 1000 else ''), W, H, max(8, int(opts.pop('spp', 128) * S)), **opts)
+lib.shoot('out/' + name + ('-wide' if W > H else '-full' if W >= 1000 else ''), W, H, max(8, int(opts.pop('spp', 128) * S)), **opts)
