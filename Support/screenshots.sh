@@ -40,12 +40,12 @@ one)      # everything that matters just now, on a single phone
   shot() { local n=$1 w=$2; shift 2; xcrun simctl terminate "$ID" com.camren.wisp 2>/dev/null || true
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
   shot 0-warm 20 -demo home -world balloons
-  for w in dawn meadow storm orbit lavender arcade; do shot "n-$w" 6 -demo home -world $w; done
+  for w in falls lagoon canyon ice valley redwood autumn milkyway moonsea thunder trails tulips sunflower wisteria koi storm snowfall balloons; do shot "n-$w" 6 -demo home -world $w; done
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks
   cp shots/* "$OUT/"; send looks
-  shot n-customize 7 -demo customize -world crest
-  shot n-settings 7 -demo settings -world crest
+  shot n-customize 7 -demo customize -world lagoon
+  shot n-settings 7 -demo settings -world lagoon
   xcrun simctl terminate "$ID" com.camren.wisp || true
   cp shots/* "$OUT/"; send shots
   xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
@@ -82,7 +82,7 @@ photos)
   shot 4-search 14 -demo search -world night
   shot 6-customize 12 -demo customize -world night
   shot 9-ask 24 -demo ask -world dawn
-  for w in ember cotton paper meadow snowfall glass; do shot "1-home-$w" 8 -demo home -world $w; done
+  for w in ember cotton paper meadow snowfall falls; do shot "1-home-$w" 8 -demo home -world $w; done
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;

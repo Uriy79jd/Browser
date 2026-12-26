@@ -114,7 +114,7 @@ struct World: Identifiable, Equatable {
         World(id: "ice", name: "Frozen Lake", line: "Clear ice, white cracks, cold air", dark: false, ink: 0x10293A, accent: 0x1F5F80, onAccent: 0xFFFFFF,
               sky: [0x8C9DAB, 0xA6AAAF, 0x6E737D, 0xC6CCCA, 0xC6CBCA, 0x34444E, 0x658390], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 52, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "valley", name: "Alpine Valley", line: "Wildflowers below snowy peaks", dark: false, ink: 0x13243A, accent: 0x1F5A8C, onAccent: 0xFFFFFF,
-              sky: [0, 0, 0, 0, 0, 0, 0], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
+              sky: [0x6E89A5, 0x91A6BA, 0x737C87, 0xACAB9E, 0xB6C0C6, 0x283617, 0x69691B], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 55, scale: [0, 2, 4, 7, 9], scene: 1),
         World(id: "redwood", name: "Redwoods", line: "Giant trees with the sun behind them", dark: false, ink: 0x2C1A10, accent: 0x7A3E1E, onAccent: 0xFFFFFF,
               sky: [0x8C8374, 0x7E7262, 0x625646, 0xF1EEE4, 0xF2EEE5, 0x18120A, 0x9B8D6F], weather: [0.3, 0, 0, 0, 1, 0, 0.7, 0.47], root: 45, scale: [0, 3, 5, 7, 10], scene: 1),
         World(id: "autumn", name: "Autumn Lake", line: "Every tree on fire, twice", dark: false, ink: 0x33200F, accent: 0x9A4312, onAccent: 0xFFFFFF,
