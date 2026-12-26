@@ -1,0 +1,11 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - left edge goes back: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - back again: Search or ask
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - and the right edge returns: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - past the last tab there is a new one: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - sliding the other way comes back: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:102: error: -[WispUITests.FlowTests testSwipes] : XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - a card opens: Address, example.org
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:119: error: -[WispUITests.FlowTests testSwipes] : XCTAssertTrue failed - a pinch shows the tabs
+Test Case '-[WispUITests.FlowTests testSwipes]' failed (256.209 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 03:28:19.650.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 03:28:19.658.
+Test Suite 'Selected tests' failed at 2026-12-26 03:28:19.658.
