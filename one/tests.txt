@@ -1,4 +1,0 @@
-Test Case '-[WispUITests.FlowTests testPanel]' passed (171.916 seconds).
-Test Suite 'FlowTests' passed at 2026-12-26 20:19:21.445.
-Test Suite 'WispUITests.xctest' passed at 2026-12-26 20:19:21.453.
-Test Suite 'Selected tests' passed at 2026-12-26 20:19:21.454.
