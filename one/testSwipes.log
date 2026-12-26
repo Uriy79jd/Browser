@@ -1,0 +1,24 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testSwipes" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-26 02:47:18.293 xcodebuild[11034:37187] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:47:45.291974+0000 WispUITests-Runner[14860:46824] [Default] Running tests...
+2026-12-26 02:49:32.658 xcodebuild[11034:37187] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:49:36.330 xcodebuild[11034:37187] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:49:37.061 xcodebuild[11034:37187] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-26 02:54:34.921 xcodebuild[11034:37187] [MT] IDETestOperationsObserverDebug: 535.315 elapsed -- Testing started completed.
+2026-12-26 02:54:34.922 xcodebuild[11034:37187] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-26 02:54:34.922 xcodebuild[11034:37187] [MT] IDETestOperationsObserverDebug: 535.315 sec, +535.315 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.26_02-45-38-+0000.xcresult
+
+Testing failed:
+	WispUITests-Runner (14860) encountered an error (Early unexpected exit, operation never finished bootstrapping - no restart will be attempted. (Underlying Error: The test runner crashed while preparing to run tests: WispUITests-Runner at -[XCTWaiter(StallHandling) handleStalledWait:]))
+
+** TEST EXECUTE FAILED **
+
+Testing started
