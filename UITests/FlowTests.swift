@@ -115,6 +115,16 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(any(app, "card-0").waitForExistence(timeout: 6), "a pinch shows the tabs"); sleep(1); save("t45-pinched")
     }
 
+    /// Asking for a theme by feeling, changing the app in plain words, and doing without him.
+    func testMarvinDoes() {
+        var app = launch("-demo", "home", "-world", "dawn"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 30)); sleep(3); app.buttons["Menu"].tap()
+        let ask = any(app, "ask"); XCTAssertTrue(ask.waitForExistence(timeout: 10)); ask.tap(); ask.typeText("I want something soothing with mountains"); app.buttons["Ask"].tap()
+        let peaks = any(app, "choice-peaks"); XCTAssertTrue(peaks.waitForExistence(timeout: 10)); sleep(2); save("t60-taste"); peaks.tap(); sleep(3); save("t61-peaks")
+        ask.tap(); ask.typeText("darken websites"); sleep(1); save("t62-typing"); app.buttons["Ask"].tap(); XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 8)); sleep(2); save("t63-darkened"); app.buttons["Undo"].tap(); sleep(1); XCTAssertTrue(app.staticTexts["Put back"].exists); app.terminate()
+        app = launch("-demo", "welcome"); XCTAssertTrue(any(app, "wake").waitForExistence(timeout: 30)); sleep(3); any(app, "wake").tap(); XCTAssertTrue(any(app, "without").waitForExistence(timeout: 10)); sleep(2); save("t64-hello"); any(app, "without").tap(); sleep(4); save("t65-without")
+        XCTAssertFalse(any(app, "marvin").exists); app.buttons["Start browsing"].tap(); sleep(3); save("t66-alone"); app.buttons["Menu"].tap(); sleep(2); XCTAssertFalse(any(app, "ask").exists); save("t67-alone-panel")
+    }
+
     /// One panel for everything, on a page, on a new tab, and in private, where Marvin is nowhere to be found.
     func testPanel() {
         var app = launch("-demo", "page", "-world", "tide")

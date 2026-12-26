@@ -238,8 +238,10 @@ struct Hub: View {
     private func send() {
         let q = draft.trimmingCharacters(in: .whitespacesAndNewlines); guard !q.isEmpty else { return }
         draft = ""; typing = false
-        if let p = Taste.read(q, after: tab.talk.last?.wants ?? [], home: tab.url == nil) { offer(p, q) }
-        else if let o = Order.match(q) { if o.stays { make(o, q) } else { leave(); o.carryOut() } }
+        let order = Order.match(q)
+        if let order, order.stays, !q.lowercased().contains("theme") { make(order, q) }
+        else if let p = Taste.read(q, after: tab.talk.last?.wants ?? [], home: tab.url == nil) { offer(p, q) }
+        else if let order { if order.stays { make(order, q) } else { leave(); order.carryOut() } }
         else if Mind.clever, Control.sounds(q) { Marvin.shared.thinking = true; Task { let o = await Control.guess(q); Marvin.shared.thinking = false; if let o { make(o, q) } else { go(.question(q)) } } }
         else { go(.question(q)) }
     }
