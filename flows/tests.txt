@@ -2,3 +2,8 @@ Test Case '-[WispUITests.FlowTests testMarvinDoes]' passed (194.753 seconds).
 Test Suite 'FlowTests' passed at 2026-12-26 14:23:49.043.
 Test Suite 'WispUITests.xctest' passed at 2026-12-26 14:23:49.050.
 Test Suite 'Selected tests' passed at 2026-12-26 14:23:49.052.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:140: error: -[WispUITests.FlowTests testPanel] : Failed to tap Button (Element at index 3): No matches found for Element at index 3 from input {(
+Test Case '-[WispUITests.FlowTests testPanel]' failed (104.980 seconds).
+Test Suite 'FlowTests' failed at 2026-12-26 14:27:04.184.
+Test Suite 'WispUITests.xctest' failed at 2026-12-26 14:27:04.192.
+Test Suite 'Selected tests' failed at 2026-12-26 14:27:04.192.
