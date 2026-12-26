@@ -10,11 +10,22 @@ final class SkyCanvas: Canvas3 {
     private var now: Plates.Pair?, before: Plates.Pair?, life = Life(), was = Life()
     private var time: Float = 40, glow: Float = 0, liftNow: Float = 0, dimNow: Float = 0, blend: Float = 1, settle = 0, brisk = false
 
+    /// A phone that opens up is wider than it is tall, and every theme has a wide picture for that.
+    private var wide = false
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let w = bounds.width > bounds.height
+        if bounds.width > 20, w != wide { wide = w; if let world { load(world) } }
+    }
     func show(_ w: World) {
         guard w != world else { return }
         brisk = w.id == "private" || world?.id == "private"; world = w
+        load(w)
+    }
+    private func load(_ w: World) {
+        let wide = wide
         Task { [weak self] in
-            guard let pair = await Plates.shared.pair(w.id), let self, self.world == w else { return }
+            guard let pair = await Plates.shared.pair(w.id, wide: wide), let self, self.world == w, self.wide == wide else { return }
             self.before = self.now; self.was = self.life; self.now = pair; self.life = Life.of(w.id); self.blend = 0; self.settle = 0
             if self.isPaused { self.blend = 1; self.before = nil; self.draw() }       // nobody is watching, so it is simply there
         }
@@ -69,7 +80,8 @@ actor Plates {
     struct Pair: @unchecked Sendable { var plate: MTLTexture, about: MTLTexture }
     private var kept: [(String, Pair)] = []
 
-    func pair(_ id: String) -> Pair? {
+    func pair(_ id: String, wide: Bool = false) -> Pair? {
+        let id = wide && Bundle.main.url(forResource: "plate-" + id + "-wide", withExtension: "jpg") != nil ? id + "-wide" : id
         if let i = kept.firstIndex(where: { $0.0 == id }) { let k = kept.remove(at: i); kept.append(k); return k.1 }
         guard let gpu = Art.shared.device else { return nil }
         let loader = MTKTextureLoader(device: gpu)

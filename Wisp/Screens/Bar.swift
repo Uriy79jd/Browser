@@ -28,9 +28,10 @@ struct Bar: View {
                     .accessibilityLabel("Close search").accessibilityAddTraits(.isButton)
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
-                    Matches(draft: browser.draft, words: words) { fill in browser.draft = fill }
+                    Matches(draft: browser.draft, words: Array(words.prefix(room.sided ? 3 : 4)), few: room.sided) { fill in browser.draft = fill }
                         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { panelTop = $0 }
                 }
+                .frame(maxWidth: room.broad ? 548 : .infinity).frame(maxWidth: .infinity)
                 .padding(.bottom, 72).padding(.leading, room.left).padding(.trailing, room.right)
                 .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
             }
@@ -106,7 +107,7 @@ struct Bar: View {
                     }
                     .padding(.bottom, -8).frame(width: room.column).frame(maxWidth: .infinity, alignment: room.trailing ? .trailing : .leading)
                     address(tab, small: small, solid: solid, t: t).frame(maxWidth: room.broad ? 520 : .infinity).frame(maxWidth: .infinity)
-                        .padding(.leading, room.left + (room.trailing ? 14 : 0)).padding(.trailing, room.right + (room.trailing ? 0 : 14)).padding(.bottom, searching ? 10 : 2)
+                        .padding(.leading, room.left + 11).padding(.trailing, room.right + 11).padding(.bottom, searching ? 10 : 2)
                 } else {
                 HStack(spacing: 0) {
                     Orb(icon: later ? (private_ ? "sunglasses.fill" : "sunglasses") : "chevron.left", label: grid ? (private_ ? "Show normal tabs" : "Show private tabs") : "Back", size: size, seen: later ? iconIn : iconOut, faded: away || home && !later) {
@@ -265,6 +266,7 @@ struct Bar: View {
 struct Matches: View {
     var draft: String
     var words: [String]
+    var few = false            // on a short screen
     var fill: (String) -> Void
     private var browser: Browser { .shared }
     private var style: Style { .shared }
@@ -277,7 +279,7 @@ struct Matches: View {
                     ForEach(Array(words.filter { $0.lowercased() != q.lowercased() }.prefix(4).reversed()), id: \.self) { w in
                         row(icon: "magnifyingglass", title: w, detail: nil, fill: w) { browser.submit(w) }
                     }
-                    ForEach(Library.shared.best(q, limit: 3).reversed()) { v in
+                    ForEach(Library.shared.best(q, limit: few ? 2 : 3).reversed()) { v in
                         row(url: v.url, title: v.title, detail: Address.short(v.url)) { browser.go(v.url) }
                     }
                     if let o = Order.match(q) {

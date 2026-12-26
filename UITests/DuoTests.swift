@@ -5,24 +5,49 @@ final class DuoTests: XCTestCase {
     private var app = XCUIApplication()
     private func launch(_ args: String...) { continueAfterFailure = true; app = XCUIApplication(); app.launchArguments = args + ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]; app.launch() }
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
-    private func fold(_ degrees: Double) throws { guard let h = XCUIDevice.shared.hinge else { throw XCTSkip("no hinge") }; h.angle = degrees * .pi / 180; sleep(4) }
-    /// Whoever is running this takes the picture, of both displays.
-    private func save(_ n: String) {
-        let want = "/tmp/duo-shots/want-\(n)"; FileManager.default.createFile(atPath: want, contents: nil)
-        for _ in 0..<40 where FileManager.default.fileExists(atPath: want) { usleep(250_000) }
-    }
+    private var side = "primary"
+    private func note(_ s: String) { let u = URL(fileURLWithPath: "/tmp/duo-shots/notes.txt"), old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + "\(Date().timeIntervalSince1970) \(s)\n").write(to: u, atomically: true, encoding: .utf8) }
+    private func fold(_ degrees: Double, wait: UInt32 = 4) throws { guard let h = XCUIDevice.shared.hinge else { throw XCTSkip("no hinge") }; note("fold \(degrees)"); h.angle = degrees * .pi / 180; side = degrees < 60 ? "primary" : "primary-1"; note("folded"); sleep(wait) }
+    private func ask(_ file: String, _ most: Int) { FileManager.default.createFile(atPath: "/tmp/duo-shots/" + file, contents: nil); for _ in 0..<most where FileManager.default.fileExists(atPath: "/tmp/duo-shots/" + file) { usleep(250_000) } }
+    /// Whoever is running this takes the picture.
+    private func save(_ n: String) { ask("want-\(n)@\(side)", 160) }
     private func tour(_ p: String) {
-        launch("-demo", "home", "-world", "peaks"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); sleep(7); save(p + "-1home")
+        launch("-demo", "home", "-world", "peaks"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); sleep(6); save(p + "-1home")
         app.buttons["Menu"].tap(); sleep(3); save(p + "-2panel"); app.terminate()
         launch("-demo", "page", "-world", "peaks"); _ = any("seat").waitForExistence(timeout: 40); sleep(14); save(p + "-3page"); any("seat").tap(); sleep(3); save(p + "-4pagepanel"); app.terminate()
-        launch("-demo", "tabs", "-world", "lanterns"); sleep(36); save(p + "-5tabs"); app.terminate()
-        launch("-demo", "themes", "-world", "koi"); sleep(8); save(p + "-6themes"); app.terminate()
+        launch("-demo", "tabs", "-world", "lanterns"); sleep(33); save(p + "-5tabs"); app.terminate()
         launch("-demo", "search", "-world", "meadow"); sleep(8); save(p + "-7search"); app.terminate()
         launch("-demo", "private"); sleep(8); save(p + "-8private"); app.terminate()
-        launch("-demo", "welcome", "-world", "dawn"); sleep(8); save(p + "-9welcome"); app.terminate()
+        launch("-demo", "customize", "-world", "tide"); sleep(6); save(p + "-9customize"); app.terminate()
+        launch("-demo", "welcome", "-world", "dawn"); sleep(8); any("wake").tap(); sleep(4); save(p + "-w1"); app.buttons["Hello, Marvin"].tap(); sleep(3); save(p + "-w2")
+        let skip = app.buttons["Skip"]; if skip.exists { skip.tap(); sleep(3); save(p + "-w3") }; app.terminate()
     }
     func testClosed() throws { launch("-demo", "home"); try fold(0); app.terminate(); tour("a") }
     func testOpen() throws { launch("-demo", "home"); sleep(3); try fold(180); app.terminate(); tour("b") }
-    func testBook() throws { launch("-demo", "home", "-world", "blossom"); sleep(6); for (i, d) in [0.0, 128, 180, 0].enumerated() { try fold(d); save("c-\(i)") } }
-    func testUpright() throws { launch("-demo", "home"); sleep(3); try fold(180); XCUIDevice.shared.orientation = .landscapeLeft; sleep(3); save("d-0turned"); app.terminate(); tour("d"); XCUIDevice.shared.orientation = .portrait }
+    func testWorlds() throws {
+        launch("-demo", "home"); sleep(3); try fold(180)
+        for w in ["arcade", "lava", "koi", "blossom", "orbit", "ink", "tide", "day", "glass", "reef"] { launch("-demo", "home", "-world", w); sleep(6); save("w-" + w); app.terminate() }
+    }
+
+    /// The film: used closed, opened in the middle of a page, used open, and closed again.
+    func testFilm() throws {
+        launch("-demo", "home", "-world", "peaks"); try fold(0); app.terminate(); sleep(1)
+        ask("film-start", 80); note("start")
+        launch("-demo", "home", "-world", "peaks", "-dots", "YES"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 60)); note("shown"); sleep(5)
+        let wiki = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Wikipedia'")).firstMatch; wiki.tap(); sleep(11)
+        app.swipeUp(velocity: .slow); sleep(2); app.swipeUp(velocity: .slow); sleep(2)
+        try fold(180, wait: 6)
+        app.swipeUp(velocity: .slow); sleep(2); app.swipeDown(velocity: .slow); sleep(2)
+        any("seat").tap(); sleep(4)
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap(); sleep(2)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch.tap(); sleep(4)
+        any("new").tap(); sleep(3)
+        if app.keyboards.firstMatch.exists { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.08, dy: 0.3)).tap(); sleep(2) }
+        sleep(3); app.buttons["Menu"].tap(); sleep(2)
+        let a = any("ask"); a.tap(); sleep(1); a.typeText("something calm with the ocean"); app.buttons["Ask"].tap(); sleep(4)
+        let c = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'choice-'")).firstMatch; if c.waitForExistence(timeout: 8) { c.tap() }; sleep(5)
+        app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.12)).tap(); sleep(2)
+        if any("ask").exists { app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.12)).tap() }; sleep(5)
+        try fold(0, wait: 6); note("end"); ask("film-stop", 200)
+    }
 }

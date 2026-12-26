@@ -30,7 +30,6 @@ struct HomeView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 6) {
-                if broad { Spacer(minLength: 0) }
                 VStack(spacing: 6) {
                 Text(browser.isPrivate ? "Private" : greeting).display(wide ? 24 : 34, .semibold).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 24).contentTransition(.opacity).accessibilityAddTraits(.isHeader)
                 Text(browser.isPrivate ? "Nothing here is remembered." : Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day())).label(17, .medium).foregroundStyle(style.soft)
@@ -39,8 +38,8 @@ struct HomeView: View {
                 if broad, style.showFavorites, !browser.isPrivate { places.padding(.top, 30).frame(maxWidth: 440).allowsHitTesting(true) }
                 Spacer(minLength: 0)
             }
-            .padding(.bottom, broad ? 60 : 0).padding(.leading, broad ? gap : 0)
-           .padding(.top, wide || broad ? 4 : 18).arrive(0, on).allowsHitTesting(broad)
+            .padding(.leading, broad ? gap : 0)
+           .padding(.top, broad ? full.height * 0.13 : wide ? 4 : 18).arrive(0, on).allowsHitTesting(broad)
 
             if browser.isPrivate {
                 VStack(spacing: 26) {
@@ -82,6 +81,11 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
         }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
     }
+    /// The names under the places. On an open phone they sit high up, in the greeting's colour; lower down the picture may need another.
+    private var under: Color {
+        let ink = Room(full: full, safe: safe).broad ? style.world.ink : style.world.foot
+        return ink == 0xFFFFFF || style.world.dark && ink != style.world.foot ? .white : Color(ink)
+    }
     private var places: some View {
         let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8))
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 14) {
@@ -89,7 +93,7 @@ struct HomeView: View {
                 Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
                     VStack(spacing: 7) {
                         SiteIcon(url: f.url, size: 40).padding(11).glass(.rect(cornerRadius: 20, style: .continuous))
-                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(Color(style.world.foot)).shadow(color: style.world.foot == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4)
+                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(under).shadow(color: under == .white ? .black.opacity(0.55) : .clear, radius: 4)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
                 }

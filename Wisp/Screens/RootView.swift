@@ -128,7 +128,7 @@ struct RootView: View {
         guard let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first else { return }
         if full != w.bounds.size { full = w.bounds.size }
         if safe != w.safeAreaInsets { safe = w.safeAreaInsets }
-        if Demo.on { let line = "\(w.bounds.size) \(w.safeAreaInsets)\n", u = URL(fileURLWithPath: "/tmp/duo-shots/measure.txt"); let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + line).write(to: u, atomically: true, encoding: .utf8) }
+        if Demo.on { UIWindow.dots; let line = "\(w.bounds.size) \(w.safeAreaInsets)\n", u = URL(fileURLWithPath: "/tmp/duo-shots/measure.txt"); let old = (try? String(contentsOf: u, encoding: .utf8)) ?? ""; try? (old + line).write(to: u, atomically: true, encoding: .utf8) }
         browser.width = w.bounds.width
     }
     /// Opens with the keyboard up, if that is how you like your new tabs.
@@ -159,6 +159,9 @@ struct RootView: View {
         if browser.asking {
             if !style.hubAsk { return Spot(x: 58, y: h + 90, size: 80, shown: false) }
             return Spot(x: Hub.frame(r).minX + 48, y: max(askTop, safe.top) + 45, size: 92, weight: 1.15)
+        }
+        if browser.searching, r.sided {        // the list needs the height, so he waits in the column, under the clock
+            return Spot(x: r.trailing ? full.width - r.column / 2 : r.column / 2, y: broad ? 170 : 214, size: 92, cloud: .below, weight: 1.15)
         }
         if browser.searching { return Spot(x: w - 66, y: max(safe.top + 46, panelTop - 48), size: 118, cloud: .left, weight: 1.1) }
         if let v = browser.veil, !v.opening { return Spot(x: m, y: at, size: big) }
