@@ -3,3 +3,8 @@ Test Case '-[WispUITests.FlowTests testPull]' failed (245.307 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 06:04:25.540.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:04:25.556.
 Test Suite 'Selected tests' failed at 2026-12-27 06:04:25.568.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:9: error: -[WispUITests.FlowTests testPanel] : Application 'com.camren.wisp' does not have a process ID
+Test Case '-[WispUITests.FlowTests testPanel]' failed (95.644 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 06:12:56.770.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:12:56.771.
+Test Suite 'Selected tests' failed at 2026-12-27 06:12:56.771.
