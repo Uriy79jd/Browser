@@ -81,6 +81,61 @@ final class WispTests: XCTestCase {
         XCTAssertEqual(Scout.items("<rss><item><title>A &amp; B</title><link>https://a.com/x?y=1&amp;z=2</link><description>Some words</description></item></rss>").first?.url.absoluteString, "https://a.com/x?y=1&z=2")
         XCTAssertEqual(Prose.lines("a\n```swift\nlet x = 1\n\nlet y = 2\n```\nb"), ["a", "```let x = 1\n\nlet y = 2", "b"])
     }
+    /// Following a conversation: "she" and "it" are whoever you were talking about.
+    func testFollowing() {
+        let chat = [("who was the first computer programmer", "**Ada Lovelace** is often called the first computer programmer. She wrote about it in 1843."), ("Tell me more", "**Ada Lovelace** worked with Charles Babbage.")]
+        XCTAssertEqual(Mind.subject(chat), "Ada Lovelace"); XCTAssertEqual(Mind.subject([("tallest", "The Burj Khalifa in Dubai is the tallest. Burj Khalifa opened in 2010.")]), "Burj Khalifa")
+        XCTAssertEqual(Mind.resolve("Who is she", chat), "Who is Ada Lovelace"); XCTAssertEqual(Mind.resolve("who is she?", chat), "who is Ada Lovelace?"); XCTAssertEqual(Mind.resolve("How old was she when she died?", chat), "How old was Ada Lovelace when Ada Lovelace died?")
+        XCTAssertEqual(Mind.resolve("Tell me more about that.", chat), "Tell me more about Ada Lovelace"); XCTAssertEqual(Mind.resolve("what was her job", chat), "what was Ada Lovelace's job"); XCTAssertEqual(Mind.resolve("tell me about her", chat), "tell me about Ada Lovelace")
+        XCTAssertEqual(Mind.resolve("is it going to rain today", chat), "is it going to rain today"); XCTAssertEqual(Mind.resolve("how far is the moon", chat), "how far is the moon")
+        for q in ["Who is Ada Lovelace", "what is a quasar", "when did ww2 end", "how old is Tim Cook", "Tell me more about Ada Lovelace"] { XCTAssertTrue(Mind.facty(q), q) }
+        for q in ["write a poem", "who are you", "how are you", "what should i eat"] { XCTAssertFalse(Mind.facty(q), q) }
+        let p = Mind.settle("Who is she", chat, "Who is she?", false, ["who is she"]); XCTAssertEqual(p.meaning, "Who is Ada Lovelace"); XCTAssertEqual(p.searches, ["Who is Ada Lovelace"], "it gets looked up, by name")
+        let good = Mind.settle("Is this a good deal", [], "Is this a good deal?", true, ["good deal", "best deals december"], "Blue Dream Cartridge 1g"); XCTAssertTrue(good.searches.allSatisfy { $0.contains("Blue Dream") }, "\(good.searches)")
+        XCTAssertFalse(Mind.fits(.init(url: URL(string: "https://kbb.com")!, title: "10 Best Truck Deals in December", text: "0% APR on trucks"), ["Blue Dream Cartridge 1g good deal"]))
+        // A bare name is not an answer, and nobody wants to be shouted at.
+        var a = Surroundings(); a.web = [.init(url: URL(string: "https://en.wikipedia.org/wiki/Ada_Lovelace")!, title: "Ada Lovelace", text: "Ada Lovelace was an English mathematician and writer, known for her work on the Analytical Engine. She was the only legitimate child of the poet Lord Byron and Lady Byron.")]
+        XCTAssertTrue(Mind.polish("**Ada Lovelace**", "Who is Ada Lovelace", a, "").contains("mathematician"))
+        XCTAssertEqual(Mind.hush("YES—THIS IS A GOOD DEAL. ACME IS OFFERING 4G.", "this is a good deal Acme is offering"), "Yes—this is a good deal. Acme is offering 4g.")
+        XCTAssertEqual(Mind.hush("NASA launched it in 1990.", ""), "NASA launched it in 1990.")
+        for q in ["Who made you?", "who created you", "Marvin, who built you", "who's your creator", "who made Wisp"] { XCTAssertTrue(Mind.maker(q, name: "Marvin")?.contains("Camren") == true, q) }
+        for q in ["who made the iPhone", "who created minecraft", "who made this song"] { XCTAssertNil(Mind.maker(q, name: "Marvin"), q) }; print("ANSWER", Mind.maker("are you chatgpt", name: "Marvin") ?? "none")
+        XCTAssertNotNil(Scout.snap("Eiffel Tower", #"{"query":{"pages":{"9232":{"pageid":9232,"title":"Eiffel Tower","thumbnail":{"source":"https://upload.wikimedia.org/a.jpg","width":500,"height":800},"description":"tower in Paris","fullurl":"https://en.wikipedia.org/wiki/Eiffel_Tower"}}}}"#)); XCTAssertNil(Scout.snap("Nothing", #"{"query":{"pages":{"-1":{"title":"Nothing","missing":""}}}}"#))
+    }
+
+    /// Reading a shop: the thing for sale, its price and what it used to cost, on a product page and in a cart.
+    func testShops() async throws {
+        let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800)); UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(w); defer { w.removeFromSuperview() }
+        func see(_ html: String, _ title: String) async throws -> Sight { w.loadHTMLString("<html><head><meta name=viewport content='width=device-width'><title>\(title)</title></head><body style='font-size:16px'>\(html)</body></html>", baseURL: URL(string: "https://shop.example")); await loaded(w, title); return try JSONDecoder().decode(Sight.self, from: Data((try await w.evaluateJavaScript(Scripts.sight, in: nil, contentWorld: Scripts.world) as! String).utf8)) }
+        let one = try await see("<header>Free delivery over $75</header><h1>Ibiza Cherry x Purple Haze Disposable 4g</h1><a class='product-brand' href='/brand/acme'>Acme</a><div><span style='font-size:28px'>$30.00</span> <del>$40.00</del></div><p>THC 88%</p><button>Add to cart</button><div class='related-products'><h3>Other</h3><span style='font-size:40px'>$12.00</span></div>", "Ibiza Cherry")
+        XCTAssertEqual(one.goods.count, 1); let g = try XCTUnwrap(one.goods.first); XCTAssertEqual(g.price, 30); XCTAssertEqual(g.was, 40); XCTAssertEqual(g.brand, "Acme"); XCTAssertTrue(g.name.contains("Ibiza Cherry")); XCTAssertFalse(one.cart); XCTAssertTrue(one.brief.contains("$30"))
+        let row = { (n: String, p: String, o: String) in "<div style='height:120px'><img width=60 height=60 src='data:image/gif;base64,R0lGODlhAQABAAAAACw='><div>\(n)</div><div>Qty 1</div><div>\(o)<span>\(p)</span></div></div>" }
+        let two = try await see("<h1>Your Shopping Cart</h1>" + row("Acme Ibiza Cherry 4g", "$30.00", "<s>$40.00</s> ") + row("Blue Lighter", "$2.50", "") + "<div>Subtotal <span>$32.50</span></div><div>Total <span>$34.45</span></div>", "Your Shopping Cart")
+        XCTAssertTrue(two.cart); XCTAssertEqual(two.goods.map(\.name), ["Acme Ibiza Cherry 4g", "Blue Lighter"]); XCTAssertEqual(two.goods.map(\.price), [30, 2.5]); XCTAssertEqual(two.goods.first?.was, 40)
+        let blog = try await see("<h1>Why cats sleep</h1><p>Cats sleep a lot. Toys cost $5 or so.</p>", "Cats"); XCTAssertTrue(blog.goods.isEmpty)
+
+        for q in ["Is this a good deal", "is this a good deal for this product?", "worth it?", "is this overpriced"] { XCTAssertTrue(Deal.asked(q), q) }; for q in ["what is this", "deal with it", "who is she"] { XCTAssertFalse(Deal.asked(q), q) }
+        XCTAssertTrue(Need.read("Is this a good deal", page: true).contains(.about)); XCTAssertFalse(Need.read("Is this a good deal", page: false).contains(.about))
+        func shop(_ host: String, _ name: String, _ price: Double) -> Mind.Found { .init(url: URL(string: "https://\(host)/x")!, title: name, offers: [.init(name: name, price: price)]) }
+        var d = Deal(good: g); d.weigh([shop("a.com", "Acme Ibiza Cherry x Purple Haze Disposable 4g", 38), shop("b.com", "Ibiza Cherry x Purple Haze 4g by Acme", 42), shop("c.com", "Ibiza Cherry x Purple Haze disposable 1g", 12), shop("shop.example", "Ibiza Cherry x Purple Haze Disposable 4g", 30), shop("kbb.com", "0% APR on trucks 2026", 35)], besides: "shop.example")
+        XCTAssertEqual(d.others.map(\.price), [38, 42], "not the small one, not itself, and no trucks"); XCTAssertEqual(d.verdict, .good); print("ANSWER", d.words); XCTAssertTrue(d.words.contains("25% off")); XCTAssertTrue(d.words.contains("$7.50 a gram"))
+        XCTAssertEqual(Deal(good: g).verdict, .unsure); print("ANSWER", Deal(good: g).words, "|", d.searches)
+        XCTAssertEqual(Scout.offers("<script type=\"application/ld+json\">{\"@type\":\"Product\",\"name\":\"Mug\",\"offers\":{\"price\":\"12.50\"}}</script>"), [.init(name: "Mug", price: 12.5)])
+    }
+    /// The real web, for things that are easy to check: a photo of the right thing, and its opening lines first.
+    func testPhotos() async {
+        let s = await Scout.snap("Eiffel Tower"); print("ANSWER", s?.name ?? "no photo", s?.image.absoluteString ?? ""); XCTAssertEqual(s?.name, "Eiffel Tower")
+        let r = await Scout.search("What is the Eiffel Tower"); print("ANSWER first", r.first?.title ?? "", r.first?.text.prefix(90) ?? ""); XCTAssertTrue(r.first?.url.host()?.contains("wikipedia") == true); XCTAssertTrue(r.first?.text.contains("tower") == true)
+        let b = Deal(good: Good(name: "Anker 10000mAh Power Bank", brand: "Anker", price: 25.99)); let d = await Deal.check(b.good, besides: "anker.com"); print("ANSWER deal", d.others.map { "\(Address.display($0.page.url)) \($0.price)" }, d.words)
+    }
+    /// Conversations come back from history the way they were, and private ones never get there.
+    func testChats() {
+        let l = Library.shared, t = WebTab(); var x = Turn(ask: "What is a quasar?"); x.reply = "A very bright **galaxy core**."; x.done = true; x.links = [.init(url: URL(string: "https://en.wikipedia.org/wiki/Quasar")!, title: "Quasar", text: "long")]; t.talk = [x]
+        l.keep(t); XCTAssertEqual(l.chats.first?.id, t.chat); XCTAssertEqual(l.chats.first?.lines.first?.links.first?.text, ""); XCTAssertEqual(l.talks("quasar galaxy").count, 1); XCTAssertTrue(l.talks("bananas").isEmpty)
+        let u = WebTab(); u.recall(l.chats[0]); XCTAssertEqual(u.talk.first?.reply, x.reply); XCTAssertTrue(u.talk.first?.done == true); XCTAssertEqual(u.chat, t.chat)
+        let n = l.chats.count, p = WebTab(isPrivate: true); p.talk = [x]; l.keep(p); XCTAssertEqual(l.chats.count, n, "nothing from a private tab"); l.remove(l.chats[0]); XCTAssertEqual(l.chats.count, n - 1)
+    }
+
     /// The real web: each search has to find something, and the pages have to be read.
     func testSearching() async {
         let a = await Scout.pages("tallest building in the world"), b = await Scout.feed("tallest building in the world"), c = await Gather.web(["tallest building in the world", "when was the Burj Khalifa finished"])

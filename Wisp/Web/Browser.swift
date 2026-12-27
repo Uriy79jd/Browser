@@ -23,7 +23,7 @@ final class Browser {
     var unlocked = false
     var asking = false                  // talking to Marvin about a page
     /// What to put to Marvin as soon as his panel opens.
-    enum Seed: Equatable { case summary, selection(String), link(URL, String) }
+    enum Seed: Equatable { case summary, selection(String), link(URL, String), chat }
     var seed: Seed?
     @ObservationIgnored var nudged: Set<String> = []       // pages he has already offered to sum up
     @ObservationIgnored private var lastNudge = Date.distantPast
@@ -224,6 +224,13 @@ final class Browser {
         if let after, let i = tabs.firstIndex(where: { $0.id == after.id }) { tabs.insert(t, at: i + 1) } else { tabs.append(t) }
         if show { select(t) } else { t.wake() }
         save()
+    }
+    /// Goes back to a conversation: to the tab it is still open in, or to a new one that picks it up.
+    func resume(_ c: Chat) {
+        sheet = nil
+        if let t = tabs.first(where: { $0.chat == c.id && !$0.isPrivate }) { if t.talk.isEmpty { t.recall(c) }; select(t) }
+        else { let t = WebTab(); t.recall(c); insert(t, after: nil, show: true) }
+        Task { try? await Task.sleep(for: .seconds(0.6)); seed = .chat; asking = true }
     }
     func select(_ t: WebTab) {
         let old = current

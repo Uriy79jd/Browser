@@ -59,7 +59,7 @@ struct Order {
         }
 
         // The app
-        if any("history", "show history", "show my history", "open history") { return order("Open history", "clock") { b.sheet = .library } }
+        if any("history", "show history", "show my history", "open history", "chat history", "our chats", "show our chats", "old chats", "show old chats", "past chats") { return order("Open history", "clock") { b.sheet = .library } }
         if any("downloads", "bookmarks", "show downloads", "show bookmarks", "open downloads", "open bookmarks", "show my bookmarks", "show my downloads") { let d = s.contains("download"); return order(d ? "Open downloads" : "Open bookmarks", d ? "arrow.down.circle" : "bookmark") { LibrarySheet.start = d ? .downloads : .bookmarks; b.sheet = .library } }
         if any("settings", "open settings") { return order("Open settings", "gearshape") { b.sheet = .settings } }
         if any("themes", "change theme", "change the theme", "change my theme", "theme store") { return order("Open the theme store", "paintpalette") { b.sheet = .themes } }
@@ -74,7 +74,7 @@ struct Order {
         if any("mute", "be quiet") { return order("Turn sounds off", "speaker.slash") { style.sounds = false } }
         if any("unmute") { return order("Turn sounds on", "speaker.wave.2") { style.sounds = true; Sounds.shared.keep() } }
         if any("clear history", "clear my history", "delete my history", "delete history") {
-            return order("Clear all history", "trash") { Task { if await Ask.confirm("Clear all history?", "Every page you've visited is removed from Wisp.", yes: "Clear") { lib.clear(since: nil); Sounds.shared.sweep() } } }
+            return order("Clear all history", "trash") { Task { if await Ask.confirm("Clear all history?", "Every page you've visited, and every chat with \(style.marvin), is removed from Wisp.", yes: "Clear") { lib.clear(since: nil); Sounds.shared.sweep() } } }
         }
         if !style.alone, any("wave", "spin", "dance", "do a trick", "jump") { return order("\(style.marvin), \(s)", "sparkles") { Marvin.shared.play(s == "wave" ? .wave : s == "spin" ? .spin : s == "jump" ? .hop : .dance) } }
 

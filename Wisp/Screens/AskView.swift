@@ -12,6 +12,8 @@ struct Turn: Identifiable, Equatable {
     var change: Change?                 // something he changed in the app
     var links: [Mind.Found] = []        // pages he found, on the web or in your history
     var looked = false
+    var snap: Snap?                     // a photo of who or what it is about
+    var page: URL?                      // the page you were on when you asked
     var done = false
 }
 
@@ -24,7 +26,10 @@ struct TurnView: View {
             Text(turn.ask).label(15, .semibold).foregroundStyle(.secondary).lineLimit(3)
             if turn.reply.isEmpty {
                 HStack(spacing: 10) { Pondering(); if !turn.doing.isEmpty { Text(turn.doing).label(15).foregroundStyle(.secondary).id(turn.doing).transition(.opacity) } }
-            } else { Prose(text: turn.reply) }
+            } else {
+                if let s = turn.snap { SnapView(snap: s) { open(s.page) }.transition(.opacity.combined(with: .scale(scale: 0.96, anchor: .topLeading))) }
+                Prose(text: turn.reply)
+            }
             if turn.done, !turn.worlds.isEmpty { ThemeChoices(ids: turn.worlds) }
             if turn.done, let c = turn.change { ChangeRow(change: c) }
             if turn.done, !turn.links.isEmpty {
@@ -47,8 +52,29 @@ struct TurnView: View {
                     Button { UIPasteboard.general.string = turn.reply; Sounds.shared.keep(); Browser.shared.toast = Toast("Copied", icon: "doc.on.doc") } label: { Label("Copy", systemImage: "doc.on.doc") }
                 }
                 .label(14, .medium).buttonStyle(.bordered).buttonBorderShape(.capsule).transition(.opacity)
+                Text("\(Style.shared.marvin) can make mistakes. He's not perfect.").label(12).foregroundStyle(.secondary).transition(.opacity).accessibilityIdentifier("mistakes")
             }
         }
+    }
+}
+
+/// A photo of who or what you asked about. It opens the page it came from.
+struct SnapView: View {
+    var snap: Snap
+    var open: () -> Void
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        Button { Sounds.shared.tap(); open() } label: {
+            Color.clear.frame(maxWidth: .infinity).frame(height: snap.tall ? 230 : 180)
+                .background { ZStack { Color.primary.opacity(0.07); AsyncImage(url: snap.image, transaction: Transaction(animation: .easeOut(duration: 0.35))) { p in if let i = p.image { i.resizable().scaledToFill().frame(maxHeight: .infinity, alignment: .top).transition(.opacity) } } } }
+                .clipShape(shape)
+                .overlay(alignment: .bottomLeading) {
+                    VStack(alignment: .leading, spacing: 1) { Text(snap.name).label(18, .semibold).lineLimit(1); if !snap.line.isEmpty { Text(snap.line.prefix(1).uppercased() + snap.line.dropFirst()).label(13).opacity(0.88).lineLimit(2) }; Text("Photo from Wikipedia").label(11).opacity(0.7) }
+                        .foregroundStyle(.white).multilineTextAlignment(.leading).padding(.horizontal, 14).padding(.bottom, 12).padding(.top, 34).frame(maxWidth: .infinity, alignment: .leading)
+                        .background(LinearGradient(colors: [.clear, .black.opacity(0.72)], startPoint: .top, endPoint: .bottom)).clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 22, bottomTrailingRadius: 22, style: .continuous))
+                }
+                .overlay { shape.strokeBorder(Color.primary.opacity(0.08)) }.contentShape(shape)
+        }.buttonStyle(Press()).accessibilityElement(children: .ignore).accessibilityLabel("Photo of \(snap.name). \(snap.line)").accessibilityAddTraits([.isImage, .isButton]).accessibilityIdentifier("snap")
     }
 }
 

@@ -1,6 +1,12 @@
 import SwiftUI
 import WebKit
 
+extension WebTab {
+    /// Picks a conversation back up.
+    func recall(_ c: Chat) { chat = c.id; talk = c.lines.map { l in var t = Turn(ask: l.ask); t.reply = l.reply; t.links = l.links; t.snap = l.snap; t.looked = l.looked; t.page = l.page; t.done = true; return t } }
+    func fresh() { talk = []; chat = UUID() }
+}
+
 struct Visit: Codable, Identifiable, Hashable { var id = UUID(); var url: URL; var title: String; var date: Date }
 struct Favorite: Codable, Identifiable, Hashable { var id = UUID(); var url: URL; var title: String; var onHome = true }
 
@@ -9,6 +15,7 @@ struct Favorite: Codable, Identifiable, Hashable { var id = UUID(); var url: URL
 final class Library {
     static let shared = Library()
     private(set) var visits: [Visit] = []
+    private(set) var chats: [Chat] = []
     var favorites: [Favorite] = [] { didSet { save("favorites", favorites) } }
     /// Sites where blocking is switched off, and page zoom by site.
     var open: Set<String> = [] { didSet { save("open", open) } }
@@ -20,7 +27,7 @@ final class Library {
     private init() {
         folder = URL.applicationSupportDirectory.appending(path: Demo.on ? "Demo" : "Library")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        visits = load("visits") ?? []
+        visits = load("visits") ?? []; chats = load("chats") ?? []
         favorites = load("favorites") ?? [
             Favorite(url: URL(string: "https://en.m.wikipedia.org")!, title: "Wikipedia"), Favorite(url: URL(string: "https://www.youtube.com")!, title: "YouTube"),
             Favorite(url: URL(string: "https://github.com")!, title: "GitHub"), Favorite(url: URL(string: "https://www.apple.com")!, title: "Apple"),
@@ -50,7 +57,20 @@ final class Library {
         saveSoon()
     }
     func remove(_ v: Visit) { visits.removeAll { $0.id == v.id }; saveSoon() }
-    func clear(since: Date?) { if let since { visits.removeAll { $0.date >= since } } else { visits = [] }; flush() }
+    func clear(since: Date?) { if let since { visits.removeAll { $0.date >= since }; chats.removeAll { $0.date >= since } } else { visits = []; chats = [] }; flush(); save("chats", chats) }
+
+    /// Keeps a conversation, or adds to it. Never from a private tab.
+    @MainActor func keep(_ t: WebTab) {
+        guard !t.isPrivate else { return }
+        let lines = t.talk.filter { $0.done && !$0.reply.isEmpty }.suffix(60).map { x in Chat.Line(ask: x.ask, reply: x.reply, links: x.links.map { .init(url: $0.url, title: $0.title) }, snap: x.snap, looked: x.looked, page: x.page) }
+        guard !lines.isEmpty else { return }
+        if let old = chats.first(where: { $0.id == t.chat }), old.lines == lines { return }
+        chats.removeAll { $0.id == t.chat }; chats.insert(Chat(id: t.chat, date: .now, lines: lines), at: 0)
+        if chats.count > 400 { chats.removeLast(chats.count - 400) }
+        save("chats", chats)
+    }
+    func remove(_ c: Chat) { chats.removeAll { $0.id == c.id }; save("chats", chats) }
+    func talks(_ q: String) -> [Chat] { let w = q.lowercased().split(separator: " "); return w.isEmpty ? chats : chats.filter { c in let hay = c.lines.map { $0.ask + " " + $0.reply }.joined(separator: " ").lowercased(); return w.allSatisfy { hay.contains($0) } } }
 
     func search(_ q: String, limit: Int = 200) -> [Visit] {
         let words = q.lowercased().split(separator: " ")
@@ -98,6 +118,7 @@ final class Library {
         let pages = [("https://en.m.wikipedia.org/wiki/Cumulus_cloud", "Cumulus cloud - Wikipedia", 0.2), ("https://www.nasa.gov/", "NASA", 1.0), ("https://github.com/", "GitHub", 2.0),
                      ("https://www.youtube.com/", "YouTube", 3.5), ("https://en.m.wikipedia.org/wiki/Aurora", "Aurora - Wikipedia", 26.0), ("https://www.apple.com/iphone/", "iPhone - Apple", 27.0),
                      ("https://news.ycombinator.com/", "Hacker News", 29.0), ("https://www.metoffice.gov.uk/", "Weather and climate - Met Office", 50.0)]
+        chats = [("Who made you?", "I was made by **Camren**, the creator of Wisp.", 0.6), ("Give me three names for a grey cat", "- Pebble\n- Ash\n- Smokey", 25.0)].map { Chat(id: UUID(), date: .now.addingTimeInterval(-$0.2 * 3600), lines: [.init(ask: $0.0, reply: $0.1)]) }
         visits = pages.map { Visit(url: URL(string: $0.0)!, title: $0.1, date: .now.addingTimeInterval(-$0.2 * 3600)) }
     }
 }

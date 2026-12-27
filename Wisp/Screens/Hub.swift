@@ -72,9 +72,13 @@ struct Hub: View {
             case .summary: go(.summary)
             case .selection(let s): explain(s)
             case .link(let u, let title): peek(u, title)
+            case .chat: withAnimation(.spring(duration: 0.45)) { talking = true }
             }
         }
-        .onDisappear { work?.cancel(); let m = Marvin.shared; m.thinking = false; m.scanning = false; m.pondering = false; m.interest = nil }
+        .onChange(of: tab.talk.filter(\.done).count) { _, _ in library.keep(tab) }
+        .onChange(of: tab.talk.last?.snap) { _, _ in library.keep(tab) }
+        .onChange(of: browser.seed) { _, s in if s == .chat { browser.seed = nil; withAnimation(.spring(duration: 0.45)) { talking = true } } }
+        .onDisappear { library.keep(tab); work?.cancel(); let m = Marvin.shared; m.thinking = false; m.scanning = false; m.pondering = false; m.interest = nil }
     }
 
     // MARK: Top
@@ -120,8 +124,9 @@ struct Hub: View {
     private var suggestions: [Mind.Idea] {
         if talking, let last = tab.talk.last {
             if !last.worlds.isEmpty { return ["Darker", "Brighter", "More colorful", "With water", "Surprise me"].map { .init(title: $0, ask: "taste:" + $0, icon: ["Darker": "moon", "Brighter": "sun.max", "More colorful": "paintpalette", "With water": "drop", "Surprise me": "shuffle"][$0]!) } }
-            if last.change != nil { return [] }
-            return last.done ? Mind.next : []
+            let new = Mind.Idea(title: "New chat", ask: "new:", icon: "square.and.pencil")
+            if last.change != nil { return [new] }
+            return last.done ? Mind.next + [new] : []
         }
         var out: [Mind.Idea] = []
         if !tab.talk.isEmpty { out.append(.init(title: "Back to our chat", ask: "chat:", icon: "bubble.left.and.text.bubble.right")) }
@@ -150,6 +155,7 @@ struct Hub: View {
 
     private func pick(_ i: Mind.Idea) {
         switch i.ask {
+        case "new:": library.keep(tab); Haptics.shared.soft(); work?.cancel(); withAnimation(.spring(duration: 0.45)) { talking = false; tab.fresh() }
         case "chat:": withAnimation(.spring(duration: 0.45)) { talking = true }
         case "picked:": explain(picked)
         case "theme:": offer(Taste.read("something calm and pretty theme", home: true)!, "Find me a theme")
@@ -286,23 +292,35 @@ struct Hub: View {
 
     private func go(_ t: Mind.Task, title: String? = nil, elsewhere: (@MainActor () async -> Article?)? = nil) {
         work?.cancel()
-        let tab = tab, before = tab.talk.filter(\.done).map { ($0.ask, $0.reply) }, turn = Turn(ask: title ?? t.title), m = Marvin.shared
+        var turn = Turn(ask: title ?? t.title); turn.page = tab.url
+        let tab = tab, said = tab.talk.filter(\.done), m = Marvin.shared, here = tab.url, id = turn.id
         withAnimation(.spring(duration: 0.45)) { tab.talk.append(turn); talking = true }
-        Haptics.shared.soft()
+        Haptics.shared.soft(); library.keep(tab)
         m.interest = nil; m.scanning = false; m.thinking = true
         work = Task {
-            @MainActor func change(_ f: (inout Turn) -> Void) { if let i = tab.talk.firstIndex(where: { $0.id == turn.id }) { f(&tab.talk[i]) } }
+            @MainActor func change(_ f: (inout Turn) -> Void) { if let i = tab.talk.firstIndex(where: { $0.id == id }) { f(&tab.talk[i]) } }
             @MainActor func say(_ s: String) { withAnimation(.easeOut(duration: 0.25)) { change { $0.doing = s } } }
             var page: Article?
-            if let elsewhere { say("Reading the link…"); page = await elsewhere() } else if tab.url != nil { if let article { page = article } else { page = await tab.read() } }
+            if let elsewhere { say("Reading the link…"); page = await elsewhere() } else if tab.url != nil { page = await tab.read(fresh: true) }        // as it is now, not as it was
             if elsewhere != nil, page == nil, !Task.isCancelled {
                 change { $0.reply = "That page wouldn't let me read it from here. Opening it should work."; $0.done = true }
                 m.thinking = false; m.play(.shrug); return
             }
-            let a = page ?? Article(title: "", by: "", site: "", lang: "", image: "", blocks: [])
-            var around = Surroundings(host: elsewhere == nil ? tab.host : "", notes: style.notes)
+            var a = page ?? Article(title: "", by: "", site: "", lang: "", image: "", blocks: [])
+            var around = Surroundings(host: elsewhere == nil ? tab.host : "", notes: style.notes), sight: Sight?, before = said.map { ($0.ask, $0.reply) }, clear = ""
+            if elsewhere == nil, here != nil {
+                sight = await tab.sight()
+                // A shop, a cart or an app: no article, but plenty on it.
+                if let s = sight, a.words < 90 || !s.goods.isEmpty && a.words < 250, s.lines.count > 3 {
+                    a = Article(title: a.title.isEmpty ? s.title : a.title, by: a.by, site: a.site, lang: a.lang, image: a.image, blocks: s.lines.enumerated().map { .init(t: "p", s: $1, i: $0) }); around.loose = true
+                }
+            }
             if case .question(let q) = t, elsewhere == nil {
-                let need = Need.read(q, page: page != nil), full = Mind.whole(q, after: before)
+                if let n = Mind.maker(q, name: style.marvin) ?? Mind.sum(q) { change { $0.reply = n; $0.done = true }; m.thinking = false; m.play(.aha); Sounds.shared.keep(); return }
+                let need = Need.read(q, page: page != nil || sight != nil), about = !need.isDisjoint(with: [.about, .page, .here])
+                // On another page now, so what was said about the last one doesn't count.
+                if about { before = said.filter { $0.page == here }.map { ($0.ask, $0.reply) } }
+                let full = about ? q : Mind.whole(q, after: before); clear = full
                 if need.contains(.notes) {
                     change { $0.reply = style.notes.isEmpty ? "Nothing yet. Tell me “remember that…” and I will, only on this phone." : "You asked me to remember:\n" + style.notes.map { "- " + $0 }.joined(separator: "\n"); $0.done = true }
                     m.thinking = false; m.play(style.notes.isEmpty ? .shrug : .aha); return
@@ -314,18 +332,34 @@ struct Hub: View {
                     change { $0.reply = been.pages.isEmpty ? "I couldn't find anything\(when) in your history that fits." : been.pages.count == 1 ? "I think it was this one\(when)." : "Here's what I found\(when)."; $0.links = been.pages.map { .init(url: $0.url, title: $0.title) }; $0.done = true }
                     m.thinking = false; m.play(been.pages.isEmpty ? .shrug : .aha); if !been.pages.isEmpty { Sounds.shared.keep() }; return
                 }
-                if page != nil { let s = await Gather.screen(tab); around.seen = s.seen; around.picked = s.picked }
+                if page != nil || sight != nil {
+                    let s = await Gather.screen(tab); around.picked = s.picked
+                    around.seen = around.loose || s.seen.count < 80 ? String((sight?.screen ?? []).joined(separator: "\n").prefix(1100)) : s.seen
+                    around.sight = sight.map { $0.goods.isEmpty ? "" : $0.brief } ?? ""
+                }
+                if let s = sight, Deal.asked(q), about || Mind.terms(q).filter({ !["good", "bad", "deal", "price", "fair", "worth", "cheaper", "expensive", "buy", "right", "better", "best", "value", "get"].contains($0) }).isEmpty {
+                    let goods = Array(s.goods.filter { $0.price != nil }.prefix(3))
+                    if !goods.isEmpty {
+                        guard style.lookups else { change { $0.reply = "It's \(Deal.money(goods[0].price!, goods[0].sign)) here. I can't compare it, because looking things up is turned off in Customize."; $0.done = true }; m.thinking = false; m.play(.shrug); return }
+                        say(goods.count == 1 ? "Checking what others charge…" : "Checking \(goods.count) things in your cart…")
+                        var deals: [Deal] = []
+                        for g in goods { deals.append(await Deal.check(g, besides: tab.host)); if Task.isCancelled { return } }
+                        let known = deals.contains { $0.verdict != .unsure }
+                        withAnimation(.spring) { change { t in t.reply = Deal.words(deals); t.links = Array(deals.flatMap(\.others).prefix(5)).map { .init(url: $0.page.url, title: "\(Deal.money($0.price)) · \($0.page.title)") }; t.looked = !t.links.isEmpty; t.done = true } }
+                        m.thinking = false; m.play(known ? .aha : .shrug); Sounds.shared.keep(); Haptics.shared.double(); return
+                    }
+                    if about, !s.lines.contains(where: { $0.contains("$") || $0.contains("£") || $0.contains("€") }) { change { $0.reply = "I can't see a price on this page yet. Open the product, or let the page finish loading, and ask me again."; $0.done = true }; m.thinking = false; m.play(.shrug); return }
+                }
                 if need.contains(.tabs) { say("Looking through your tabs…"); around.tabs = await Gather.tabs(except: tab) }
-                let unsaid = page == nil || !Mind.covers(a, full)
-                if let n = Mind.sum(q) { change { $0.reply = n; $0.done = true }; m.thinking = false; m.play(.aha); Sounds.shared.keep(); return }
-                if style.lookups, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || unsaid, !q.hasPrefix("Say that again"), !q.hasPrefix("Tell me more") {
+                let unsaid = page == nil && sight == nil || !Mind.covers(a, full), subject = about ? sight?.subject ?? a.title : ""
+                if style.lookups, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || unsaid && (!about || Mind.facty(q)), !q.hasPrefix("Say that again") {
                     // He works out what you mean, and what to search for, before he goes looking.
                     say("Thinking about it…")
-                    let plan = await Mind.plan(q, after: before, page: page == nil ? "" : a.title, now: around.now)
+                    let plan = await Mind.plan(q, after: before, page: about ? sight.map { $0.brief + "\n" + $0.screen.prefix(12).joined(separator: "\n") } ?? a.title : "", subject: subject, now: around.now)
                     guard !Task.isCancelled else { return }
-                    around.meaning = plan.meaning
+                    around.meaning = plan.meaning; if !plan.meaning.isEmpty { clear = plan.meaning }
                     if let first = plan.searches.first {
-                        say("Looking up “\(first.count > 34 ? String(first.prefix(32)) + "…" : first)”"); around.web = await Gather.web(plan.searches)
+                        say("Looking up “\(first.count > 34 ? String(first.prefix(32)) + "…" : first)”"); around.web = await Gather.web(plan.searches, most: 6).filter { Mind.fits($0, plan.searches + [clear]) }.prefix(4).map { $0 }
                     }
                 }
                 guard !Task.isCancelled else { return }
@@ -341,7 +375,12 @@ struct Hub: View {
             guard !Task.isCancelled else { return }
             m.thinking = false; m.scanning = false
             withAnimation(.spring) { change { $0.done = true } }
-            let said = tab.talk.first { $0.id == turn.id }?.reply.lowercased() ?? ""
+            let reply = tab.talk.first { $0.id == id }?.reply ?? "", said = reply.lowercased()
+            // Who or what it turned out to be, to look at.
+            if case .question(let q) = t, elsewhere == nil, !around.web.isEmpty, Mind.pictured(clear.isEmpty ? q : clear) {
+                let names = [Mind.named(reply), Mind.named(clear), around.web.first { Address.display($0.url).contains("wikipedia") }.map { $0.title.replacingOccurrences(of: " - Wikipedia", with: "") }].compactMap { $0 }
+                Task { for n in names.prefix(3) { if let s = await Scout.snap(n), Mind.shows(s, reply + " " + clear) { withAnimation(.spring(duration: 0.5)) { change { $0.snap = s } }; library.keep(tab); break } } }
+            }
             m.play(["doesn't say", "does not say", "doesn't mention", "not sure", "couldn't find", "can't find", "doesn't seem to"].contains { said.prefix(160).contains($0) } ? .shrug : .aha); Sounds.shared.keep(); Haptics.shared.double()
         }
     }

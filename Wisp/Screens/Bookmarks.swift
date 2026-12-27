@@ -18,6 +18,20 @@ struct SiteTile: View {
     }
 }
 
+/// A site's own color: its icon, enormous and out of focus, over a little of the theme's. White and grey icons still come out warm that way.
+struct SiteWash: View {
+    var url: URL?
+    var strength = 0.42
+    var body: some View {
+        let a = Style.shared.accent
+        ZStack {
+            Rectangle().fill(Color(uiColor: .secondarySystemBackground))
+            LinearGradient(colors: [a.opacity(0.26), a.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            GeometryReader { g in if let i = Icons.shared.icon(url) { let d = max(g.size.width, g.size.height) * 1.1; Image(uiImage: i).resizable().scaledToFill().frame(width: d, height: d).blur(radius: d * 0.18).saturation(1.5).opacity(strength).position(x: g.size.width * 0.62, y: g.size.height * 0.3) } }
+        }.clipped().allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 /// Your bookmarks as cards, each washed in its own site's colors.
 struct Bookmarks: View {
     var find: String
@@ -64,7 +78,7 @@ struct Bookmarks: View {
                 Text(Address.display(f.url)).label(13).lineLimit(1).foregroundStyle(Color.primary.opacity(0.62)).padding(.top, 1)
             }
             .padding(15).frame(maxWidth: .infinity, alignment: .leading).frame(height: 142)
-            .background { wash(f) }.clipShape(shape)
+            .background { SiteWash(url: f.url) }.clipShape(shape)
             .overlay { shape.strokeBorder(over == f.id ? AnyShapeStyle(style.accent) : AnyShapeStyle(Color.primary.opacity(0.07)), lineWidth: over == f.id ? 3 : 1) }
             .contentShape(shape)
         }
@@ -82,14 +96,6 @@ struct Bookmarks: View {
             Button("Remove", systemImage: "trash", role: .destructive) { remove(f) }
         }
         .accessibilityElement(children: .contain).accessibilityIdentifier("bookmark-card")
-    }
-    /// The icon itself, enormous and out of focus, over a little of the theme's color. White and grey icons still get a warm card that way.
-    private func wash(_ f: Favorite) -> some View {
-        ZStack {
-            Rectangle().fill(Color(uiColor: .secondarySystemBackground))
-            LinearGradient(colors: [style.accent.opacity(0.26), style.accent.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            if let i = Icons.shared.icon(f.url) { Image(uiImage: i).resizable().scaledToFill().frame(width: 190, height: 190).blur(radius: 34).saturation(1.5).opacity(0.42).offset(x: 34, y: -46) }
-        }.allowsHitTesting(false).accessibilityHidden(true)
     }
     private func rename(_ f: Favorite) { name = f.title; renaming = f }
     private func remove(_ f: Favorite) { Sounds.shared.close(); Haptics.shared.tick(); withAnimation(.spring(duration: 0.4)) { library.favorites.removeAll { $0.id == f.id } } }

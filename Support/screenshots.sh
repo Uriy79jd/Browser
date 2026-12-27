@@ -47,6 +47,8 @@ one)      # everything that matters just now, on a single phone
   shot n-marks 7 -demo library -part bookmarks -many 1 -world lagoon
   shot n-marksdark 7 -demo library -part bookmarks -many 1 -world moonsea
   shot n-hub 7 -demo hub -world lagoon
+  shot n-talked 9 -demo talked -world milkyway
+  shot n-history 7 -demo library -world milkyway
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks
   cp shots/* "$OUT/"; send looks
@@ -55,7 +57,7 @@ one)      # everything that matters just now, on a single phone
   xcrun simctl terminate "$ID" com.camren.wisp || true
   cp shots/* "$OUT/"; send shots
   xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
-  ui testOff; ui testPull; ui testBookmarks; ui testMarvinDoes; kill -INT $REC; wait $REC || true
+  ui testChats; ui testOff; ui testBookmarks; ui testMarvinDoes; kill -INT $REC; wait $REC || true
   avconvert --source /tmp/store.mp4 --output "$OUT/store.mp4" --preset Preset960x540 --replace || true; ls -la /tmp/store.mp4 "$OUT/store.mp4"; send store ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app

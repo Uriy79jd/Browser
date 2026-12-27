@@ -376,6 +376,10 @@ struct RootView: View {
         case "themes": browser.sheet = .themes
         case "panel": browser.sheet = .panel
         case "hub": after(3) { browser.asking = true }
+        case "talked":        // a conversation from this morning, picked up again
+            let tower = Snap(name: "Eiffel Tower", line: "tower in Paris, France", image: URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/500px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg")!, page: URL(string: "https://en.wikipedia.org/wiki/Eiffel_Tower")!, tall: true)
+            let c = Library.shared.chats.first ?? Chat(id: UUID(), date: .now, lines: [.init(ask: "What is the Eiffel Tower?", reply: "The **Eiffel Tower** is an iron lattice tower in Paris, France. It is named after the engineer Gustave Eiffel, whose company built it from 1887 to 1889.", links: [.init(url: tower.page, title: "Eiffel Tower - Wikipedia")], snap: tower, looked: true)])
+            after(3) { browser.resume(c) }
         case "poke":        // tapped until he falls over, then made up with
             after(5) { for _ in 0..<13 { marvin.poke(CGPoint(x: 0, y: 0)); try? await Task.sleep(for: .milliseconds(420)) }; try? await Task.sleep(for: .seconds(9)); marvin.pet() }
         case "customize": browser.sheet = .customize

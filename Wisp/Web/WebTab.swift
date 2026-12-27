@@ -60,6 +60,8 @@ final class WebTab: NSObject, Identifiable {
     @ObservationIgnored private var home: CGFloat?       // where the page sits when it is at its top
     @ObservationIgnored private var refresh = 0
     var article: Article?
+    @ObservationIgnored private(set) var frames: [(info: WKFrameInfo, area: Double)] = []        // other sites' pages embedded in this one
+    @ObservationIgnored var chat = UUID()       // which conversation this is, in your history
     var playing = false             // sound or video is running
     @ObservationIgnored private(set) var web: WKWebView?
     @ObservationIgnored var saved: Data?
@@ -343,8 +345,8 @@ final class WebTab: NSObject, Identifiable {
         }
     }
 
-    func read() async -> Article? {
-        if let article { return article }
+    func read(fresh: Bool = false) async -> Article? {
+        if let article, !fresh { return article }
         guard let web, let s = try? await web.evaluateJavaScript(Scripts.read, in: nil, contentWorld: Scripts.world) as? String,
               let a = try? JSONDecoder().decode(Article.self, from: Data(s.utf8)) else { return nil }
         let named = a.tidy(url)
@@ -362,8 +364,11 @@ final class WebTab: NSObject, Identifiable {
         }
     }
 
-    fileprivate func heard(_ m: [String: Any]) {
+    fileprivate func heard(_ m: [String: Any], _ frame: WKFrameInfo) {
         switch m["kind"] as? String {
+        case "frame":
+            frames.removeAll { $0.info.request.url == frame.request.url }
+            if let a = m["area"] as? Double, a > 40_000 { frames.append((frame, a)); if frames.count > 6 { frames.removeFirst() } }
         case "ready":
             look(); look(after: 0.5)
             if let u = web?.url { Icons.shared.hint(u, m["icons"] as? [String] ?? []) }
@@ -400,7 +405,7 @@ final class PageMessages: NSObject, WKScriptMessageHandler {
     static let shared = PageMessages()
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let web = message.webView, let body = message.body as? [String: Any] else { return }
-        Browser.shared.tabs.first { $0.web === web }?.heard(body)
+        Browser.shared.tabs.first { $0.web === web }?.heard(body, message.frameInfo)
     }
 }
 
@@ -455,7 +460,7 @@ extension WebTab: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) { failure = nil; committed = false }
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-        committed = true; stopped = 0; article = nil; playing = false
+        committed = true; stopped = 0; article = nil; frames = []; playing = false
         if refreshing { let mine = refresh; Task { try? await Task.sleep(for: .seconds(0.6)); if refresh == mine { settle() } } }
         if Browser.shared.currentID == id { Marvin.shared.listening = false }
         secure = webView.hasOnlySecureContent || webView.url?.scheme == "https"

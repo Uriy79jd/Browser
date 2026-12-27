@@ -9,6 +9,7 @@ struct LibrarySheet: View {
     static var start = Part.history
     @State private var part = { let p = Self.start; Self.start = .history; return p }()
     @State private var editing = false
+    @State private var talksOnly = false
     @State private var find = ""
     @State private var library = Library.shared
     @State private var downloads = Downloads.shared
@@ -29,7 +30,7 @@ struct LibrarySheet: View {
             .navigationTitle(part.rawValue).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } }
-                if part == .history, !library.visits.isEmpty { ToolbarItem(placement: .primaryAction) { Button("Clear") { clearing = true } } }
+                if part == .history, !library.visits.isEmpty || !library.chats.isEmpty { ToolbarItem(placement: .primaryAction) { Button("Clear") { clearing = true } } }
             }
         }
         .onChange(of: part) { _, p in Sounds.shared.tap(); Haptics.shared.tick(); find = ""; editing = false }
@@ -44,21 +45,48 @@ struct LibrarySheet: View {
     private func clear(_ since: Date?) { Sounds.shared.sweep(); Sounds.shared.close(); withAnimation(.spring) { library.clear(since: since) } }
     private func open(_ u: URL) { dismiss(); let b = Browser.shared; if !b.isHome { b.insert(WebTab(isPrivate: b.isPrivate), after: b.current, show: true) }; b.go(u) }
 
+    /// Pages you visited and conversations with Marvin, side by side in the order they happened.
+    private enum Past: Identifiable {
+        case page(Visit), chat(Chat)
+        var id: UUID { switch self { case .page(let v): v.id; case .chat(let c): c.id } }
+        var date: Date { switch self { case .page(let v): v.date; case .chat(let c): c.date } }
+    }
     private var history: some View {
-        let list = library.search(find), days = Dictionary(grouping: list) { Calendar.current.startOfDay(for: $0.date) }
+        let chats = Style.shared.here ? library.talks(find).map(Past.chat) : [], list = (talksOnly ? [] : library.search(find).map(Past.page)) + chats
+        let days = Dictionary(grouping: list) { Calendar.current.startOfDay(for: $0.date) }
         return List {
+            if Style.shared.here, !library.chats.isEmpty {
+                HStack(spacing: 8) { filter("Everything", !talksOnly) { talksOnly = false }; filter("Chats with \(Style.shared.marvin)", talksOnly) { talksOnly = true } }.listRowSeparator(.hidden).listRowInsets(.init(top: 4, leading: 18, bottom: 4, trailing: 18)).listRowBackground(Color.clear)
+            }
             ForEach(days.keys.sorted(by: >), id: \.self) { d in
                 Section(day(d)) {
-                    ForEach(days[d]!) { v in
-                        Button { open(v.url) } label: { entry(v.url, v.title, Address.short(v.url), v.date.formatted(date: .omitted, time: .shortened)) }
-                            .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { library.remove(v) } } }
-                            .contextMenu { Button("Copy link", systemImage: "link") { UIPasteboard.general.url = v.url }; Button("Bookmark", systemImage: "bookmark") { library.toggleFavorite(v.url, title: v.title) } }
+                    ForEach(days[d]!.sorted { $0.date > $1.date }) { p in
+                        switch p {
+                        case .page(let v):
+                            Button { open(v.url) } label: { entry(v.url, v.title, Address.short(v.url), v.date.formatted(date: .omitted, time: .shortened)) }
+                                .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { library.remove(v) } } }
+                                .contextMenu { Button("Copy link", systemImage: "link") { UIPasteboard.general.url = v.url }; Button("Bookmark", systemImage: "bookmark") { library.toggleFavorite(v.url, title: v.title) } }
+                        case .chat(let c):
+                            Button { dismiss(); Browser.shared.resume(c) } label: { talk(c) }.accessibilityIdentifier("chat-row")
+                                .swipeActions { Button("Delete", systemImage: "trash", role: .destructive) { withAnimation { library.remove(c) } } }
+                        }
                     }
                 }
             }
         }
-        .searchable(text: $find, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search history")
-        .overlay { if list.isEmpty { ContentUnavailableView(find.isEmpty ? "No history yet" : "Nothing matches", systemImage: "clock", description: Text(find.isEmpty ? "Pages you visit will be listed here." : "Try fewer words.")) } }
+        .searchable(text: $find, placement: .navigationBarDrawer(displayMode: .always), prompt: Style.shared.here ? "Search pages and chats" : "Search history")
+        .overlay { if list.isEmpty { ContentUnavailableView(find.isEmpty ? "No history yet" : "Nothing matches", systemImage: "clock", description: Text(find.isEmpty ? "Pages you visit\(Style.shared.here ? " and chats with \(Style.shared.marvin)" : "") will be listed here." : "Try fewer words.")) } }
+    }
+    private func filter(_ title: String, _ on: Bool, _ f: @escaping () -> Void) -> some View {
+        Button { Sounds.shared.tap(); Haptics.shared.tick(); withAnimation(.spring(duration: 0.35)) { f() } } label: { Text(title).label(15, .medium).foregroundStyle(on ? Style.shared.onAccent : Color.primary).padding(.horizontal, 15).frame(height: 36).background(on ? AnyShapeStyle(Style.shared.accent) : AnyShapeStyle(.quaternary), in: .capsule).contentShape(.capsule) }.buttonStyle(Press()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+    private func talk(_ c: Chat) -> some View {
+        HStack(spacing: 13) {
+            Face(size: 25).foregroundStyle(Style.shared.onAccent).frame(width: 34, height: 34).background(Style.shared.accent, in: .rect(cornerRadius: 10, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) { Text(c.title).label(17).lineLimit(1); Text(c.last).label(13).foregroundStyle(Color.secondary).lineLimit(1) }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 2) { Text(c.date.formatted(date: .omitted, time: .shortened)).label(13).monospacedDigit(); if c.lines.count > 1 { Text("\(c.lines.count) questions").label(11) } }.foregroundStyle(Color.secondary)
+        }.foregroundStyle(Color.primary).contentShape(.rect)
     }
     private var bookmarks: some View {
         Bookmarks(find: find, open: open, editing: $editing)

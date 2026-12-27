@@ -19,7 +19,7 @@ enum Scripts {
       const on = new Set();
       const media = () => { for (const v of [...on]) if (!v.isConnected && v.paused) on.delete(v); send({ kind: 'media', on: on.size > 0 }); };
       for (const n of ['playing', 'pause', 'ended', 'emptied']) document.addEventListener(n, (e) => { const v = e.target; if (!v || v.paused === undefined) return; if (n === 'playing' && !v.muted) on.add(v); else on.delete(v); media(); }, true);
-      if (!top) return;
+      if (!top) { const say = () => send({ kind: 'frame', area: innerWidth * innerHeight }); addEventListener('load', () => { say(); setTimeout(say, 2500); }); return; }
       const icons = () => [...document.querySelectorAll('link[rel~="apple-touch-icon"],link[rel="apple-touch-icon-precomposed"],link[rel~="icon"]')]
         .map(l => ({ h: l.href, s: (l.rel.includes('apple') ? 180 : parseInt((l.sizes && l.sizes.value) || '16') || 16) }))
         .sort((a, b) => b.s - a.s).map(x => x.h).slice(0, 4);
@@ -44,18 +44,31 @@ enum Scripts {
     static let dark = """
     (() => {
       if (document.getElementById('wisp-dark')) return;
-      const lum = (c) => { const m = (c || '').match(/[\\d.]+/g); if (!m || (m.length > 3 && +m[3] < 0.1)) return null; return (0.3 * m[0] + 0.59 * m[1] + 0.11 * m[2]) / 255; };
+      const lum = (c) => { const m = (c || '').match(/[\\d.]+/g); if (!m || (m.length > 3 && +m[3] < 0.6)) return null; return (0.3 * m[0] + 0.59 * m[1] + 0.11 * m[2]) / 255; };
+      // Parts that were dark all along, like a black header, are turned back, or they would come out white.
+      const keep = () => {
+        if (!document.getElementById('wisp-dark') || !document.body) return;
+        let n = 0; const W = innerWidth;
+        for (const e of document.body.querySelectorAll('header,footer,nav,section,aside,main,div,form,ul,button,a')) {
+          if (++n > 2500) break; if (e.classList.contains('wisp-keep')) { const v = lum(getComputedStyle(e).backgroundColor); if (v === null || v > 0.5) e.classList.remove('wisp-keep'); continue; }
+          const v = lum(getComputedStyle(e).backgroundColor); if (v === null || v >= 0.36) continue;
+          const r = e.getBoundingClientRect(); if (r.width < W * 0.2 || r.height < 26 || e.parentElement.closest('.wisp-keep')) continue;
+          e.classList.add('wisp-keep');
+        }
+      };
       const add = () => {
         const b = document.body ? lum(getComputedStyle(document.body).backgroundColor) : null, h = lum(getComputedStyle(document.documentElement).backgroundColor);
         const v = b ?? h ?? 1; if (v < 0.4) return;
         const s = document.createElement('style'); s.id = 'wisp-dark';
-        s.textContent = 'html{filter:invert(0.92) hue-rotate(180deg);background:#fff!important}img,video,picture,canvas,iframe,embed,object,svg image,[style*="background-image"]{filter:invert(1) hue-rotate(180deg)}';
-        document.documentElement.appendChild(s);
+        s.textContent = 'html{filter:invert(0.92) hue-rotate(180deg);background:#fff!important}img,video,picture,canvas,iframe,embed,object,svg image,[style*="background-image"]{filter:invert(1) hue-rotate(180deg)}picture img{filter:none}.wisp-keep{filter:invert(1) hue-rotate(180deg)}.wisp-keep :is(img,video,picture,canvas,iframe,embed,object,svg image,[style*="background-image"]){filter:none}';
+        document.documentElement.appendChild(s); keep();
+        let t = 0; const later = () => { clearTimeout(t); t = setTimeout(keep, 500); };
+        window.__wispKeep = new MutationObserver(later); window.__wispKeep.observe(document.body, { childList: true, subtree: true }); addEventListener('load', later);
       };
       if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
     })();
     """
-    static let undark = "document.getElementById('wisp-dark')?.remove()"
+    static let undark = "document.getElementById('wisp-dark')?.remove(); window.__wispKeep?.disconnect(); document.querySelectorAll('.wisp-keep').forEach(e => e.classList.remove('wisp-keep'))"
 
     /// Finds the main text of a page and returns it as blocks. Also remembers the elements, so an answer can point at one.
     static let read = """

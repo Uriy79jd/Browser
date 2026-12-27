@@ -9,6 +9,8 @@ struct Surroundings: Sendable {
     var tabs: [Mind.Found] = []         // other open tabs
     var web: [Mind.Found] = []          // looked up just now
     var notes: [String] = []
+    var sight = ""                      // what is for sale here, and what it costs
+    var loose = false                   // the text came from the whole page, so an answer can't point at one part of it
     var meaning = ""                    // the question again, so that it makes sense by itself
     var now = Date.now
 }
@@ -16,7 +18,7 @@ struct Surroundings: Sendable {
 /// What a question is really about. Decided here, on the phone, before anything is gathered.
 struct Need: OptionSet, Sendable {
     let rawValue: Int
-    static let tabs = Need(rawValue: 1), past = Need(rawValue: 2), here = Need(rawValue: 4), page = Need(rawValue: 8), web = Need(rawValue: 16), notes = Need(rawValue: 32)
+    static let tabs = Need(rawValue: 1), past = Need(rawValue: 2), here = Need(rawValue: 4), page = Need(rawValue: 8), web = Need(rawValue: 16), notes = Need(rawValue: 32), about = Need(rawValue: 64)
 
     static func read(_ question: String, page has: Bool) -> Need {
         let s = " " + question.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "'" } + " "
@@ -27,7 +29,9 @@ struct Need: OptionSet, Sendable {
         if any(["i read", "i was reading", "i saw", "i looked at", "i visited", "was i reading", "did i read", "did i visit", "did i look at", "was i looking at", "my history", "i was on", "been reading", "been looking at"]) { n.insert(.past) }
         if any(["yesterday", "last night", "earlier today", "this morning", "last week"]), any(["i", "my", "me", "page", "site", "article"]) { n.insert(.past) }
         if has, any(["this part", "this section", "this paragraph", "this bit", "on screen", "on my screen", "right here", "what am i looking at", "where i am", "this sentence", "this chart", "this table"]) { n.insert(.here) }
-        if has, any(["this page", "the page", "this article", "the article", "this site", "this website", "the author", "this story", "this post", "this recipe", "this product", "it say", "they say", "here"]) { n.insert(.page) }
+        if has, any(["this page", "the page", "this article", "the article", "this site", "this website", "the author", "this story", "this post", "this recipe", "it say", "they say"]) { n.insert(.page) }
+        // "This" is whatever they are looking at.
+        if has, !n.contains(.page), any(["this", "these", "here", "my cart", "the cart", "my bag", "my basket", "in the cart", "the price"]), !any(["this year", "this week", "this month", "this morning", "this weekend", "this time", "this day", "these days"]) { n.insert(.about) }
         if any(["look up", "search the web", "search online", "on the web", "online", "google it", "find out", "latest", "news about"]) { n.insert(.web) }
         return n
     }
@@ -37,6 +41,7 @@ extension Mind {
     /// A short follow-up means nothing alone, so it borrows the subject of what came before.
     static func whole(_ q: String, after before: [(String, String)]) -> String {
         guard let last = before.last else { return q }
+        let clear = resolve(q, before); if clear != q { return clear }
         let s = " " + q.lowercased() + " ", t = terms(q)
         let leans = [" it ", " its ", " he ", " she ", " they ", " them ", " his ", " her ", " that ", " those ", " this one ", " what about ", " how about ", " and ", " else ", " more ", " why ", " so "].contains { s.contains($0) }
         return t.count < 2 || (leans && t.count < 5) ? last.0 + " " + q : q
@@ -113,7 +118,7 @@ enum Gather {
         return out
     }
     /// Several searches at once, and the best few pages of all of them, read.
-    static func web(_ asks: [String]) async -> [Mind.Found] {
+    static func web(_ asks: [String], most: Int = 4) async -> [Mind.Found] {
         var lists: [Int: [Mind.Found]] = [:]
         await withTaskGroup(of: (Int, [Mind.Found]).self) { g in
             for (i, q) in asks.prefix(3).enumerated() { g.addTask { (i, await Scout.search(q)) } }
@@ -124,9 +129,9 @@ enum Gather {
         for n in 0..<6 { for i in lists.keys.sorted() where lists[i]!.count > n { let f = lists[i]![n]; if seen.insert(f.url).inserted { all.append(f) } } }
         var got: [URL: Mind.Found] = [:]
         await withTaskGroup(of: Mind.Found?.self) { g in
-            for f in all.prefix(asks.count > 1 ? 8 : 6) { g.addTask { await Scout.read(f) ?? (f.text.count > 60 ? f : nil) } }        // what the search itself said still counts when a page won't open
+            for f in all.prefix(most > 4 ? 13 : asks.count > 1 ? 8 : 6) { g.addTask { await Scout.read(f) ?? (f.text.count > 60 ? f : nil) } }        // what the search itself said still counts when a page won't open
             for await r in g { if let r { got[r.url] = r } }
         }
-        return Array(all.compactMap { got[$0.url] }.prefix(4))
+        return Array(all.compactMap { got[$0.url] }.prefix(most))
     }
 }

@@ -156,6 +156,15 @@ final class FlowTests: XCTestCase {
             app.buttons["Close"].firstMatch.tap(); sleep(2); save("t82-\(id)-off"); XCTAssertTrue(app.staticTexts["Search"].exists, "off, so the bar no longer says ask")
         }
     }
+    /// Asking, finding it in history, and going back to it.
+    func testChats() {
+        let app = launch("-demo", "home", "-world", "milkyway"); XCTAssertTrue(app.buttons["Menu"].waitForExistence(timeout: 30)); sleep(2); app.buttons["Menu"].tap()
+        let ask = any(app, "ask"); XCTAssertTrue(ask.waitForExistence(timeout: 8)); ask.tap(); ask.typeText("Who made you?\n")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Camren'")).firstMatch.waitForExistence(timeout: 12)); XCTAssertTrue(any(app, "mistakes").waitForExistence(timeout: 5)); save("t90-made")
+        ask.tap(); ask.typeText("What is the Eiffel Tower?\n"); XCTAssertTrue(any(app, "snap").waitForExistence(timeout: 45), "a photo of it"); sleep(3); save("t91-photo")
+        app.buttons["Done talking"].tap(); sleep(1); app.buttons["Library"].tap(); let row = any(app, "chat-row"); XCTAssertTrue(row.waitForExistence(timeout: 8)); sleep(1); save("t92-history")
+        row.tap(); XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Camren'")).firstMatch.waitForExistence(timeout: 10), "the conversation is back"); sleep(1); save("t93-back")
+    }
     func testBookmarks() {
         let app = launch("-demo", "library", "-part", "bookmarks", "-many", "1", "-world", "lagoon"), cards = app.descendants(matching: .any).matching(identifier: "bookmark-card")
         XCTAssertTrue(app.staticTexts["Spotify"].waitForExistence(timeout: 30)); sleep(5); save("t87-bookmarks"); XCTAssertGreaterThan(cards.count, 5)
