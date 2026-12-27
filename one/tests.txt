@@ -4,3 +4,7 @@ Test Case '-[WispUITests.FlowTests testChats]' failed (172.485 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 08:28:04.833.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 08:28:04.841.
 Test Suite 'Selected tests' failed at 2026-12-27 08:28:04.842.
+Test Case '-[WispUITests.FlowTests testOff]' passed (147.969 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 08:32:35.079.
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 08:32:35.086.
+Test Suite 'Selected tests' passed at 2026-12-27 08:32:35.087.
