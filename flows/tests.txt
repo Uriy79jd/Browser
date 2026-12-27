@@ -2,3 +2,8 @@ Test Case '-[WispUITests.FlowTests testPanel]' passed (138.842 seconds).
 Test Suite 'FlowTests' passed at 2026-12-27 08:21:07.725.
 Test Suite 'WispUITests.xctest' passed at 2026-12-27 08:21:07.731.
 Test Suite 'Selected tests' passed at 2026-12-27 08:21:07.732.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:184: error: -[WispUITests.FlowTests testPull] : XCTAssertTrue failed - these pulls did nothing: ["0.5,0.86"]
+Test Case '-[WispUITests.FlowTests testPull]' failed (220.332 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 08:29:02.696.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 08:29:02.711.
+Test Suite 'Selected tests' failed at 2026-12-27 08:29:02.712.
