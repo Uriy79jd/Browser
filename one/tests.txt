@@ -1,0 +1,7 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:152: error: -[WispUITests.FlowTests testOff] : XCTAssertEqual failed: ("Optional("1")") is not equal to ("Optional("0")") - the switch has to turn him off
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:152: error: -[WispUITests.FlowTests testOff] : XCTAssertFalse failed
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:156: error: -[WispUITests.FlowTests testOff] : XCTAssertEqual failed: ("Optional("1")") is not equal to ("Optional("0")")
+Test Case '-[WispUITests.FlowTests testOff]' failed (118.305 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 06:44:04.214.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:44:04.219.
+Test Suite 'Selected tests' failed at 2026-12-27 06:44:04.219.
