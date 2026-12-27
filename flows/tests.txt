@@ -1,37 +1,4 @@
-Test Case '-[WispUITests.FlowTests testPanel]' passed (155.431 seconds).
-Test Suite 'FlowTests' passed at 2026-12-27 06:36:42.930.
-Test Suite 'WispUITests.xctest' passed at 2026-12-27 06:36:42.953.
-Test Suite 'Selected tests' passed at 2026-12-27 06:36:42.956.
-Test Case '-[WispUITests.FlowTests testPull]' passed (184.002 seconds).
-Test Suite 'FlowTests' passed at 2026-12-27 06:41:10.858.
-Test Suite 'WispUITests.xctest' passed at 2026-12-27 06:41:10.882.
-Test Suite 'Selected tests' passed at 2026-12-27 06:41:10.963.
-Test Case '-[WispTests.WispTests testAddresses]' passed (0.035 seconds).
-ANSWER gemini Optional(Wisp.Brain.Trouble.key)
-ANSWER chatgpt Optional(Wisp.Brain.Trouble.key)
-ANSWER claude Optional(Wisp.Brain.Trouble.key)
-Test Case '-[WispTests.WispTests testBrainsAnswer]' passed (1.164 seconds).
-Test Case '-[WispTests.WispTests testBrain]' passed (0.187 seconds).
-Test Case '-[WispTests.WispTests testContext]' passed (0.008 seconds).
-Test Case '-[WispTests.WispTests testControl]' passed (0.026 seconds).
-Test Case '-[WispTests.WispTests testFilters]' passed (0.003 seconds).
-Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.003 seconds).
-Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.129 seconds).
-Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.021 seconds).
-Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
-Test Case '-[WispTests.WispTests testPageEdges]' passed (7.716 seconds).
-Test Case '-[WispTests.WispTests testPanel]' passed (0.039 seconds).
-Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.192 seconds).
-Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.006 seconds).
-Test Case '-[WispTests.WispTests testRawPages]' passed (0.009 seconds).
-ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
-Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (3.990 seconds).
-Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.010 seconds).
-Test Case '-[WispTests.WispTests testTaste]' passed (0.006 seconds).
-Test Case '-[WispTests.WispTests testThemes]' passed (0.099 seconds).
-Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.003 seconds).
-Test Suite 'WispTests' passed at 2026-12-27 06:42:47.223.
-Test Suite 'WispTests.xctest' passed at 2026-12-27 06:42:47.224.
-Test Suite 'Selected tests' passed at 2026-12-27 06:42:47.224.
-2026-12-27 06:42:47.425037+0000 Wisp[9755:38281] [ProcessSuspension] 0x17de38600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10414, error: (null)
-2026-12-27 06:42:48.576020+0000 Wisp[9755:38277] [ProcessSuspension] 0x17de380c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=10350, error: (null)
+Test Case '-[WispUITests.FlowTests testPanel]' passed (160.260 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 07:19:03.860.
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 07:19:03.884.
+Test Suite 'Selected tests' passed at 2026-12-27 07:19:03.885.
