@@ -6,3 +6,46 @@ Test Case '-[WispUITests.FlowTests testPull]' passed (167.446 seconds).
 Test Suite 'FlowTests' passed at 2026-12-27 08:53:49.653.
 Test Suite 'WispUITests.xctest' passed at 2026-12-27 08:53:49.657.
 Test Suite 'Selected tests' passed at 2026-12-27 08:53:49.658.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.022 seconds).
+Test Case '-[WispTests.WispTests testChats]' passed (0.013 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.009 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.023 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+ANSWER No, I'm Marvin! I was made by **Camren**, the creator of Wisp. I think with Apple Intelligence, right here on your phone.
+Test Case '-[WispTests.WispTests testFollowing]' passed (0.078 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.484 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.022 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (7.125 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.026 seconds).
+2026-12-27 08:57:26.329982+0000 Wisp[19984:62747] [ProcessSuspension] 0x11b19c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20481, error: (null)
+2026-12-27 08:57:26.351611+0000 Wisp[19984:62715] [ProcessSuspension] 0x11b19c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20483, error: (null)
+ANSWER no photo 
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:128: error: -[WispTests.WispTests testPhotos] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Eiffel Tower")")
+ANSWER first Eiffel Tower | History, Height, & Facts | Britannica Eiffel Tower, wrought-iron structure in Paris that is one of the most famous landmarks in 
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:129: error: -[WispTests.WispTests testPhotos] : XCTAssertTrue failed
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:129: error: -[WispTests.WispTests testPhotos] : XCTAssertTrue failed
+ANSWER deal ["bestbuy.com 21.99"] **Hard to say from just one other price.** It's $25.99 here, and $21.99 at bestbuy.com. Prices change by store and area, so check before you decide.
+Test Case '-[WispTests.WispTests testPhotos]' failed (6.305 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.211 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.004 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (28.383 seconds).
+2026-12-27 08:58:03.988245+0000 Wisp[19984:63097] [ProcessSuspension] 0x11b19c180 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20525, error: (null)
+ANSWER search one 6 two 10 read ["en.wikipedia.org 14332", "en.wikipedia.org 14634", "tallestbuildingintheworld.com 5671", "britannica.com 100"]
+Test Case '-[WispTests.WispTests testSearching]' passed (7.881 seconds).
+ANSWER **Yes, that's a good price.** It's $30 here, and the 2 other places I checked have it for $38 to $42. The store says that's 25% off its usual $40. That's about $7.50 a gram. Prices change by store and area, so check before you decide.
+ANSWER **I can't say for sure.** It's $30 here, but I couldn't find a price for it anywhere else to compare. The store says that's 25% off its usual $40. That's about $7.50 a gram. | ["Acme Ibiza Cherry x Purple Haze Disposable 4g price", "Acme 4g price"]
+Test Case '-[WispTests.WispTests testShops]' passed (31.583 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.011 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.180 seconds).
+Test Case '-[WispTests.WispTests testThinking]' passed (0.020 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.013 seconds).
+Test Suite 'WispTests' failed at 2026-12-27 08:58:40.894.
+Test Suite 'WispTests.xctest' failed at 2026-12-27 08:58:40.900.
+Test Suite 'Selected tests' failed at 2026-12-27 08:58:40.900.
+2026-12-27 08:58:41.628023+0000 Wisp[19984:62717] [ProcessSuspension] 0x11b19c240 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20597, error: (null)
+2026-12-27 08:58:41.717135+0000 Wisp[19984:63748] [ProcessSuspension] 0x11b19c300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20607, error: (null)
