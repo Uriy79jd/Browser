@@ -1,8 +1,3 @@
-1798402596.5834498 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
-1798402596.583657 WORLD tulips to milkyway, mode appearance, phone dark false
-1798402596.608989 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
-1798402596.609652 WORLD milkyway to tulips, mode appearance, phone dark true
-1798402596.631065 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
 1798402596.63129 WORLD tulips to milkyway, mode appearance, phone dark false
 1798402596.653842 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
 1798402596.654103 WORLD milkyway to tulips, mode appearance, phone dark true
@@ -1498,3 +1493,8 @@
 1798403291.794979 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
 1798403291.796071 WORLD dawn to day, mode appearance, phone dark false
 1798403351.384808 LOOK screen 1 scene 1 window 1 override 0 world day dark false
+1798403439.4609861 LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+1798403442.32515 LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+1798403499.8113651 LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+1798403524.2352052 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+1798403524.7573462 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
