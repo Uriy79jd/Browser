@@ -1,14 +1,3 @@
-1798402596.736867 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
-1798402596.737103 WORLD tulips to milkyway, mode appearance, phone dark false
-1798402596.7592568 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
-1798402596.7597961 WORLD milkyway to tulips, mode appearance, phone dark true
-1798402596.786063 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
-1798402596.786355 WORLD tulips to milkyway, mode appearance, phone dark false
-1798402596.824754 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
-1798402596.824997 WORLD milkyway to tulips, mode appearance, phone dark true
-1798402596.8538098 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
-1798402596.8543391 WORLD tulips to milkyway, mode appearance, phone dark false
-1798402596.897578 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
 1798402596.8981051 WORLD milkyway to tulips, mode appearance, phone dark true
 1798402596.9215422 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
 1798402596.921746 WORLD tulips to milkyway, mode appearance, phone dark false
@@ -1498,3 +1487,14 @@
 1798403697.692549 LOOK screen 1 scene 1 window 1 override 0 world day dark false
 1798403699.3806581 WORLD day to milkyway, mode appearance, phone dark false
 1798403714.043849 WORLD milkyway to day, mode appearance, phone dark false
+1798403832.998163 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+1798403833.39868 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+1798403833.399184 WORLD dawn to day, mode appearance, phone dark false
+1798403847.399032 BACK true 1
+1798403891.679142 WORLD day to milkyway, mode appearance, phone dark false
+1798403893.426193 LOOK screen 1 scene 1 window 1 override 0 world milkyway dark false
+1798403924.105876 WORLD milkyway to day, mode appearance, phone dark false
+1798403953.523449 LOOK screen 1 scene 1 window 1 override 0 world day dark false
+1798404011.7941551 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+1798404012.3118181 LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+1798404012.3121681 WORLD dawn to day, mode appearance, phone dark false

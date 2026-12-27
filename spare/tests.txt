@@ -83,3 +83,7 @@ Test Case '-[WispUITests.FlowTests testPickNight]' failed (124.328 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 20:35:49.966.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:35:49.966.
 Test Suite 'Selected tests' failed at 2026-12-27 20:35:49.967.
+Test Case '-[WispUITests.FlowTests testPickPairOld]' passed (247.974 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 20:41:13.302.
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 20:41:13.304.
+Test Suite 'Selected tests' passed at 2026-12-27 20:41:13.305.
