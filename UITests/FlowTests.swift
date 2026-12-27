@@ -225,9 +225,21 @@ final class FlowTests: XCTestCase {
             c.tap(); sleep(4); save("\(n)-picked\(i)"); XCTAssertEqual(app.state, .runningForeground, "\(n): it closed"); if app.state != .runningForeground { break }
         }
         app.buttons["Close"].firstMatch.tap(); sleep(2); _ = look("now"); app.terminate()
-        app.launchArguments = base + (args.contains("appearance") ? ["-mode", "appearance"] : []) + (args.contains("-oldwatch") ? ["-oldwatch", "YES"] : []); app.launch(); sleep(10); _ = look("again"); app.terminate(); XCUIDevice.shared.appearance = .light
+        app.launchArguments = base + (asks.isEmpty ? Array(args.prefix(6)) : args.contains("appearance") ? ["-mode", "appearance"] : []) + (args.contains("-oldwatch") ? ["-oldwatch", "YES"] : []); app.launch(); sleep(10); _ = look("again"); app.terminate(); XCUIDevice.shared.appearance = .light
     }
     private let words = ["show me dark themes", "show me bright themes", "show me themes with stars"]
+    /// A dark theme for light mode and a light one for dark mode, which is what he had.
+    private let crossed = ["-mode", "appearance", "-light", "milkyway", "-dark", "tulips"]
+    func testCrossedOld() { pick("c1", phone: .light, crossed + ["-oldwatch", "YES"], page: "www.google.com", asks: []) }
+    func testCrossed() { pick("c2", phone: .light, crossed, page: "www.google.com", asks: []) }
+    func testBackupScreens() {
+        let app = launch("-demo", "settings", "-world", "lagoon"); let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Backup'")).firstMatch; _ = app.buttons["Close"].firstMatch.waitForExistence(timeout: 30)
+        for _ in 0..<10 where !(row.exists && row.isHittable && row.frame.midY < app.frame.height * 0.8) { app.swipeUp(velocity: .slow) }; sleep(1); save("b1-row"); row.tap(); sleep(2); save("b2-off")
+        let a = any(app, "backup-first"), b = any(app, "backup-second"), go = app.buttons["Choose a folder and turn on"].firstMatch; XCTAssertTrue(a.waitForExistence(timeout: 8)); XCTAssertFalse(go.isEnabled)
+        a.tap(); a.typeText("correct horse"); b.tap(); b.typeText("correct horsf"); sleep(1); XCTAssertFalse(go.isEnabled, "they don't match"); save("b3-typed"); b.typeText(XCUIKeyboardKey.delete.rawValue + "e"); sleep(1); save("b3-match")
+        XCTAssertTrue(go.isEnabled); go.tap(); sleep(5); save("b4-folder"); app.terminate()
+        let w = launch("-demo", "welcome"); XCTAssertTrue(any(w, "wake").waitForExistence(timeout: 30)); sleep(3); any(w, "wake").tap(); sleep(4); save("b5-hello"); w.buttons["Restore a backup"].tap(); sleep(3); save("b6-restore"); XCTAssertTrue(w.buttons["Restore from a backup"].exists)
+    }
     func testPickOne() { pick("p1", phone: .light, ["-world", "tide"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }
     func testPickPairOld() { pick("p2", phone: .light, ["-mode", "appearance", "-oldwatch", "YES"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }
     func testPickPair() { pick("p3", phone: .light, ["-mode", "appearance"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }

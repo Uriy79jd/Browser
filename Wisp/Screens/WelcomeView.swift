@@ -39,6 +39,7 @@ struct WelcomeView: View {
                     if step == 1 {
                         Button { alone() } label: { Text("Use Wisp without him").label(17, .medium).foregroundStyle(Color(style.world.step)).shadow(color: style.world.step == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4).frame(maxWidth: .infinity).frame(height: 46).contentShape(.rect) }.buttonStyle(Press()).padding(.horizontal, 28).padding(.top, -6).padding(.bottom, 8).accessibilityIdentifier("without")
                             .accessibilityHint("Turns off everything AI").transition(.opacity)
+                        Button { Browser.shared.sheet = .backup } label: { Text("Restore a backup").label(16, .medium).foregroundStyle(Color(style.world.step)).shadow(color: style.world.step == 0xFFFFFF ? .black.opacity(0.55) : .clear, radius: 4).frame(maxWidth: .infinity).frame(height: 40).contentShape(.rect) }.buttonStyle(Press()).padding(.horizontal, 28).padding(.top, -10).padding(.bottom, 8).transition(.opacity)
                     }
                 }
                 if room.broad { Spacer(minLength: 0) }

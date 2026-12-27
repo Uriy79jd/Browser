@@ -285,4 +285,26 @@ final class WispTests: XCTestCase {
             XCTAssertEqual(v?.prefix(3).map { ($0 as? NSNumber)?.intValue ?? -1 }, want, html)
         }
     }
+
+    /// Locked, opened with the right password only, and put back exactly.
+    @MainActor func testBackup() async throws {
+        let f = FileManager.default, root = f.temporaryDirectory.appending(path: "bk-\(UUID())"), other = f.temporaryDirectory.appending(path: "bk-\(UUID())"), cloud = f.temporaryDirectory.appending(path: "cloud-\(UUID())")
+        for n in ["Library", "Session", "Themes"] { try f.createDirectory(at: root.appending(path: n), withIntermediateDirectories: true) }; try f.createDirectory(at: cloud, withIntermediateDirectories: true)
+        try Data("[secret page]".utf8).write(to: root.appending(path: "Library/visits.json")); try Data("tabs".utf8).write(to: root.appending(path: "Session/session.json")); try Data("form".utf8).write(to: root.appending(path: "Session/A.state")); try Data([1, 2]).write(to: root.appending(path: "Themes/photo-1a-small.jpg"))
+        let b = Vault.gather(root, settings: ["world": "milkyway", "volume": 0.4]); XCTAssertEqual(b.files.keys.sorted(), ["Library/visits.json", "Session/session.json", "Themes/photo-1a-small.jpg"])
+        let salt = Vault.salt(), d = try Vault.seal(b, Vault.key("correct horse", salt), salt: salt); XCTAssertNil(d.range(of: Data("secret".utf8))); XCTAssertNil(d.range(of: Data("milkyway".utf8)))
+        XCTAssertThrowsError(try Vault.open(d, "wrong horse")) { XCTAssertEqual($0.localizedDescription, Vault.Trouble.wrong.localizedDescription) }
+        var bent = d; bent[d.count - 20] ^= 1; XCTAssertThrowsError(try Vault.open(bent, "correct horse")); XCTAssertThrowsError(try Vault.open(Data("hello".utf8), "x")); XCTAssertThrowsError(try Vault.open(d.prefix(70), "correct horse"))
+        var back = try Vault.open(d, "correct horse"); back.files["../evil.json"] = Data(); back.files["Library/../../x.json"] = Data()
+        let u = UserDefaults(suiteName: "bk-test")!; u.removePersistentDomain(forName: "bk-test"); Vault.put(back, other, u)
+        XCTAssertEqual(try Data(contentsOf: other.appending(path: "Library/visits.json")), Data("[secret page]".utf8)); XCTAssertEqual(u.string(forKey: "world"), "milkyway"); XCTAssertEqual(u.double(forKey: "volume"), 0.4); XCTAssertTrue(u.bool(forKey: "welcomed")); XCTAssertFalse(f.fileExists(atPath: f.temporaryDirectory.appending(path: "evil.json").path()))
+        XCTAssertFalse(Vault.settings().keys.contains { $0.hasPrefix("backup") || $0.hasPrefix("lat") })
+        // The whole way round, through a folder.
+        let k = Backup.shared; let none = await Backup.found(in: cloud); XCTAssertNil(none)
+        let on = await k.start("correct horse", in: cloud); print("ANSWER backup \(on) \(k.trouble ?? "fine") \((try? f.contentsOfDirectory(atPath: cloud.path())) ?? [])"); XCTAssertTrue(on); XCTAssertTrue(k.on); XCTAssertNotNil(k.last)
+        let file = await Backup.found(in: cloud); XCTAssertNotNil(file); await k.save(); XCTAssertTrue(f.fileExists(atPath: cloud.appending(path: Backup.older).path(percentEncoded: false)))
+        k.cleared(); for _ in 0..<40 where f.fileExists(atPath: cloud.appending(path: Backup.older).path(percentEncoded: false)) { try await Task.sleep(for: .seconds(0.1)) }; XCTAssertFalse(f.fileExists(atPath: cloud.appending(path: Backup.older).path(percentEncoded: false)), "no old copy keeps cleared history")
+        do { _ = try await k.bring(file!, "nope nope"); XCTFail("opened with the wrong password") } catch {}
+        let date = try await k.bring(file!, "correct horse"); XCTAssertLessThan(-date.timeIntervalSinceNow, 60); XCTAssertTrue(f.fileExists(atPath: Vault.waiting.path(percentEncoded: false))); try f.removeItem(at: Vault.waiting); k.stop(); XCTAssertFalse(k.on)
+    }
 }

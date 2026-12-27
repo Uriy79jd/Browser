@@ -57,7 +57,7 @@ final class Library {
         saveSoon()
     }
     func remove(_ v: Visit) { visits.removeAll { $0.id == v.id }; saveSoon() }
-    func clear(since: Date?) { if let since { visits.removeAll { $0.date >= since }; chats.removeAll { $0.date >= since } } else { visits = []; chats = [] }; flush(); save("chats", chats) }
+    func clear(since: Date?) { if let since { visits.removeAll { $0.date >= since }; chats.removeAll { $0.date >= since } } else { visits = []; chats = [] }; flush(); save("chats", chats); Backup.shared.cleared() }
 
     /// Keeps a conversation, or adds to it. Never from a private tab.
     @MainActor func keep(_ t: WebTab) {

@@ -4,6 +4,8 @@ import SwiftUI
 struct WispApp: App {
     @Environment(\.scenePhase) private var phase
 
+    init() { Vault.arrive() }        // a backup you opened goes in before anything is read
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -26,7 +28,7 @@ struct WispApp: App {
         .onChange(of: phase) { _, p in
             switch p {
             case .active: SceneWatch.start(); Style.shared.refresh(); if Style.shared.mode == .day { Place.shared.ask() }
-            case .background: Browser.shared.saveEverything(); Library.shared.flush(); Sounds.shared.sleep(); Browser.shared.unlocked = false
+            case .background: Browser.shared.saveEverything(); Library.shared.flush(); Sounds.shared.sleep(); Browser.shared.unlocked = false; Backup.shared.leaving()
             default: break
             }
         }

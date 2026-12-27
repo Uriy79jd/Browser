@@ -269,6 +269,7 @@ struct SettingsSheet: View {
                     Toggle("Lock private tabs", isOn: $style.lockPrivate)
                     Button("Clear cookies and site data", role: .destructive) { asking = true }
                 }
+                Section { NavigationLink { BackupView() } label: { LabeledContent { Text(Backup.shared.on ? "On" : "Off") } label: { Label("Backup", systemImage: "externaldrive.badge.icloud") } } } footer: { Text("Keeps a locked copy of your things in your own iCloud Drive.") }
                 Section {
                     Toggle("\(style.marvin) and AI", isOn: Binding(get: { style.here }, set: { v in style.here = v; if v { style.hubAsk = true }; Sounds.shared.toggle(v) })).accessibilityIdentifier("here-settings")
                     if style.here { LabeledContent("Thinks with", value: Mind.clever ? "Apple Intelligence" : "Page search") }

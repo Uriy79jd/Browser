@@ -97,6 +97,7 @@ struct RootView: View {
                 case .library: LibrarySheet()
                 case .customize: CustomizeSheet()
                 case .settings: SettingsSheet()
+                case .backup: NavigationStack { BackupView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { browser.sheet = nil } } } }.presentationDragIndicator(.visible)
                 case .reader(let a): ReaderSheet(article: a)
                 }
             }
@@ -386,6 +387,7 @@ struct RootView: View {
         case "customize": browser.sheet = .customize
         case "photo": Task { if let i = UIImage(named: "home-peaks"), let id = await Photos.shared.add(i) { style.mode = .one; style.worldID = id } }
         case "settings": browser.sheet = .settings
+        case "backup": browser.sheet = .backup
         case "brief": let b = Brief("why do clouds float"); browser.briefing = b
         default: break
         }
