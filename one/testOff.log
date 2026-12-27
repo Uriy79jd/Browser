@@ -1,0 +1,305 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispUITests/FlowTests/testOff" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-27 11:45:19.561 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:45:26.950381+0000 WispUITests-Runner[28496:81562] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 11:45:36.629.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 11:45:36.630.
+Test Suite 'FlowTests' started at 2026-12-27 11:45:36.631.
+Test Case '-[WispUITests.FlowTests testOff]' started.
+    t =     0.03s Start Test at 2026-12-27 11:45:36.663
+    t =     0.17s Set Up
+    t =     0.18s Open com.camren.wisp
+    t =     0.18s     Launch com.camren.wisp
+2026-12-27 11:45:37.232 xcodebuild[27925:80079] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 11:45:37.233 xcodebuild[27925:80079] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 11:45:37.428 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+objc[28496]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.vzdo50/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1051c8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.vzdo50/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x104bc8398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     6.71s         Setting up automation session
+    t =    12.84s         Wait for com.camren.wisp to idle
+    t =    19.29s Waiting 30.0s for "Close" Button to exist
+    t =    20.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Close" Button`
+    t =    20.32s         Checking existence of `"Close" Button`
+    t =    21.56s Checking existence of `"here" Switch`
+    t =    22.09s Find the "here" Switch
+    t =    22.70s Swipe up Target Application 'com.camren.wisp'
+    t =    22.70s     Wait for com.camren.wisp to idle
+    t =    22.76s     Find the Target Application 'com.camren.wisp'
+    t =    23.30s     Check for interrupting elements affecting "Wisp" Application
+    t =    23.95s     Synthesize event
+    t =    24.97s     Wait for com.camren.wisp to idle
+    t =    27.44s Checking existence of `"here" Switch`
+    t =    27.87s Find the "here" Switch
+    t =    29.15s Find the "here" Switch
+    t =    29.94s Find the Target Application 'com.camren.wisp'
+    t =    30.44s Swipe up Target Application 'com.camren.wisp'
+    t =    30.45s     Wait for com.camren.wisp to idle
+    t =    30.46s     Find the Target Application 'com.camren.wisp'
+    t =    30.95s     Check for interrupting elements affecting "Wisp" Application
+    t =    31.65s     Synthesize event
+    t =    32.40s     Wait for com.camren.wisp to idle
+    t =    34.62s Checking existence of `"here" Switch`
+    t =    35.08s Find the "here" Switch
+    t =    35.69s Find the "here" Switch
+    t =    36.75s Find the Target Application 'com.camren.wisp'
+    t =    36.99s Checking existence of `"here" Switch`
+    t =    37.55s Find the "here" Switch
+    t =    38.15s Find the "here" Switch
+    t =    38.64s Find the Target Application 'com.camren.wisp'
+    t =    38.89s Checking existence of `"here" Switch`
+    t =    39.37s Find the "here" Switch
+    t =    40.01s Find the "here" Switch
+    t =    40.47s Find the Target Application 'com.camren.wisp'
+    t =    40.73s Checking existence of `"here" Switch`
+    t =    41.40s Find the "here" Switch
+    t =    42.26s Find the "here" Switch
+    t =    43.30s Find the Target Application 'com.camren.wisp'
+    t =    43.75s Checking existence of `"here" Switch`
+    t =    44.46s Find the "here" Switch
+    t =    45.10s Find the "here" Switch
+    t =    45.79s Find the Target Application 'com.camren.wisp'
+    t =    46.48s Checking existence of `"here" Switch`
+    t =    47.49s Find the "here" Switch
+    t =    48.08s Find the "here" Switch
+    t =    48.74s Find the Target Application 'com.camren.wisp'
+    t =    49.14s Checking existence of `"here" Switch`
+    t =    49.88s Find the "here" Switch
+    t =    50.56s Find the "here" Switch
+    t =    51.13s Find the Target Application 'com.camren.wisp'
+    t =    51.56s Checking existence of `"here" Switch`
+    t =    52.70s Find the "here" Switch
+    t =    53.55s Find the "here" Switch
+    t =    54.22s Find the Target Application 'com.camren.wisp'
+    t =    54.58s Checking existence of `"here" Switch`
+    t =    55.11s Find the "here" Switch
+    t =    56.37s Find the "here" Switch
+    t =    57.70s Find the Target Application 'com.camren.wisp'
+    t =    57.99s Checking existence of `"here" Switch`
+    t =    58.67s Find the "here" Switch
+    t =    59.51s Find the "here" Switch
+    t =    60.41s Find the Target Application 'com.camren.wisp'
+    t =    62.78s Checking existence of `"here" Switch`
+    t =    64.03s Find the "here" Switch
+    t =    64.87s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (326.4, 237.7)
+    t =    64.87s     Wait for com.camren.wisp to idle
+    t =    65.01s     Find the Target Application 'com.camren.wisp'
+    t =    65.44s     Check for interrupting elements affecting "Wisp" Application
+    t =    65.88s     Synthesize event
+    t =    65.97s         Find the Target Application 'com.camren.wisp'
+    t =    66.42s         Find the Target Application 'com.camren.wisp'
+    t =    66.96s         Find the Target Application 'com.camren.wisp'
+    t =    67.64s     Wait for com.camren.wisp to idle
+    t =    70.24s Find the "here" Switch
+    t =    71.49s Find the "here" Switch
+    t =    72.51s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (102.0, 237.7)
+    t =    72.51s     Wait for com.camren.wisp to idle
+    t =    72.53s     Find the Target Application 'com.camren.wisp'
+    t =    72.99s     Check for interrupting elements affecting "Wisp" Application
+    t =    73.25s     Synthesize event
+    t =    73.27s         Find the Target Application 'com.camren.wisp'
+    t =    73.50s         Find the Target Application 'com.camren.wisp'
+    t =    73.84s         Find the Target Application 'com.camren.wisp'
+    t =    74.37s     Wait for com.camren.wisp to idle
+    t =    76.89s Find the "here" Switch
+    t =    77.96s Find the "here" Switch
+    t =    79.26s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (201.0, 237.7)
+    t =    79.26s     Wait for com.camren.wisp to idle
+    t =    79.40s     Find the Target Application 'com.camren.wisp'
+    t =    79.76s     Check for interrupting elements affecting "Wisp" Application
+    t =    80.46s     Synthesize event
+    t =    80.62s         Find the Target Application 'com.camren.wisp'
+    t =    80.80s         Find the Target Application 'com.camren.wisp'
+    t =    81.05s         Find the Target Application 'com.camren.wisp'
+    t =    81.62s     Wait for com.camren.wisp to idle
+    t =    83.98s Find the "here" Switch
+    t =    84.71s Find the "here" Switch
+    t =    85.21s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (326.4, 237.7)
+    t =    85.21s     Wait for com.camren.wisp to idle
+    t =    85.29s     Find the Target Application 'com.camren.wisp'
+    t =    85.45s     Check for interrupting elements affecting "Wisp" Application
+    t =    85.72s     Synthesize event
+    t =    85.82s         Find the Target Application 'com.camren.wisp'
+    t =    86.00s         Find the Target Application 'com.camren.wisp'
+    t =    86.20s         Find the Target Application 'com.camren.wisp'
+    t =    86.67s     Wait for com.camren.wisp to idle
+    t =    89.14s Find the "here" Switch
+    t =    90.46s Find the "here" Switch
+    t =    90.85s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (326.4, 237.7)
+    t =    90.85s     Wait for com.camren.wisp to idle
+    t =    90.86s     Find the Target Application 'com.camren.wisp'
+    t =    91.16s     Check for interrupting elements affecting "Wisp" Application
+    t =    91.46s     Synthesize event
+    t =    91.48s         Find the Target Application 'com.camren.wisp'
+    t =    91.76s         Find the Target Application 'com.camren.wisp'
+    t =    92.01s         Find the Target Application 'com.camren.wisp'
+    t =    92.52s     Wait for com.camren.wisp to idle
+    t =    94.83s Find the "here" Switch
+    t =    95.76s Tap "Close" Button
+    t =    95.76s     Wait for com.camren.wisp to idle
+    t =    95.83s     Find the "Close" Button
+    t =    96.03s     Check for interrupting elements affecting "Close" Button
+    t =    96.25s     Synthesize event
+    t =    96.74s     Wait for com.camren.wisp to idle
+    t =   100.06s Checking existence of `"Search" StaticText`
+    t =   100.25s Open com.camren.wisp
+    t =   100.25s     Launch com.camren.wisp
+    t =   100.25s         Terminate com.camren.wisp:29258
+2026-12-27 11:47:17.237 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:47:17.397 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:47:17.455 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:47:28.036 xcodebuild[27925:80079] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 11:47:28.036 xcodebuild[27925:80079] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 11:47:28.099 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =   140.33s         Setting up automation session
+    t =   145.12s         Wait for com.camren.wisp to idle
+    t =   149.19s Waiting 30.0s for "Close" Button to exist
+    t =   150.22s     Checking `Expect predicate `existsNoRetry == 1` for object "Close" Button`
+    t =   150.23s         Checking existence of `"Close" Button`
+    t =   151.58s Checking existence of `"here-settings" Switch`
+    t =   152.78s Swipe up Target Application 'com.camren.wisp'
+    t =   152.79s     Wait for com.camren.wisp to idle
+    t =   152.79s     Find the Target Application 'com.camren.wisp'
+    t =   153.00s     Check for interrupting elements affecting "Wisp" Application
+    t =   153.31s     Synthesize event
+    t =   153.89s     Wait for com.camren.wisp to idle
+    t =   156.01s Checking existence of `"here-settings" Switch`
+    t =   156.88s Find the "here-settings" Switch
+    t =   157.92s Find the "here-settings" Switch
+    t =   158.43s Find the Target Application 'com.camren.wisp'
+    t =   158.56s Swipe up Target Application 'com.camren.wisp'
+    t =   158.56s     Wait for com.camren.wisp to idle
+    t =   158.58s     Find the Target Application 'com.camren.wisp'
+    t =   158.78s     Check for interrupting elements affecting "Wisp" Application
+    t =   159.00s     Synthesize event
+    t =   159.64s     Wait for com.camren.wisp to idle
+    t =   160.24s Checking existence of `"here-settings" Switch`
+    t =   160.97s Find the "here-settings" Switch
+    t =   161.66s Find the "here-settings" Switch
+    t =   162.24s Find the Target Application 'com.camren.wisp'
+    t =   162.49s Checking existence of `"here-settings" Switch`
+    t =   163.16s Find the "here-settings" Switch
+    t =   164.01s Find the "here-settings" Switch
+    t =   164.39s Find the Target Application 'com.camren.wisp'
+    t =   164.50s Checking existence of `"here-settings" Switch`
+    t =   164.74s Find the "here-settings" Switch
+    t =   165.05s Find the "here-settings" Switch
+    t =   165.30s Find the Target Application 'com.camren.wisp'
+    t =   165.39s Checking existence of `"here-settings" Switch`
+    t =   165.74s Find the "here-settings" Switch
+    t =   165.96s Find the "here-settings" Switch
+    t =   166.37s Find the Target Application 'com.camren.wisp'
+    t =   166.47s Checking existence of `"here-settings" Switch`
+    t =   166.75s Find the "here-settings" Switch
+    t =   167.06s Find the "here-settings" Switch
+    t =   167.43s Find the Target Application 'com.camren.wisp'
+    t =   167.52s Checking existence of `"here-settings" Switch`
+    t =   167.89s Find the "here-settings" Switch
+    t =   168.31s Find the "here-settings" Switch
+    t =   168.59s Find the Target Application 'com.camren.wisp'
+    t =   168.69s Checking existence of `"here-settings" Switch`
+    t =   168.88s Find the "here-settings" Switch
+    t =   169.16s Find the "here-settings" Switch
+    t =   169.43s Find the Target Application 'com.camren.wisp'
+    t =   169.53s Checking existence of `"here-settings" Switch`
+    t =   169.88s Find the "here-settings" Switch
+    t =   170.25s Find the "here-settings" Switch
+    t =   170.70s Find the Target Application 'com.camren.wisp'
+    t =   170.79s Checking existence of `"here-settings" Switch`
+    t =   171.16s Find the "here-settings" Switch
+    t =   171.55s Find the "here-settings" Switch
+    t =   171.92s Find the Target Application 'com.camren.wisp'
+    t =   172.16s Checking existence of `"here-settings" Switch`
+    t =   172.62s Find the "here-settings" Switch
+    t =   173.12s Find the "here-settings" Switch
+    t =   173.44s Find the Target Application 'com.camren.wisp'
+    t =   175.54s Checking existence of `"here-settings" Switch`
+    t =   176.16s Find the "here-settings" Switch
+    t =   176.53s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (341.6, 549.0)
+    t =   176.54s     Wait for com.camren.wisp to idle
+    t =   176.60s     Find the Target Application 'com.camren.wisp'
+    t =   176.74s     Check for interrupting elements affecting "Wisp" Application
+    t =   177.05s     Synthesize event
+    t =   177.09s         Find the Target Application 'com.camren.wisp'
+    t =   177.20s         Find the Target Application 'com.camren.wisp'
+    t =   177.35s         Find the Target Application 'com.camren.wisp'
+    t =   177.76s     Wait for com.camren.wisp to idle
+    t =   180.09s Find the "here-settings" Switch
+    t =   180.93s Find the "here-settings" Switch
+    t =   181.23s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (90.0, 617.0)
+    t =   181.23s     Wait for com.camren.wisp to idle
+    t =   181.24s     Find the Target Application 'com.camren.wisp'
+    t =   181.40s     Check for interrupting elements affecting "Wisp" Application
+    t =   181.61s     Synthesize event
+    t =   181.65s         Find the Target Application 'com.camren.wisp'
+    t =   181.78s         Find the Target Application 'com.camren.wisp'
+    t =   181.89s         Find the Target Application 'com.camren.wisp'
+    t =   182.29s     Wait for com.camren.wisp to idle
+    t =   184.61s Find the "here-settings" Switch
+    t =   185.33s Find the "here-settings" Switch
+    t =   185.72s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (201.0, 617.0)
+    t =   185.72s     Wait for com.camren.wisp to idle
+    t =   185.73s     Find the Target Application 'com.camren.wisp'
+    t =   185.91s     Check for interrupting elements affecting "Wisp" Application
+    t =   186.24s     Synthesize event
+    t =   186.28s         Find the Target Application 'com.camren.wisp'
+    t =   186.61s         Find the Target Application 'com.camren.wisp'
+    t =   187.01s         Find the Target Application 'com.camren.wisp'
+    t =   187.53s     Wait for com.camren.wisp to idle
+    t =   189.91s Find the "here-settings" Switch
+    t =   190.89s Find the "here-settings" Switch
+    t =   191.22s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (341.6, 617.0)
+    t =   191.22s     Wait for com.camren.wisp to idle
+    t =   191.23s     Find the Target Application 'com.camren.wisp'
+    t =   191.37s     Check for interrupting elements affecting "Wisp" Application
+    t =   191.70s     Synthesize event
+    t =   191.71s         Find the Target Application 'com.camren.wisp'
+    t =   191.89s         Find the Target Application 'com.camren.wisp'
+    t =   192.13s         Find the Target Application 'com.camren.wisp'
+    t =   192.58s     Wait for com.camren.wisp to idle
+    t =   194.95s Find the "here-settings" Switch
+    t =   198.23s Find the "here-settings" Switch
+    t =   198.74s Tap Target Application 'com.camren.wisp'[0.00, 0.00] -> (341.6, 617.0)
+    t =   198.74s     Wait for com.camren.wisp to idle
+    t =   198.79s     Find the Target Application 'com.camren.wisp'
+    t =   199.06s     Check for interrupting elements affecting "Wisp" Application
+    t =   199.27s     Synthesize event
+    t =   199.28s         Find the Target Application 'com.camren.wisp'
+    t =   199.44s         Find the Target Application 'com.camren.wisp'
+    t =   199.70s         Find the Target Application 'com.camren.wisp'
+    t =   200.11s     Wait for com.camren.wisp to idle
+    t =   202.47s Find the "here-settings" Switch
+    t =   203.73s Tap "Close" Button
+    t =   203.73s     Wait for com.camren.wisp to idle
+    t =   203.81s     Find the "Close" Button
+    t =   204.42s     Check for interrupting elements affecting "Close" Button
+    t =   204.59s     Synthesize event
+    t =   205.11s     Wait for com.camren.wisp to idle
+    t =   208.32s Checking existence of `"Search" StaticText`
+    t =   208.63s Tear Down
+Test Case '-[WispUITests.FlowTests testOff]' passed (209.257 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 11:49:05.923.
+	 Executed 1 test, with 0 failures (0 unexpected) in 209.257 (209.293) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 11:49:05.926.
+	 Executed 1 test, with 0 failures (0 unexpected) in 209.257 (209.295) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 11:49:05.927.
+	 Executed 1 test, with 0 failures (0 unexpected) in 209.257 (209.298) seconds
+2026-12-27 11:49:08.263 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.298 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.343 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.519 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.520 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.521 xcodebuild[27925:80079] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:49:08.896 xcodebuild[27925:80079] [MT] IDETestOperationsObserverDebug: 229.626 elapsed -- Testing started completed.
+2026-12-27 11:49:08.897 xcodebuild[27925:80079] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 11:49:08.897 xcodebuild[27925:80079] [MT] IDETestOperationsObserverDebug: 229.626 sec, +229.626 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_11-45-19-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
