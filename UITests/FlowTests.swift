@@ -146,13 +146,13 @@ final class FlowTests: XCTestCase {
     /// Turning Marvin off by tapping his switch, in both places, and staying off after a restart.
     func testOff() {
         var app = launch("-demo", "customize", "-world", "lagoon"); let s = app.switches["here"].firstMatch
-        for _ in 0..<12 where !(s.exists && s.isHittable && s.frame.midY < app.frame.height * 0.45) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<12 where !(s.exists && s.isHittable && s.frame.midY < app.frame.height * 0.45) { app.swipeUp(velocity: .slow) }; sleep(1)
         XCTAssertTrue(s.exists); save("t80-marvin"); XCTAssertEqual(s.value as? String, "1")
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: s.frame.maxX - 32, dy: s.frame.midY)).tap(); sleep(2)
         XCTAssertEqual(s.value as? String, "0", "the switch has to turn him off"); XCTAssertFalse(any(app, "brain").exists); save("t81-off")
         app.buttons["Close"].firstMatch.tap(); sleep(2); save("t82-home-off")
         app = launch("-demo", "settings", "-world", "lagoon"); let t = app.switches["here-settings"].firstMatch
-        for _ in 0..<10 where !(t.exists && t.isHittable) { app.swipeUp() }
+        for _ in 0..<10 where !(t.exists && t.isHittable) { app.swipeUp() }; sleep(2)
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: t.frame.maxX - 40, dy: t.frame.midY)).tap(); sleep(1); XCTAssertEqual(t.value as? String, "0"); save("t83-settings-off")
     }
     /// The brain page: opening a service, pasting a wrong key, and being told so.
@@ -165,7 +165,7 @@ final class FlowTests: XCTestCase {
         let app = launch("-demo", "library", "-part", "bookmarks", "-many", "1", "-world", "lagoon"), cards = app.descendants(matching: .any).matching(identifier: "bookmark-card")
         XCTAssertTrue(app.staticTexts["Spotify"].waitForExistence(timeout: 30)); sleep(5); save("t87-bookmarks"); XCTAssertGreaterThan(cards.count, 5)
         app.buttons["Edit"].tap(); sleep(1); save("t88-edit"); app.buttons["Remove Spotify"].tap(); sleep(1); XCTAssertFalse(app.staticTexts["Spotify"].exists); app.buttons["Done"].tap()
-        app.staticTexts["Reddit"].press(forDuration: 1.2); sleep(1); save("t89-menu"); XCTAssertTrue(app.buttons["Rename"].exists)
+        cards.staticTexts["Reddit"].firstMatch.press(forDuration: 1.2); sleep(1); save("t89-menu"); XCTAssertTrue(app.buttons["Rename"].exists)
     }
 
     /// Every pull has to close the theme, wherever the finger starts and however fast it goes.

@@ -56,7 +56,7 @@ one)      # everything that matters just now, on a single phone
   xcrun simctl terminate "$ID" com.camren.wisp || true
   cp shots/* "$OUT/"; send shots
   xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
-  ui testOff; ui testBrain; ui testBookmarks; ui testMarvinDoes; kill -INT $REC; wait $REC || true
+  ui testOff; ui testPull; ui testBookmarks; ui testMarvinDoes; kill -INT $REC; wait $REC || true
   avconvert --source /tmp/store.mp4 --output "$OUT/store.mp4" --preset Preset960x540 --replace || true; ls -la /tmp/store.mp4 "$OUT/store.mp4"; send store ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app
@@ -93,5 +93,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) ui testPull; ui testPanel; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
+flows) ui testPanel; ui testPull; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile ;;
 esac

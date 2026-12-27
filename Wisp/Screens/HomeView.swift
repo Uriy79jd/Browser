@@ -112,7 +112,7 @@ struct HomeView: View {
         }
         .padding(.horizontal, 8).padding(.top, 17).padding(.bottom, 13)
         .glassEffect(.regular.tint(style.pane.opacity(0.34)), in: .rect(cornerRadius: 32, style: .continuous))
-        .padding(.horizontal, 14).opacity(favorites.isEmpty ? 0 : 1)
+        .padding(.horizontal, 14).opacity(favorites.isEmpty || browser.asking ? 0 : 1).animation(.easeOut(duration: 0.22), value: browser.asking)        // out of the way, so its colors do not show through the panel
     }
 }
 
