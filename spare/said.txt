@@ -1,0 +1,1500 @@
+1798402596.263187 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.286205 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.286802 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.3186588 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.318908 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.3408852 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.341734 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.371978 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.372266 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.398313 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.3985891 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.4227772 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.423228 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.452946 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.453434 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.487927 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.4887528 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.526901 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.527132 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.555975 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.556237 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.5834498 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.583657 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.608989 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.609652 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.631065 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.63129 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.653842 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.654103 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.684696 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.685178 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.704298 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.704771 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.736867 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.737103 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.7592568 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.7597961 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.786063 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.786355 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.824754 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.824997 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.8538098 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.8543391 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.897578 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.8981051 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.9215422 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.921746 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402596.947156 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402596.947398 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402596.975925 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402596.976153 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.007824 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.00811 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.037716 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.038333 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.0589051 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.059166 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.079284 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.079479 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.094998 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.0975351 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.115751 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.116276 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.161028 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.1616411 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.1780381 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.1785169 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.213841 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.214113 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.2482839 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.248596 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.270452 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.270992 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.2875628 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.2879062 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.311878 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.312148 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.32611 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.32654 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.352668 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.353204 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.375661 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.376121 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.3952332 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.395464 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.4194388 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.41966 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.43697 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.437224 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.452252 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.452499 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.479412 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.4796472 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.493242 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.49348 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.5144339 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.514672 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.5381541 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.538373 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.576661 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.577168 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.593606 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.5938148 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.609586 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.609786 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.626727 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.627209 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.65343 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.65416 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.682891 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.6831908 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.709074 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.709385 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.733862 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.734356 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.755409 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.755899 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.777183 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.7773728 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.8059301 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.806175 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.834684 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.835144 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.858037 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.858618 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.87717 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.877691 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.8972712 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.8977818 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.9286032 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.9288468 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.951251 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.951809 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402597.9666739 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402597.9670482 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402597.989684 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402597.989918 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.0173721 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.0176191 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.034338 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.034577 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.065249 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.0654988 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.089952 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.090194 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.116303 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.11685 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.141161 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.141704 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.164627 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.165695 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.188398 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.188683 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.2211819 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.221415 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.244921 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.245201 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.260971 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.26119 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.2972322 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.297529 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.3154469 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.315702 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.3392591 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.339539 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.358424 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.358918 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.382654 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.3829 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.403339 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.403558 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.42378 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.424317 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.4481292 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.4484382 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.466248 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.4664779 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.4854178 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.485705 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.529786 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.530082 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.551056 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.551302 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.568047 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.5682812 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.585096 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.585335 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.599565 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.5997648 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.618509 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.618953 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.632996 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.633225 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.6555161 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.6559849 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.672025 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.672528 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.689765 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.690017 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.7259111 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.72617 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.748496 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.748766 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.763731 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.763989 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.783622 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.7838302 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.805973 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.806254 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.823913 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.824191 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.84724 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.8474488 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.866826 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.8671432 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.889226 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.889494 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.909659 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.9098768 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.9235291 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.9237618 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.959594 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.960124 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402598.980865 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402598.9811602 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402598.9966068 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402598.997066 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.014564 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.015038 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.030425 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.030665 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.046828 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.047069 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.061485 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.061841 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.0819612 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.0822492 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.0995731 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.099791 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.11536 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.115622 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.130618 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.1310039 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.154962 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.155194 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.174788 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.175065 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.192253 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.192544 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.207938 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.2081718 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.242111 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.242639 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.2657862 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.266045 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.282069 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.282281 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.299288 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.2997398 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.3331928 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.33604 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.361166 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.361621 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.377623 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.377905 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.391962 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.3923922 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.411803 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.412292 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.433813 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.43405 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.455976 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.456236 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.471165 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.47141 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.500022 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.500278 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.5380049 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.538528 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.559627 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.560227 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.5838308 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.584118 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.63097 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.631587 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.6480122 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.648555 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.673496 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.673781 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.704459 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.704895 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.7221088 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.722354 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.742404 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.7428741 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.762415 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.7629042 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.78586 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.786062 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.803483 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.803945 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.8262491 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.826505 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.84887 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.849118 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.8694592 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.8696752 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.888592 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.888867 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.915471 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.9158921 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.948581 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.948823 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402599.962107 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402599.962311 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402599.990968 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402599.991678 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.013267 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.013437 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.060132 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.060628 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.103358 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.103842 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.169304 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.170001 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.2035031 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.204045 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.220821 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.22159 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.237788 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.2380419 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.269244 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.269706 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.296091 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.296305 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.335456 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.335995 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.358609 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.359202 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.37798 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.378212 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.408639 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.409384 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.43087 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.431096 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.463828 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.4642339 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.496711 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.496973 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.535465 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.535646 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.574456 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.574956 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.592118 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.5926862 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.6287708 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.62952 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.6643028 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.664892 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.7069678 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.707436 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.753996 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.7553802 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402600.920847 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402600.9217591 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402600.983142 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402600.9836512 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.049185 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.049926 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.119761 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.124549 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.179429 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.180256 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.226717 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.2334452 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.293047 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.293373 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.343553 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.3439488 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.366403 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.367923 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.4182339 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.4187489 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.482458 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.482888 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.548705 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.549168 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.5894198 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.593214 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.6499581 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.6513062 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.72011 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.720457 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402601.758527 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402601.759135 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402601.921568 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402601.9236522 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.0217571 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.0225282 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.062758 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.063041 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.095018 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.097223 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.130948 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.131133 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.172766 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.172998 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.2040749 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.204576 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.2813659 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.281585 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.329269 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.3298712 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.357357 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.35835 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.3994389 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.40103 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.4278178 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.428316 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.460994 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.4616132 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.4807692 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.480976 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.507015 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.507248 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.534473 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.535026 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.5628781 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.5630832 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.587318 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.590067 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.6292129 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.6294808 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.663033 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.66424 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.7069368 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.707333 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.74504 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.745236 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.789126 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.789384 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.825933 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.82884 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.8637428 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.864404 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.91122 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.911446 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402602.940788 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402602.94119 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402602.963636 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402602.96412 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.000875 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.001389 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.0579848 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.058257 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.10575 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.106546 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.1445909 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.1447968 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.1817179 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.183491 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.2257218 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.226198 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.264645 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.2675939 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.302802 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.30301 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.346733 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.347022 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.3808842 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.381693 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.446682 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.447012 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.520584 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.520835 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.586426 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.5868049 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.617927 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.619032 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.659404 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.6599069 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.729629 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.730046 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.7660751 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.766738 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.8219109 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.822151 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.8888788 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.889244 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.935458 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.935981 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402603.9766312 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402603.9769058 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402603.9992309 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402603.9998422 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.0290508 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.029293 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.061986 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.0622349 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.079891 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.080112 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.1028829 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.103157 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.1347651 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.134975 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.153873 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.154278 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.187026 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.187327 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.221756 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.222295 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.261508 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.2621698 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.279858 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.280068 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.3092952 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.3127751 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.348885 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.349246 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.380152 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.380422 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.426842 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.429702 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.461673 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.4619179 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.493048 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.493334 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.5335531 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.534107 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.549458 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.549849 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.583013 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.58324 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.630719 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.631634 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.65769 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.658286 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.680259 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.6808028 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.716755 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.71857 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.748993 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.749209 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.7807531 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.78106 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.801435 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.80198 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.840924 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.841613 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.870874 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.871266 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.894501 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.895071 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.925632 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.927696 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402604.969993 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402604.97084 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402604.99015 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402604.990361 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.01189 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.01257 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.0466099 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.0469189 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.070476 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.07074 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.102242 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.102827 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.133191 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.133421 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.152072 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.152514 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.172385 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.172596 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.205517 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.206363 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.231009 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.231595 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.26151 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.2620358 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.283718 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.284048 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.3138142 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.314034 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.333502 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.334115 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.3528972 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.353139 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.383681 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.384283 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.402357 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.402602 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.423131 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.42365 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.449985 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.450252 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.473757 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.4740028 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.494738 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.494958 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.530051 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.53048 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.553561 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.554119 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.574837 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.575107 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.592943 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.5935159 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.622647 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.622913 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.667568 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.668006 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.685865 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.686088 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.715281 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.7158952 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.748187 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.748701 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.770975 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.7713618 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.797645 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.797863 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.819241 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.819888 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.843378 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.843789 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.870389 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.870619 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.900706 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.90098 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.925468 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.926001 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.952259 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.952544 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402605.973969 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402605.974156 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402605.99581 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402605.996049 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.010921 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.011118 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.0287251 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.02899 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.05352 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.054075 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.077033 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.0775719 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.1034741 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.103915 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.1283832 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.1288462 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.149992 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.150516 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.189439 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.1898232 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.21141 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.211628 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.2409549 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.241204 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.2677279 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.268281 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.288999 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.2892752 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.307122 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.307714 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.328146 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.328484 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.344383 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.344851 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.3724198 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.372658 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.3894792 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.389844 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.41168 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.412004 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.455595 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.455832 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.4847379 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.4853492 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.523005 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.523425 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.5430632 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.543621 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.5678492 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.5684528 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.595165 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.595726 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.6210752 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.621337 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.643021 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.6432738 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.685203 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.685632 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.710761 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.711331 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.733062 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.7332702 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.760623 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.7613568 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.782987 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.7832031 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.816484 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.817048 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.844751 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.845272 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.8656778 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.866243 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.893568 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.894009 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.914782 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.915623 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402606.9510741 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402606.951597 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402606.972583 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402606.973109 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.000076 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.00037 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.026217 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.026664 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.040783 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.041008 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.0586019 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.05915 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.088748 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.0889769 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.111059 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.111599 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.12762 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.128203 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.1473541 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.1476068 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.1618872 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.162105 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.17713 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.177397 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.1934729 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.1939502 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.215508 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.216096 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.2422462 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.242456 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.259321 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.2596369 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.278749 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.279265 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.297746 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.297981 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.320908 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.321142 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.342695 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.3428988 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.362257 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.362484 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.382369 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.3828912 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.409138 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.409349 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.431248 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.431622 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.452382 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.452619 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.469921 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.470185 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.487869 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.488096 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.511091 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.511358 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.527462 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.527674 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.545603 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.545851 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.559875 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.560113 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.581843 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.582129 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.596133 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.596339 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.610564 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.610826 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.625709 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.625918 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.6495671 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.649821 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.6664739 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.666738 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.686459 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.686693 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.705904 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.7061229 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.721798 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.7219892 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.7348251 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.735052 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.7529411 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.7531881 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.7730951 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.7733378 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.788408 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.788883 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.806569 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.8070421 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.826457 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.8267279 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.8537211 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.853976 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.8775082 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.878049 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.8992128 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.899455 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.9208488 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.9210958 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.938966 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.939178 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402607.962696 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402607.963299 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402607.9876719 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402607.988147 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.017953 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.018268 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.043561 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.044067 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.070891 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.071405 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.085629 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.086144 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.106386 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.107078 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.1290488 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.129562 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.153568 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.15385 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.1776528 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.177905 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.193367 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.193688 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.211077 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.211273 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.227654 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.2279649 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.259756 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.2599611 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.278438 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.278717 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.3002272 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.300739 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.339134 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.339779 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.372672 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.372865 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.4237719 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.4240742 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.4504318 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.4510221 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.479731 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.4799972 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.498919 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.49924 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.5152779 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.515819 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.532526 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.532769 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.555921 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.556497 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.5906792 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.5908952 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.615879 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.616695 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.645328 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.645778 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.688072 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.6883469 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.705209 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.705422 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.725492 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.725727 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.7454228 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.7457 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.784734 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.785233 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.809118 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.809633 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.849263 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.8495111 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.874196 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.8748078 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.8992438 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.8997679 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.9256911 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.926208 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.9457831 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.9460468 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402608.97546 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402608.9763842 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402608.9961529 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402608.996712 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.0127459 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.013221 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.027886 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.0281072 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.042488 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.04297 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.059725 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.0599852 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.0938091 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.094026 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.121221 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.121741 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.143248 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.143707 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.1759229 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.1763968 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.207385 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.207577 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.2473722 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.2476258 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.273979 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.2741961 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.291925 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.292167 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.314846 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.31551 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.353092 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.353651 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.369257 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.369608 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.406111 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.406363 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.428152 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.428392 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.45195 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.452523 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.471352 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.4715528 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.490738 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.491035 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.509234 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.509749 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.525176 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.525461 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.5392098 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.539589 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.56088 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.56145 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.5773559 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.577582 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.593687 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.594078 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.6185598 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.618778 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.635912 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.63642 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.657105 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.657333 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.678982 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.6794481 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.709539 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.7100759 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.7386951 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.7389069 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.76163 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.762289 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.794592 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.794899 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.819186 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.819405 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.840802 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.8410258 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.869021 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.8692589 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.907319 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.908052 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.9372802 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.937887 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402609.967873 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402609.9681048 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402609.9982839 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402609.998493 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.01933 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.019697 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.038548 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.038756 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.0575361 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.05802 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.084857 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.085716 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.106656 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.10713 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.143739 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.144021 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.171762 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.17201 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.193389 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.1939878 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.224059 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.224307 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.238528 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.2387571 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.269829 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.270218 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.291545 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.29176 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.307135 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.307447 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.328915 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.329462 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.3600411 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.3603392 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.3848019 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.3850641 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.407185 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.4074879 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.422296 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.422745 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.4393148 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.439491 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.456842 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.457324 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.477288 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.477828 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.5162601 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.516841 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.545965 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.546226 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.5698528 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.570352 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.59885 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.5993981 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.6215239 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.621729 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.663578 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.664397 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.688307 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.688507 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.71721 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.717805 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.745772 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.746465 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.779368 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.7796001 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.801256 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.801756 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.8382978 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.838544 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.858603 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.859076 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.876329 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.876608 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.906801 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.907003 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.921979 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.922467 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402610.957909 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402610.960037 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402610.9776812 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402610.977916 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.0004191 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.0006418 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.039068 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.039643 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.061674 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.061935 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.0945802 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.094908 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.124649 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.124865 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.1469269 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.147346 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.1760302 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.17626 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.19805 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.198254 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.2156339 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.2158651 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.244894 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.245582 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.272676 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.2730808 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.2965999 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.296865 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.3134232 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.313661 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.342634 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.3428621 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.364149 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.3644009 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.40393 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.404275 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.43854 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.438798 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.460921 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.461153 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.4792352 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.479425 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.503078 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.503316 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.529583 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.52982 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.54981 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.5503569 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.567338 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.5675058 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.591757 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.592376 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.6109061 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.61114 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.639766 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.640629 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.665666 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.6658978 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.6960359 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.696361 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.720897 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.721168 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.739263 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.739517 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.764034 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.764246 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.7874188 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.7876592 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.8012881 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.80181 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.829751 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.830365 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.846819 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.847031 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.87119 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.872016 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.905456 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.9059649 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.929208 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.929428 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402611.951548 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402611.952032 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402611.980937 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402611.9811502 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.010917 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.011469 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.052137 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.052401 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.084481 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.085116 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.106927 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.107436 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.1286511 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.1288738 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.143256 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.143639 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.168666 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.169207 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.2025309 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.203084 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.227569 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.2278628 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.248009 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.2483401 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.26987 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.2703009 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.292021 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.292251 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.308507 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.308739 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.324765 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.3250198 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.344027 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.344582 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.374469 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.374731 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.404263 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.404726 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.419878 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.420138 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.434311 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.434534 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.450628 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.451192 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.468015 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.468256 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.484344 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.484854 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.506967 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.5074968 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.524281 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.524899 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.5571198 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.557332 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.580009 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.580254 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.5977101 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.597931 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.61477 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.614989 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.629753 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.6299992 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.651146 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.6513948 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.673033 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.673275 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.691832 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.692122 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.717283 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.7175531 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.733705 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.7340431 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.757084 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.757622 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.779444 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.77971 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.7932482 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.7934852 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.8199902 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.821537 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.8502731 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.850492 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.87693 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.877164 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.900207 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.9004521 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.926497 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.926735 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402612.956174 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402612.956448 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402612.981509 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402612.981765 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.020777 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.021045 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.041935 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.042347 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.0652819 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.0655289 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.08215 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.082512 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.10326 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.103539 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.121175 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.121414 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.138247 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.138486 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.162517 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.1628308 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.181006 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.181237 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.200875 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.2011971 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.216432 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.2169309 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.238353 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.2388291 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.270177 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.2706409 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.307991 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.3085961 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.341411 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.341665 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.370592 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.3711119 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.3916879 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.3918982 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.415627 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.41601 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.445462 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.446038 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.474419 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.475021 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.5035582 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.50413 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.524386 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.525126 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.545607 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.545875 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.573528 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.573811 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.6031818 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.60352 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.627892 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.62818 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.660112 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.660396 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.678313 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.678581 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.7011771 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.7016969 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.721061 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.7217832 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.751453 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.7517219 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.7683659 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.769022 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.797231 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.7976131 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.8276448 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.827949 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.858722 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.859257 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.882323 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.8825889 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.9064069 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.9066858 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.938349 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.938613 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402613.959393 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402613.959628 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402613.993301 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402613.9935699 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.022008 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.022505 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.052847 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.0530891 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.072239 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.072468 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.0897279 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.090355 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.1119971 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.1124449 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.1281018 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.128343 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.150471 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.1509318 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.178544 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.178762 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.223017 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.223277 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.238483 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.238733 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.2526689 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.252882 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.2670279 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.267498 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.285074 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.285326 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.308035 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.308564 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.333624 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.333883 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.358984 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.359219 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.381989 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.382196 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.399273 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.399735 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.4346108 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.43501 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.459424 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.4596891 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.4834828 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.4837031 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.516088 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.519263 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.535594 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.536021 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.5546699 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.554904 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.582346 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.582581 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.608499 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.6087599 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.628998 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.6292272 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.653276 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.65352 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.6749449 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.6751518 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.696796 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.6970282 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.71257 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.7128139 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.736223 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.7364779 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.7533379 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.7537398 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.776895 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.777143 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.794697 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.7949638 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.82127 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.821837 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.841312 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.841779 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.864623 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.864861 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.887373 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.887607 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.925005 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.925344 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402614.958123 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402614.9583468 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402614.977315 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402614.977899 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.0065389 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.006779 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.0220342 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.0222402 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.043829 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.043995 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.0659208 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.06652 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.082468 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.0826879 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.09653 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.0970101 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.11031 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.110558 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.139945 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.1401649 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.159871 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.160077 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.178244 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.178508 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.20125 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.201442 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.226513 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.226791 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.2488542 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.249119 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.2721949 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.27246 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.298184 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.298583 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.319075 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.319355 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.3353639 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.335791 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.354741 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.3551579 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.373838 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.374284 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.389193 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.389394 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.403686 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.403969 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.42597 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.42623 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.451215 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.45146 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.472791 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.473017 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.4873319 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.487763 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.502615 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.502822 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.523071 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.523541 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.544172 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.544468 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.556438 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.5566711 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.569699 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.5699081 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.595097 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.595346 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.637985 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.638733 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.669563 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.669766 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.694593 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.6953201 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.733834 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.734154 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.76523 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.7657099 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.795549 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.796247 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.816817 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.8170571 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.846345 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.846945 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.890225 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.8904572 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.9204059 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.9207401 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402615.948848 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402615.9494262 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402615.969582 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402615.969812 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.002135 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.002408 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.024704 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.02514 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.045975 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.046236 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.069205 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.0697 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.095248 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.095969 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.1378431 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.1385689 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.16696 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.1671882 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.184431 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.18467 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.217698 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.217969 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.2639709 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.264402 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.383841 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.384413 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.429183 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.4301991 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.462852 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true
+1798402616.463377 WORLD milkyway to tulips, mode appearance, phone dark true
+1798402616.487731 LOOK screen 1 scene 1 window 2 override 0 world tulips dark false
+1798402616.488126 WORLD tulips to milkyway, mode appearance, phone dark false
+1798402616.517278 LOOK screen 1 scene 2 window 1 override 0 world milkyway dark true

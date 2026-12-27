@@ -1,0 +1,58 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispUITests/FlowTests/testCrossedOld" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-27 20:13:27.340731+0000 WispUITests-Runner[15818:50170] [Default] Running tests...
+2026-12-27 20:13:27.505943+0000 WispUITests-Runner[15818:50542] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-27 20:13:27.551695+0000 WispUITests-Runner[15818:50551] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+objc[15818]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106f70310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x107018398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 20:13:36.383.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 20:13:36.385.
+Test Suite 'FlowTests' started at 2026-12-27 20:13:36.385.
+Test Case '-[WispUITests.FlowTests testCrossedOld]' started.
+    t =     0.01s Start Test at 2026-12-27 20:13:36.394
+    t =     1.46s Set Up
+    t =     1.46s Setting appearance mode to Light
+    t =     1.53s     Wait for com.apple.springboard to idle
+    t =     1.65s Open com.camren.wisp
+    t =     1.65s     Launch com.camren.wisp
+2026-12-27 20:13:39.191 xcodebuild[13534:43114] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:13:39.192 xcodebuild[13534:43114] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.27s         Setting up automation session
+    t =    13.41s         Wait for com.camren.wisp to idle
+    t =    73.48s             App event loop idle notification not received, will attempt to continue.
+    t =    74.51s Waiting 30.0s for "address" Any to exist
+    t =    75.57s     Checking `Expect predicate `existsNoRetry == 1` for object "address" Any`
+    t =    75.57s         Checking existence of `"address" Any`
+    t =   104.82s         Capturing element debug description
+    t =   104.82s     Checking existence of `"address" Any`
+    t =   135.85s     Checking existence of `"address" Any` (retry 1)
+    t =   166.88s     Checking existence of `"address" Any` (retry 2)
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:218: error: -[WispUITests.FlowTests testCrossedOld] : Failed to get matching snapshots: Timed out while evaluating UI query.
+    t =   199.31s Tear Down
+Test Case '-[WispUITests.FlowTests testCrossedOld]' failed (199.732 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 20:16:56.127.
+	 Executed 1 test, with 1 failure (0 unexpected) in 199.732 (199.741) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:16:56.127.
+	 Executed 1 test, with 1 failure (0 unexpected) in 199.732 (199.742) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 20:16:56.127.
+	 Executed 1 test, with 1 failure (0 unexpected) in 199.732 (199.744) seconds
+2026-12-27 20:17:56.546 xcodebuild[13534:43114] [MT] IDETestOperationsObserverDebug: 310.469 elapsed -- Testing started completed.
+2026-12-27 20:17:56.547 xcodebuild[13534:43114] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:17:56.547 xcodebuild[13534:43114] [MT] IDETestOperationsObserverDebug: 310.469 sec, +310.469 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_20-11-33-+0000.xcresult
+
+Failing tests:
+	FlowTests.testCrossedOld()
+
+** TEST EXECUTE FAILED **
+
+Testing started

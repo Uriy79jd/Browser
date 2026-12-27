@@ -1,0 +1,5 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:218: error: -[WispUITests.FlowTests testCrossedOld] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[WispUITests.FlowTests testCrossedOld]' failed (199.732 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 20:16:56.127.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:16:56.127.
+Test Suite 'Selected tests' failed at 2026-12-27 20:16:56.127.
