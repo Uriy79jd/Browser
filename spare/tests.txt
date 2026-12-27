@@ -3,3 +3,8 @@ Test Case '-[WispUITests.FlowTests testCrossedOld]' failed (199.732 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 20:16:56.127.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:16:56.127.
 Test Suite 'Selected tests' failed at 2026-12-27 20:16:56.127.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:214: error: -[WispUITests.FlowTests testCrossed] : Failed to tap "Settings" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x10a50be80>.
+Test Case '-[WispUITests.FlowTests testCrossed]' failed (85.726 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 20:20:36.107.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:20:36.110.
+Test Suite 'Selected tests' failed at 2026-12-27 20:20:36.111.

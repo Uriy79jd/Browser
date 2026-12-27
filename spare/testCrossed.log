@@ -1,0 +1,134 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispUITests/FlowTests/testCrossed" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-27 20:19:08.639796+0000 WispUITests-Runner[28662:83376] [Default] Running tests...
+2026-12-27 20:19:08.926450+0000 WispUITests-Runner[28662:83760] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+    t =      nans Interface orientation changed to Portrait
+2026-12-27 20:19:10.326013+0000 WispUITests-Runner[28662:83766] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+Test Suite 'Selected tests' started at 2026-12-27 20:19:10.378.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 20:19:10.379.
+Test Suite 'FlowTests' started at 2026-12-27 20:19:10.379.
+Test Case '-[WispUITests.FlowTests testCrossed]' started.
+    t =     0.00s Start Test at 2026-12-27 20:19:10.380
+    t =     0.28s Set Up
+    t =     0.29s Setting appearance mode to Light
+    t =     0.36s     Wait for com.apple.springboard to idle
+    t =     0.45s Open com.camren.wisp
+    t =     0.46s     Launch com.camren.wisp
+2026-12-27 20:19:12.210 xcodebuild[28303:82283] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:19:12.210 xcodebuild[28303:82283] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[28662]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10a96c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10a8d0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     8.69s         Setting up automation session
+    t =    10.87s         Wait for com.camren.wisp to idle
+    t =    15.23s Waiting 30.0s for "address" Any to exist
+    t =    16.29s     Checking `Expect predicate `existsNoRetry == 1` for object "address" Any`
+    t =    16.29s         Checking existence of `"address" Any`
+    t =    20.07s Tap "address" Any
+    t =    20.07s     Wait for com.camren.wisp to idle
+    t =    20.14s     Find the "address" Any
+    t =    20.93s     Check for interrupting elements affecting "address" Button
+    t =    22.10s     Synthesize event
+    t =    23.15s     Wait for com.camren.wisp to idle
+    t =    28.34s Waiting 8.0s for "search" TextField to exist
+    t =    29.38s     Checking `Expect predicate `existsNoRetry == 1` for object "search" TextField`
+    t =    29.38s         Checking existence of `"search" TextField`
+    t =    35.89s Type 'www.google.com
+' into "search" TextField
+    t =    35.90s     Wait for com.camren.wisp to idle
+    t =    36.01s     Find the "search" TextField
+    t =    39.15s     Check for interrupting elements affecting "search" TextField
+    t =    39.78s     Synthesize event
+    t =    40.56s     Wait for com.camren.wisp to idle
+    t =    55.73s Tap "seat" Any
+    t =    55.73s     Wait for com.camren.wisp to idle
+    t =    55.74s     Find the "seat" Any
+    t =    56.89s     Check for interrupting elements affecting "seat" Button
+    t =    59.58s     Synthesize event
+    t =    60.21s     Wait for com.camren.wisp to idle
+    t =    60.53s Waiting 10.0s for "ask" Any to exist
+    t =    61.57s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    61.60s         Checking existence of `"ask" Any`
+    t =    62.27s Tap "Close" Button
+    t =    62.27s     Wait for com.camren.wisp to idle
+    t =    62.60s     Find the "Close" Button
+    t =    62.71s     Check for interrupting elements affecting "Close" Button
+    t =    63.30s     Synthesize event
+    t =    63.71s     Wait for com.camren.wisp to idle
+    t =    65.73s Waiting 12.0s for Button (First Match) to exist
+    t =    66.76s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.76s         Checking existence of `Button (First Match)`
+    t =    66.80s Tap Button (First Match)
+    t =    66.80s     Wait for com.camren.wisp to idle
+    t =    66.81s     Find the Button (First Match)
+    t =    66.92s     Check for interrupting elements affecting "Tabs, 1 open" Button
+    t =    67.01s     Synthesize event
+    t =    67.37s     Wait for com.camren.wisp to idle
+    t =    68.33s Waiting 12.0s for "card-0" Any to exist
+    t =    69.38s     Checking `Expect predicate `existsNoRetry == 1` for object "card-0" Any`
+    t =    69.39s         Checking existence of `"card-0" Any`
+    t =    71.79s Tap "card-0" Any
+    t =    71.81s     Wait for com.camren.wisp to idle
+    t =    71.90s     Find the "card-0" Any
+    t =    72.12s     Check for interrupting elements affecting "card-0" Button
+    t =    75.19s     Synthesize event
+    t =    75.80s     Wait for com.camren.wisp to idle
+    t =    78.82s Tap "seat" Any
+    t =    78.82s     Wait for com.camren.wisp to idle
+    t =    78.85s     Find the "seat" Any
+    t =    79.01s     Check for interrupting elements affecting "seat" Button
+    t =    79.16s     Synthesize event
+    t =    79.51s     Wait for com.camren.wisp to idle
+    t =    79.53s Waiting 12.0s for "Settings" Button to exist
+    t =    80.57s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    80.58s         Checking existence of `"Settings" Button`
+    t =    81.01s Tap "Settings" Button
+    t =    81.01s     Wait for com.camren.wisp to idle
+    t =    81.03s     Find the "Settings" Button
+    t =    84.10s Requesting snapshot of accessibility hierarchy for app with pid 29212
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:214: error: -[WispUITests.FlowTests testCrossed] : Failed to tap "Settings" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x10a50be80>.
+Sparse tree of matches:
+→Application, pid: 29212, label: 'Wisp'
+  ↳Window (Main)
+    ↳Other
+      ↳Other
+        ↳Other
+          ↳Other
+            ↳Button, label: 'Settings'
+            ↳Other
+              ↳WebView
+                ↳WebView
+                  ↳WebView
+                    ↳Other
+                      ↳Other
+                        ↳Other
+                          ↳Other, label: 'Google'
+                            ↳Other, label: 'content information'
+                              ↳Other
+                                ↳Button, label: 'Settings'
+    t =    84.77s Tear Down
+Test Case '-[WispUITests.FlowTests testCrossed]' failed (85.726 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 20:20:36.107.
+	 Executed 1 test, with 1 failure (0 unexpected) in 85.726 (85.728) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:20:36.110.
+	 Executed 1 test, with 1 failure (0 unexpected) in 85.726 (85.731) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 20:20:36.111.
+	 Executed 1 test, with 1 failure (0 unexpected) in 85.726 (85.733) seconds
+2026-12-27 20:21:15.857 xcodebuild[28303:82283] [MT] IDETestOperationsObserverDebug: 133.182 elapsed -- Testing started completed.
+2026-12-27 20:21:15.857 xcodebuild[28303:82283] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:21:15.857 xcodebuild[28303:82283] [MT] IDETestOperationsObserverDebug: 133.182 sec, +133.182 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_20-19-00-+0000.xcresult
+
+Failing tests:
+	FlowTests.testCrossed()
+
+** TEST EXECUTE FAILED **
+
+Testing started
