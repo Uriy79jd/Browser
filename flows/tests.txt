@@ -8,3 +8,34 @@ Test Case '-[WispUITests.FlowTests testPanel]' failed (95.644 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 06:12:56.770.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:12:56.771.
 Test Suite 'Selected tests' failed at 2026-12-27 06:12:56.771.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.028 seconds).
+ANSWER gemini Optional(Wisp.Brain.Trouble.key)
+ANSWER chatgpt Optional(Wisp.Brain.Trouble.key)
+ANSWER claude Optional(Wisp.Brain.Trouble.key)
+Test Case '-[WispTests.WispTests testBrainsAnswer]' passed (1.301 seconds).
+Test Case '-[WispTests.WispTests testBrain]' passed (0.253 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.020 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.003 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.903 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.020 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (9.951 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.055 seconds).
+2026-12-27 06:15:27.487703+0000 Wisp[24129:75413] [ProcessSuspension] 0x7000a14540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=24988, error: (null)
+2026-12-27 06:15:28.135520+0000 Wisp[24129:75413] [ProcessSuspension] 0x7000a14600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=24989, error: (null)
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.804 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.010 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.003 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (14.309 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.007 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.190 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.002 seconds).
+Test Suite 'WispTests' passed at 2026-12-27 06:15:43.280.
+Test Suite 'WispTests.xctest' passed at 2026-12-27 06:15:43.281.
+Test Suite 'Selected tests' passed at 2026-12-27 06:15:43.282.
+2026-12-27 06:15:43.482336+0000 Wisp[24129:74995] [ProcessSuspension] 0x7000a146c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25016, error: (null)
+2026-12-27 06:15:43.485140+0000 Wisp[24129:74995] [ProcessSuspension] 0x7000a14300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25017, error: (null)
