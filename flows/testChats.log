@@ -1,0 +1,147 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispUITests/FlowTests/testChats" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-27 11:10:16.214 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:10:38.523702+0000 WispUITests-Runner[4974:21032] [Default] Running tests...
+objc[4974]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.bXg0P9/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107738310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.bXg0P9/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10776c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 11:10:47.574.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 11:10:47.578.
+Test Suite 'FlowTests' started at 2026-12-27 11:10:47.580.
+Test Case '-[WispUITests.FlowTests testChats]' started.
+    t =     0.01s Start Test at 2026-12-27 11:10:47.585
+    t =     1.05s Set Up
+    t =     1.09s Open com.camren.wisp
+    t =     1.09s     Launch com.camren.wisp
+2026-12-27 11:10:52.983 xcodebuild[4551:19341] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 11:10:52.985 xcodebuild[4551:19341] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 11:10:53.229 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     9.89s         Setting up automation session
+    t =    14.04s         Wait for com.camren.wisp to idle
+    t =    18.22s Waiting 30.0s for "Menu" Button to exist
+    t =    19.24s     Checking `Expect predicate `existsNoRetry == 1` for object "Menu" Button`
+    t =    19.25s         Checking existence of `"Menu" Button`
+    t =    21.86s Tap "Menu" Button
+    t =    21.86s     Wait for com.camren.wisp to idle
+    t =    21.87s     Find the "Menu" Button
+    t =    22.05s     Check for interrupting elements affecting "seat" Button
+    t =    22.22s     Synthesize event
+    t =    23.20s     Wait for com.camren.wisp to idle
+    t =    24.69s Waiting 8.0s for "ask" Any to exist
+    t =    25.78s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    25.78s         Checking existence of `"ask" Any`
+    t =    26.23s Tap "ask" Any
+    t =    26.23s     Wait for com.camren.wisp to idle
+    t =    26.24s     Find the "ask" Any
+    t =    26.38s     Check for interrupting elements affecting "ask" TextField
+    t =    26.71s     Synthesize event
+    t =    27.10s     Wait for com.camren.wisp to idle
+    t =    31.25s Type 'Who made you?
+' into "ask" TextField
+    t =    31.25s     Wait for com.camren.wisp to idle
+    t =    31.62s     Find the "ask" TextField
+    t =    31.94s     Check for interrupting elements affecting "ask" TextField
+    t =    32.25s     Synthesize event
+    t =    32.83s     Wait for com.camren.wisp to idle
+    t =    33.59s Waiting 12.0s for StaticText (First Match) to exist
+    t =    34.60s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    34.61s         Checking existence of `StaticText (First Match)`
+    t =    34.83s Waiting 5.0s for "mistakes" Any to exist
+    t =    35.85s     Checking `Expect predicate `existsNoRetry == 1` for object "mistakes" Any`
+    t =    35.85s         Checking existence of `"mistakes" Any`
+    t =    36.99s Tap "ask" TextField
+    t =    36.99s     Wait for com.camren.wisp to idle
+    t =    37.04s     Find the "ask" TextField
+    t =    37.32s     Check for interrupting elements affecting "ask" TextField
+    t =    38.07s     Synthesize event
+    t =    38.51s     Wait for com.camren.wisp to idle
+    t =    39.39s Type 'What is the Eiffel...' into "ask" TextField
+    t =    39.39s     Wait for com.camren.wisp to idle
+    t =    39.71s     Find the "ask" TextField
+    t =    40.14s     Check for interrupting elements affecting "ask" TextField
+    t =    40.60s     Synthesize event
+    t =    41.34s     Wait for com.camren.wisp to idle
+    t =    41.50s Waiting 45.0s for "snap" Any to exist
+    t =    42.58s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    42.58s         Checking existence of `"snap" Any`
+    t =    43.75s         Capturing element debug description
+    t =    44.55s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    44.55s         Checking existence of `"snap" Any`
+    t =    45.37s         Capturing element debug description
+    t =    45.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    45.56s         Checking existence of `"snap" Any`
+    t =    46.09s         Capturing element debug description
+    t =    46.54s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    46.54s         Checking existence of `"snap" Any`
+    t =    47.08s         Capturing element debug description
+    t =    47.54s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    47.54s         Checking existence of `"snap" Any`
+    t =    48.23s         Capturing element debug description
+    t =    48.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    48.56s         Checking existence of `"snap" Any`
+    t =    49.11s         Capturing element debug description
+    t =    49.53s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    49.54s         Checking existence of `"snap" Any`
+    t =    50.15s         Capturing element debug description
+    t =    50.59s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    50.59s         Checking existence of `"snap" Any`
+    t =    50.87s         Capturing element debug description
+    t =    51.59s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    51.59s         Checking existence of `"snap" Any`
+    t =    52.13s         Capturing element debug description
+    t =    52.57s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    52.57s         Checking existence of `"snap" Any`
+    t =    53.05s         Capturing element debug description
+    t =    53.53s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    53.53s         Checking existence of `"snap" Any`
+    t =    57.61s Tap "Done talking" Button
+    t =    57.61s     Wait for com.camren.wisp to idle
+    t =    57.70s     Find the "Done talking" Button
+    t =    58.25s     Check for interrupting elements affecting "chevron.down" Button
+    t =    58.57s     Synthesize event
+    t =    58.97s     Wait for com.camren.wisp to idle
+    t =    60.02s Tap "Library" Button
+    t =    60.02s     Wait for com.camren.wisp to idle
+    t =    60.04s     Find the "Library" Button
+    t =    60.28s     Check for interrupting elements affecting "Library" Button
+    t =    60.40s     Synthesize event
+    t =    60.78s     Wait for com.camren.wisp to idle
+    t =    62.04s Waiting 8.0s for "chat-row" Any to exist
+    t =    63.09s     Checking `Expect predicate `existsNoRetry == 1` for object "chat-row" Any`
+    t =    63.09s         Checking existence of `"chat-row" Any`
+    t =    65.26s Tap "chat-row" Any
+    t =    65.26s     Wait for com.camren.wisp to idle
+    t =    65.27s     Find the "chat-row" Any
+    t =    66.28s     Check for interrupting elements affecting "chat-row" Button
+    t =    67.64s     Synthesize event
+    t =    68.19s     Wait for com.camren.wisp to idle
+    t =    68.67s Waiting 10.0s for StaticText (First Match) to exist
+    t =    69.72s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    69.72s         Checking existence of `StaticText (First Match)`
+    t =    71.29s Tear Down
+Test Case '-[WispUITests.FlowTests testChats]' passed (72.922 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 11:12:00.509.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.922 (72.930) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 11:12:00.522.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.922 (72.944) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 11:12:00.522.
+	 Executed 1 test, with 0 failures (0 unexpected) in 72.922 (72.948) seconds
+2026-12-27 11:12:01.157 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.161 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.171 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.206 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.206 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.209 xcodebuild[4551:19341] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 11:12:01.600 xcodebuild[4551:19341] [MT] IDETestOperationsObserverDebug: 106.747 elapsed -- Testing started completed.
+2026-12-27 11:12:01.600 xcodebuild[4551:19341] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 11:12:01.600 xcodebuild[4551:19341] [MT] IDETestOperationsObserverDebug: 106.747 sec, +106.747 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_11-10-14-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
