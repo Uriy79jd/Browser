@@ -76,7 +76,13 @@ extension Mind {
     /// Drops the brackets that only say how a name is pronounced.
     static func unspoken(_ s: String) -> String {
         guard s.contains(where: { "ˈˌⓘəɪʊɛɑɔʁɒ".contains($0) }) else { return s }
-        return s.replacing(/\s?\((?:[^()]|\([^()]*\))*\)/) { m in m.0.contains(where: { "ˈˌⓘəɪʊɛɑɔʁɒ".contains($0) }) ? "" : String(m.0) }
+var out = "", held = "", depth = 0
+        for c in s {        // one pass: text inside brackets is held back until they close
+            if c == "(" { depth += 1; held.append(c) }
+            else if c == ")", depth > 0 { depth -= 1; held.append(c); if depth == 0 { if held.contains(where: { "ˈˌⓘəɪʊɛɑɔʁɒ".contains($0) }) { if out.last == " " { out.removeLast() } } else { out += held }; held = "" } }
+            else if depth > 0 { held.append(c) } else { out.append(c) }
+        }
+        return out + held
     }
     /// The photo has to be of something the answer really talks about.
     static func shows(_ s: Snap, _ text: String) -> Bool { let want = Set(terms(s.name.replacing(/\s*\(.*\)/, with: ""))), have = Set(terms(text)); return !want.isEmpty && Double(want.intersection(have).count) >= Double(want.count) * 0.6 }

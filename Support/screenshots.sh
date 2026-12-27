@@ -23,7 +23,7 @@ send() {
 }
 check() { # a name, then what to run
   local n=$1; shift
-  xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 "$@" test-without-building > "$OUT/$n.log" 2>&1 || true
+  xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination "id=$ID" -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "$@" test-without-building > "$OUT/$n.log" 2>&1 || true
   grep -E "error:|' (passed|failed)|LIST|ANSWER|Crash" "$OUT/$n.log" | tee -a "$OUT/tests.txt" || true
   tail -c 60000 "$OUT/$n.log" > "$OUT/$n.tail"; mv "$OUT/$n.tail" "$OUT/$n.log"
   cp /tmp/wisp-shots/*.png "$OUT/" 2>/dev/null || true
@@ -100,5 +100,5 @@ photos)
   cp shots/*.png "$OUT/"; send done ;;
 swipes) ui testSwipes ;;
 reload) ui testReload; ui testLastTabAndKeyboard ;;
-flows) check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile; ui testChats; ui testPanel; ui testPull ;;
+flows) send started; ui testChats; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile; ui testPanel; ui testPull ;;
 esac

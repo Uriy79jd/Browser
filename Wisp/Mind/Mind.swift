@@ -353,17 +353,24 @@ enum Scout {
         }
         return found
     }
+    /// What stands between `key="` and the next quote.
+    private static func inside(_ tag: Substring, _ key: String) -> String? {
+        guard let a = tag.range(of: key + "=\""), let b = tag[a.upperBound...].firstIndex(of: "\"") else { return nil }
+        return String(tag[a.upperBound..<b]).replacingOccurrences(of: "&amp;", with: "&")
+    }
     static func snap(page: URL, _ html: String) -> Snap? {
-        func meta(_ k: String) -> String? { html.firstMatch(of: try! Regex("<meta[^>]*property=\"\(k)\"[^>]*content=\"([^\"]+)\"")).flatMap { $0.output[1].substring.map { strip(String($0)) } } }
-        guard !html.contains("id=\"disambigbox\""), let t = meta("og:title") else { return nil }
-        let about = html.firstMatch(of: /class="shortdescription[^>]*>(.*?)<\/div>/).map { strip(String($0.1)) } ?? ""
-        func made(_ u: URL, _ w: Double, _ h: Double) -> Snap { Snap(name: t.replacingOccurrences(of: " - Wikipedia", with: ""), line: about, image: u, page: page, tall: h > w) }
+        let head = html.prefix(60_000), top = html.prefix(450_000)
+        func meta(_ k: String) -> String? { head.range(of: "property=\"\(k)\"").flatMap { r in inside(head[r.upperBound...].prefix(900), "content") } }
+        guard let t = meta("og:title"), top.range(of: "id=\"disambigbox\"") == nil else { return nil }
+        let about = top.range(of: "class=\"shortdescription").flatMap { r in top[r.upperBound...].prefix(600).components(separatedBy: ">").dropFirst().first?.components(separatedBy: "<").first }.map(strip) ?? ""
+        func made(_ u: URL, _ w: Double, _ h: Double) -> Snap { Snap(name: strip(t).replacingOccurrences(of: " - Wikipedia", with: ""), line: about, image: u, page: page, tall: h > w) }
         if let i = meta("og:image").flatMap(URL.init), !i.path().lowercased().contains(".svg") { return made(i, meta("og:image:width").flatMap(Double.init) ?? 0, meta("og:image:height").flatMap(Double.init) ?? 0) }
         // Its main picture is a logo or a drawing, so take the first real photo on the page.
-        for m in html.matches(of: /<img[^>]*>/).prefix(60) {
-            let tag = String(m.0); func at(_ k: String) -> String? { tag.firstMatch(of: try! Regex(" \(k)=\"([^\"]+)\"")).flatMap { $0.output[1].substring.map(String.init) } }
-            guard let src = at("src"), src.lowercased().contains(".jp"), !src.lowercased().contains(".svg"), let w = at("width").flatMap(Double.init), let h = at("height").flatMap(Double.init), w >= 150, h >= 100 else { continue }
-            let best = (at("srcset")?.split(separator: ",").last?.split(separator: " ").first.map(String.init) ?? src).replacingOccurrences(of: "&amp;", with: "&")
+        var rest = top, seen = 0
+        while seen < 60, let a = rest.range(of: "<img"), let b = rest[a.upperBound...].firstIndex(of: ">") {
+            let tag = rest[a.lowerBound..<b]; rest = rest[b...]; seen += 1
+            guard let src = inside(tag, " src"), src.lowercased().contains(".jp"), !src.lowercased().contains(".svg"), let w = inside(tag, " width").flatMap(Double.init), let h = inside(tag, " height").flatMap(Double.init), w >= 150, h >= 100 else { continue }
+            let best = inside(tag, " srcset")?.split(separator: ",").last?.split(separator: " ").first.map(String.init) ?? src
             if let u = URL(string: best.hasPrefix("//") ? "https:" + best : best) { return made(u, w, h) }
         }
         return nil

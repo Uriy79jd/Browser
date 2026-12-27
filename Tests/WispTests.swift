@@ -101,6 +101,8 @@ final class WispTests: XCTestCase {
         XCTAssertEqual(Mind.hush("NASA launched it in 1990.", ""), "NASA launched it in 1990.")
         for q in ["Who made you?", "who created you", "Marvin, who built you", "who's your creator", "who made Wisp"] { XCTAssertTrue(Mind.maker(q, name: "Marvin")?.contains("Camren") == true, q) }
         for q in ["who made the iPhone", "who created minecraft", "who made this song"] { XCTAssertNil(Mind.maker(q, name: "Marvin"), q) }; print("ANSWER", Mind.maker("are you chatgpt", name: "Marvin") ?? "none")
+        let logo = Scout.snap(page: URL(string: "https://en.wikipedia.org/wiki/T")!, #"<meta property="og:title" content="Tower - Wikipedia"><meta property="og:image" content="https://x.org/Logo.svg/9px-Logo.svg.png"><div class="shortdescription nomobile">Tower in Paris</div><img src="//x.org/a.svg.png" width="200" height="200"><img src="//x.org/330px-T.jpg?a=1&amp;b=2" width="250" height="400" srcset="//x.org/500px-T.jpg 1.5x, //x.org/660px-T.jpg 2x">"#)
+        XCTAssertEqual(logo?.image.absoluteString, "https://x.org/660px-T.jpg"); XCTAssertEqual(logo?.line, "Tower in Paris"); XCTAssertEqual(logo?.name, "Tower"); XCTAssertTrue(logo?.tall == true)
         XCTAssertNotNil(Scout.snap("Eiffel Tower", #"{"query":{"pages":{"9232":{"pageid":9232,"title":"Eiffel Tower","thumbnail":{"source":"https://upload.wikimedia.org/a.jpg","width":500,"height":800},"description":"tower in Paris","fullurl":"https://en.wikipedia.org/wiki/Eiffel_Tower"}}}}"#)); XCTAssertNil(Scout.snap("Nothing", #"{"query":{"pages":{"-1":{"title":"Nothing","missing":""}}}}"#))
     }
 
