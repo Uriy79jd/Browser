@@ -7,3 +7,8 @@ Test Case '-[WispUITests.FlowTests testBrain]' passed (47.054 seconds).
 Test Suite 'FlowTests' passed at 2026-12-27 06:16:58.851.
 Test Suite 'WispUITests.xctest' passed at 2026-12-27 06:16:58.853.
 Test Suite 'Selected tests' passed at 2026-12-27 06:16:58.856.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:168: error: -[WispUITests.FlowTests testBookmarks] : Failed to press "Reddit" StaticText for 1.2 seconds: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x105953890>.
+Test Case '-[WispUITests.FlowTests testBookmarks]' failed (39.535 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 06:19:04.640.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:19:04.641.
+Test Suite 'Selected tests' failed at 2026-12-27 06:19:04.641.
