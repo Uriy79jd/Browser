@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds for the simulator, photographs each screen with demo content, then runs the tests.
 set -eo pipefail
+HUNT=1
 which xcodegen >/dev/null || brew install xcodegen >/dev/null
 xcodegen generate >/dev/null
 xcodebuild -project Wisp.xcodeproj -scheme Wisp -configuration Debug -sdk iphonesimulator \
@@ -28,10 +29,15 @@ check() { # a name, then what to run
   tail -c 60000 "$OUT/$n.log" > "$OUT/$n.tail"; mv "$OUT/$n.tail" "$OUT/$n.log"
   cp /tmp/wisp-shots/*.png "$OUT/" 2>/dev/null || true
   xcrun simctl spawn "$ID" log show --last 6m --style compact --predicate 'eventMessage CONTAINS "WISPLOG"' 2>/dev/null | cut -c1-300 | tail -300 > "$OUT/$n.said" || true
-  tail -400 /tmp/wisp-shots/said.txt > "$OUT/said.txt" 2>/dev/null || true
-  send "$n"
+  tail -1500 /tmp/wisp-shots/said.txt > "$OUT/said.txt" 2>/dev/null || true
+  crashes; send "$n"
 }
 ui() { check "$1" "-only-testing:WispUITests/FlowTests/$1"; }
+# If the app gets stuck, write down what it is busy with.
+( n=0; hot=0; while [ $n -lt 5 ]; do sleep 4; P=$(pgrep -x Wisp | head -1); [ -z "$P" ] && { hot=0; continue; }; C=$(ps -o %cpu= -p "$P" | cut -d. -f1 | tr -d ' '); [ "${C:-0}" -gt 88 ] && hot=$((hot+1)) || hot=0
+  [ $hot -ge 3 ] && { n=$((n+1)); hot=0; sample "$P" 2 -file /tmp/hang-$n.txt >/dev/null 2>&1; { date; echo "cpu $C"; head -420 /tmp/hang-$n.txt; } | cut -c1-260 > "$OUT/hang-$n.txt"; }; done ) &
+crashes() { for f in ~/Library/Logs/DiagnosticReports/Wisp*.ips; do [ -f "$f" ] && head -c 60000 "$f" > "$OUT/$(basename "$f")"; done; return 0; }
+if [ -n "$HUNT" ]; then send started; case "$PART" in one) ui testPickOne; ui testPickPairOld; ui testPickPair ;; flows) ui testPickNightOld; ui testPickNight ;; esac; exit 0; fi
 case "$PART" in
 one)      # everything that matters just now, on a single phone
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app

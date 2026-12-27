@@ -240,6 +240,7 @@ struct Toast: Equatable { var text: String, icon: String; var id = UUID(); init(
 enum Demo {
     static let screen = UserDefaults.standard.string(forKey: "demo")
     static var on: Bool { screen != nil }
+    static let traced = UserDefaults.standard.bool(forKey: "trace"), old = UserDefaults.standard.bool(forKey: "oldwatch")
     /// Notes for the test phone. Nothing is written in the real app.
-    static func say(_ s: @autoclosure () -> String) { if on { let t = s(); NSLog("%@", "WISPLOG " + t); if let f = fopen("/tmp/wisp-shots/said.txt", "a") { fputs("\(Date.now.timeIntervalSince1970) \(t)\n", f); fclose(f) } } }
+    static func say(_ s: @autoclosure () -> String) { if on || traced { let t = s(); NSLog("%@", "WISPLOG " + t); if let f = fopen("/tmp/wisp-shots/said.txt", "a") { fputs("\(Date.now.timeIntervalSince1970) \(t)\n", f); fclose(f) } } }
 }

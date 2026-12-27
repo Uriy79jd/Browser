@@ -16,7 +16,7 @@ struct WispApp: App {
                     await Sounds.shared.prepare(Style.shared.world)
                 }
                 .task {     // the Automatic sky moves with the day
-                    while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)); Style.shared.refresh() }
+                    while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)); SceneWatch.start(); Style.shared.refresh() }
                 }
                 .onOpenURL { u in
                     if ["http", "https"].contains(u.scheme ?? "") { Browser.shared.arrive(u) }
@@ -34,14 +34,20 @@ struct WispApp: App {
 }
 
 /// Watches the phone's own light and dark setting, which the app's look would otherwise hide.
+/// It asks the screen, never the app's own window: a theme changes the window, and a theme must not decide what the phone is set to.
 @MainActor
 enum SceneWatch {
     private static var watching = false
     static func start() {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
-        Style.shared.phoneIsDark = scene.traitCollection.userInterfaceStyle == .dark
+        read(scene)
         guard !watching else { return }
         watching = true
-        scene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (s: UIWindowScene, _: UITraitCollection) in Style.shared.phoneIsDark = s.traitCollection.userInterfaceStyle == .dark }
+        scene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (s: UIWindowScene, _: UITraitCollection) in SceneWatch.read(s) }
+    }
+    private static func read(_ s: UIWindowScene) {
+        Demo.say("LOOK screen \(s.screen.traitCollection.userInterfaceStyle.rawValue) scene \(s.traitCollection.userInterfaceStyle.rawValue) window \(s.keyWindow?.traitCollection.userInterfaceStyle.rawValue ?? 9) override \(s.keyWindow?.overrideUserInterfaceStyle.rawValue ?? 9) world \(Style.shared.own.id) dark \(Style.shared.dark)")
+        let from: UITraitEnvironment = Demo.old ? s : s.screen
+        Style.shared.phoneIsDark = from.traitCollection.userInterfaceStyle == .dark
     }
 }

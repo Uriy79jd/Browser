@@ -200,4 +200,37 @@ final class FlowTests: XCTestCase {
         w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(forDuration: 0.03, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)), withVelocity: .fast, thenHoldForDuration: 0)
         XCTAssertTrue(app.textFields["search"].waitForExistence(timeout: 6), "a new tab opens"); XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4), "with the keyboard up"); sleep(1); save("t21-ready")
     }
+
+    /// Picking themes through Marvin on a real page, light to dark and back, then tabs, settings, and all of it again after reopening. Nothing here is a demo.
+    private func pick(_ n: String, phone: XCUIDevice.Appearance, _ args: [String], page: String, asks: [String]) {
+        XCUIDevice.shared.appearance = phone; let base = ["-welcomed", "YES", "-trace", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        let app = XCUIApplication(); continueAfterFailure = true
+        func look(_ w: String) -> Bool {
+            let tabs = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Tabs'")).firstMatch
+            guard tabs.waitForExistence(timeout: 12) else { XCTFail("\(n) \(w): no bar"); save("\(n)-\(w)-stuck"); return false }
+            tabs.tap(); guard any(app, "card-0").waitForExistence(timeout: 12) else { XCTFail("\(n) \(w): the tabs never came"); save("\(n)-\(w)-stuck"); return false }
+            sleep(1); save("\(n)-\(w)-tabs"); any(app, "card-0").tap(); sleep(3); any(app, "seat").tap()
+            let s = app.buttons["Settings"]; guard s.waitForExistence(timeout: 12) else { XCTFail("\(n) \(w): no panel"); return false }
+            s.tap(); guard app.switches["here-settings"].firstMatch.waitForExistence(timeout: 12) || app.staticTexts["Panel and quick actions"].exists || app.buttons["Panel and quick actions"].exists else { XCTFail("\(n) \(w): settings never came"); save("\(n)-\(w)-stuck"); return false }
+            sleep(2); save("\(n)-\(w)-settings"); app.buttons["Close"].firstMatch.tap(); sleep(2); return true
+        }
+        app.launchArguments = base + args; app.launch()
+        let bar = any(app, "address"); XCTAssertTrue(bar.waitForExistence(timeout: 30)); sleep(3); bar.tap()
+        let f = app.textFields["search"]; XCTAssertTrue(f.waitForExistence(timeout: 8)); f.typeText(page + "\n"); sleep(12)
+        any(app, "seat").tap(); let ask = any(app, "ask"); guard ask.waitForExistence(timeout: 10) else { save("\(n)-nopanel"); return XCTFail("no panel") }
+        for (i, q) in asks.enumerated() {
+            ask.tap(); ask.typeText(q + "\n"); sleep(4)
+            let all = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'choice-'")).allElementsBoundByIndex.filter(\.isHittable); save("\(n)-ask\(i)")
+            guard let c = all.last(where: { $0.frame.midX < app.frame.width - 60 }) else { XCTFail("\(n): no choices for \(q)"); continue }
+            c.tap(); sleep(4); save("\(n)-picked\(i)"); XCTAssertEqual(app.state, .runningForeground, "\(n): it closed"); if app.state != .runningForeground { break }
+        }
+        app.buttons["Close"].firstMatch.tap(); sleep(2); _ = look("now"); app.terminate()
+        app.launchArguments = base + (args.contains("appearance") ? ["-mode", "appearance"] : []) + (args.contains("-oldwatch") ? ["-oldwatch", "YES"] : []); app.launch(); sleep(10); _ = look("again"); app.terminate(); XCUIDevice.shared.appearance = .light
+    }
+    private let words = ["show me dark themes", "show me bright themes", "show me themes with stars"]
+    func testPickOne() { pick("p1", phone: .light, ["-world", "tide"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }
+    func testPickPairOld() { pick("p2", phone: .light, ["-mode", "appearance", "-oldwatch", "YES"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }
+    func testPickPair() { pick("p3", phone: .light, ["-mode", "appearance"], page: "en.m.wikipedia.org/wiki/Cloud", asks: words) }
+    func testPickNightOld() { pick("p4", phone: .dark, ["-mode", "appearance", "-oldwatch", "YES"], page: "www.google.com", asks: words) }
+    func testPickNight() { pick("p5", phone: .dark, ["-mode", "appearance"], page: "www.google.com", asks: words) }
 }

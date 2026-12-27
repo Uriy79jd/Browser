@@ -307,7 +307,7 @@ final class Style {
         }
         if w != own { own = w }
         let now = hushed ? World.hush : w
-        if now != world { world = now }
+        if now != world { Demo.say("WORLD \(world.id) to \(now.id), mode \(mode.rawValue), phone dark \(phoneIsDark)"); world = now }
     }
 
     static let glows: [UInt32] = [0, 0xFFC861, 0xFF9A6B, 0xFF8FB1, 0xB79CFF, 0x7CC4FF, 0x7DF0C8]
