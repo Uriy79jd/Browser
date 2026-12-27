@@ -202,6 +202,21 @@ final class WispTests: XCTestCase {
         }
     }
 
+    /// A news page with other stories in the middle of it. Asked why something sounds different, he must not come back with a headline about somebody else.
+    func testOtherStories() async throws {
+        let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800)); UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(w); defer { w.removeFromSuperview() }
+        let body = "<p>FiiO has a new portable headphone amp called the FiiO Gigas 2, and it costs $99.99. Most laptops have small built-in amps that can't drive bigger headphones properly.</p><p>The FiiO Gigas 2 has bass and gain switches, two inputs, and works with headphones between 8 and 350 ohms. It runs from USB-C or a battery you can take out.</p><p>More power usually means cleaner, fuller sound, so the difference is easiest to hear with <a href='/hp'>demanding headphones</a>.</p>"
+        let more = "<h2>Latest in Audio</h2><div class='x'><a href='/a'><h3>Nvidia CEO Jensen Huang tells employees he will work tirelessly to rebuild trust in 2027</h3></a><p>The company had a hard year.</p></div><ul><li><a href='/b'>The best portable DACs you can buy in 2027 right now</a></li></ul>"
+        w.loadHTMLString("<html><head><title>Gigas</title><meta property='og:site_name' content='TechRadar'></head><body><article><h1>If your New Year's Resolution was to get better music, this amp comes at the perfect time</h1>\(body)<a href='/c'><h3>Nvidia boss promises a better 2027 for everyone who works there</h3></a>\(more)<h2>What it costs</h2><p>It is sold mostly on AliExpress, and the price differs between countries by quite a lot.</p></article></body></html>", baseURL: URL(string: "https://news.example/audio/amp")); await loaded(w, "Gigas")
+        let a = try JSONDecoder().decode(Article.self, from: Data((try await w.evaluateJavaScript(Scripts.read, in: nil, contentWorld: Scripts.world) as! String).utf8)), all = a.blocks.map(\.s).joined(separator: "\n"); print("ANSWER blocks", a.blocks.map { "\($0.t):\($0.s.prefix(40))" })
+        XCTAssertFalse(all.contains("Nvidia")); XCTAssertFalse(all.contains("portable DACs")); XCTAssertFalse(all.contains("hard year")); XCTAssertTrue(all.contains("demanding headphones")); XCTAssertTrue(all.contains("350 ohms")); XCTAssertTrue(all.contains("AliExpress"), "the article goes on after the list")
+        let q = "What’s the reason why they sound diff in 2027", name = Mind.topic(a); print("ANSWER topic", name ?? "none"); XCTAssertEqual(name, "FiiO Gigas 2")
+        XCTAssertTrue(Mind.leans(q)); XCTAssertTrue(Mind.deep(q)); let full = Mind.resolve(q, [("What is \(name ?? "")?", "")]); XCTAssertTrue(full.contains("FiiO Gigas 2 sound"), full)
+        let p = Mind.settle(full, [], "", true, ["why sound different 2027"], name ?? ""); XCTAssertTrue(p.searches.allSatisfy { $0.contains("Gigas") }, "\(p.searches)")
+        let r = Mind.rank([.init(text: "Nvidia CEO will rebuild trust in 2027", block: 0), .init(text: "More power means cleaner, fuller sound", block: 1)], for: q); XCTAssertEqual(r.first?.0.block, 1, "a year is not a match"); XCTAssertLessThan(r.last?.1 ?? 9, 0.8)
+        XCTAssertFalse(Mind.leans("how tall is the Eiffel Tower")); XCTAssertFalse(Mind.leans("who is she"))
+    }
+
     func testReadingAndRanking() async throws {
         let w = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 800))
         UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.addSubview(w)

@@ -49,10 +49,29 @@ extension Mind {
 
     /// Whether the page has anything to say about a question.
     static func covers(_ a: Article, _ q: String) -> Bool {
-        let want = Set(terms(q)); guard !want.isEmpty else { return true }
+        let every = Set(terms(q)), solid = every.filter { !year($0) }, want = solid.isEmpty ? every : solid; guard !want.isEmpty else { return true }
         let near = rank(passages(a), for: q).prefix(4)
         let found = near.reduce(into: Set<String>()) { $0.formUnion(terms($1.0.text)) }
         return Double(want.intersection(found.union(terms(a.title))).count) >= max(1, Double(want.count) * 0.55)
+    }
+
+    /// "They", "it" or "these", with nothing in the conversation to point at, means what the page is about.
+    static func leans(_ q: String) -> Bool { let s = " " + q.lowercased().replacingOccurrences(of: "’", with: "'").map { $0.isLetter || $0 == "'" ? String($0) : " " }.joined() + " "; return [" they ", " them ", " their ", " they're ", " it ", " its ", " it's ", " these ", " those ", " this "].contains { s.contains($0) } }
+    /// Wants more than the page's own few words: why, how it compares, what it is like.
+    static func deep(_ q: String) -> Bool { let s = " " + q.lowercased() + " "; return [" why ", " reason", " how come", " differen", " diff ", " better", " worse", " compare", " versus ", " vs ", " sound", " quality", " worth ", " how does ", " how do ", " makes "].contains { s.contains($0) } }
+    /// What an article is about: the name it keeps coming back to.
+    static func topic(_ a: Article) -> String? {
+        let site = Set(terms(a.site)), body = a.title + ". " + a.blocks.filter { $0.t != "img" }.prefix(30).map(\.s).joined(separator: ". ").prefix(5000)
+        let skip = Set("The A An In On At It He She They This That These Those There Here When Where What Who Why How And But Or If So As For From With Yes No Not Its His Her Their You Your I We Our My After Before During While Although However New Year January February March April May June July August September October November December Monday Tuesday Wednesday Thursday Friday Saturday Sunday US UK USB CEO".split(separator: " ").map(String.init))
+        var count: [String: (Int, Int)] = [:], n = 0
+        for m in body.matches(of: /[A-Z][\w\-]+(?:\s(?:[A-Z][\w\-]*|\d{1,4}[A-Za-z]{0,3})\b)*/) {
+            var w = String(m.0).split(separator: " ").map(String.init); while let f = w.first, skip.contains(f) { w.removeFirst() }; while let l = w.last, skip.contains(l) || year(l) { w.removeLast() }
+            guard let f = w.first, f.first?.isUppercase == true, w.count < 6, Set(w.map { $0.lowercased() }).isDisjoint(with: site) else { continue }
+            let s = w.joined(separator: " "); n += 1; let c = count[s] ?? (0, n); count[s] = (c.0 + (w.count > 1 ? 3 : 1), c.1)
+        }
+        guard let top = count.max(by: { $0.value.0 != $1.value.0 ? $0.value.0 < $1.value.0 : $0.value.1 > $1.value.1 }), top.value.0 > 2 else { return nil }
+        // "FiiO" comes up more than "FiiO Gigas 2", but the longer one says which.
+        return count.filter { $0.key != top.key && $0.key.contains(top.key + " ") && $0.value.0 >= 3 }.max { $0.value.0 < $1.value.0 }?.key ?? top.key
     }
 
     /// Something worth asking about this page. A recipe, a shop and a long read each get their own.

@@ -110,6 +110,21 @@ enum Scripts {
       };
       walk(root);
       window.__wisp = els;
+      // Lists of other stories sit in the middle of many articles. Headlines that only lead somewhere else, and what is written under them, are not part of this page.
+      const other = /^(the )?(latest|trending|popular|related|recommended|more (from|on|stories|news|like)|most (read|popular|viewed|shared)|you (may|might)|read (more|next|also)|see also|also on|don.t miss|today.s best|top stories|up next|editor.s picks|keep reading|what to read|sign up)/i;
+      const away = (b) => { const e = els[b.i], words = b.s.split(' ').length; if (!e || b.t === 'img' || b.t === 'c' || words < 5) return false;
+        const link = e.closest('a[href]') || [...e.querySelectorAll('a[href]')].find(a => (a.textContent || '').trim().length > b.s.length * 0.85); if (!link) return false;
+        const h = link.getAttribute('href') || ''; return !h.startsWith('#') && link.pathname !== location.pathname; };
+      const prose = out.filter(b => b.t === 'p' && !away(b)).reduce((n, b) => n + b.s.length, 0);
+      if (prose > 500) {
+        let shut = 0; const cards = new Set();
+        const gone = out.map(b => { const a = away(b); if (a) { const c = els[b.i].closest('li,article,[class*="card" i],[class*="listing" i],[class*="teaser" i]'); if (c && c !== root && !c.contains(root)) cards.add(c); } return a; });
+        for (let k = 0; k < out.length; k++) { const b = out[k];
+          if (b.t === 'h' && !gone[k]) shut = other.test(b.s) && b.s.length < 60 ? b.n || 6 : (shut && (b.n || 6) > shut ? shut : 0);
+          if (shut && (b.t !== 'p' || b.s.length < 160)) gone[k] = true;
+          for (const c of cards) if (c.contains(els[b.i])) { gone[k] = true; break; } }
+        if (out.some((b, k) => !gone[k] && b.t === 'p')) for (let k = out.length - 1; k >= 0; k--) if (gone[k]) out.splice(k, 1);
+      }
       const meta = (n) => document.querySelector(`meta[property="${n}"],meta[name="${n}"]`)?.content || '';
       return JSON.stringify({ title: meta('og:title') || document.title || '', by: meta('author') || meta('article:author'), site: meta('og:site_name'), lang: document.documentElement.lang || '', image: meta('og:image'), blocks: out });
     })()

@@ -36,7 +36,7 @@ ui() { check "$1" "-only-testing:WispUITests/FlowTests/$1"; }
 ( n=0; hot=0; while [ $n -lt 5 ]; do sleep 4; P=$(pgrep -x Wisp | head -1); [ -z "$P" ] && { hot=0; continue; }; C=$(ps -o %cpu= -p "$P" | cut -d. -f1 | tr -d ' '); [ "${C:-0}" -gt 88 ] && hot=$((hot+1)) || hot=0
   [ $hot -ge 3 ] && { n=$((n+1)); hot=0; sample "$P" 2 -file /tmp/hang-$n.txt >/dev/null 2>&1; { date; echo "cpu $C"; head -420 /tmp/hang-$n.txt; } | cut -c1-260 > "$OUT/hang-$n.txt"; }; done ) &
 crashes() { for f in ~/Library/Logs/DiagnosticReports/Wisp*.ips; do [ -f "$f" ] && head -c 60000 "$f" > "$OUT/$(basename "$f")"; done; return 0; }
-if [ -n "$HUNT" ]; then send started; ui testCrossedOld; ui testCrossed; check backup -only-testing:WispTests/WispTests/testBackup; ui testPickPair; ui testBackupScreens; ui testPickNight; ui testPickPairOld; exit 0; fi
+if [ -n "$HUNT" ]; then send started; ui testCrossedOld; ui testCrossed; check unit -only-testing:WispTests -skip-testing:WispTests/WispTests/testRealListsCompile; ui testPickPair; ui testBackupScreens; ui testPickNight; ui testPickPairOld; exit 0; fi
 case "$PART" in
 one)      # everything that matters just now, on a single phone
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app

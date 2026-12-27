@@ -325,10 +325,13 @@ struct Hub: View {
             }
             if case .question(let q) = t, elsewhere == nil {
                 if let n = Mind.maker(q, name: style.marvin) ?? Mind.sum(q) { change { $0.reply = n; $0.done = true }; m.thinking = false; m.play(.aha); Sounds.shared.keep(); return }
-                let need = Need.read(q, page: page != nil || sight != nil), about = !need.isDisjoint(with: [.about, .page, .here])
+                let last = said.last, near = last == nil || last?.page == here && last?.looked != true && !(last?.reply.isEmpty ?? true)        // nothing else has come up since that "it" could be
+                let need = Need.read(q, page: page != nil || sight != nil), leans = page != nil && !around.loose && near && Mind.leans(q), about = leans || !need.isDisjoint(with: [.about, .page, .here])
+                let topic = around.loose ? nil : Mind.topic(a)
                 // On another page now, so what was said about the last one doesn't count.
                 if about { before = said.filter { $0.page == here }.map { ($0.ask, $0.reply) } }
-                let full = about ? q : Mind.whole(q, after: before); clear = full
+                let named = topic.map { Mind.resolve(q, [("What is \($0)?", "")]) } ?? q
+                let full = leans ? named : about ? q : Mind.whole(q, after: before); clear = full; if leans, named != q { around.meaning = named }
                 if need.contains(.notes) {
                     change { $0.reply = style.notes.isEmpty ? "Nothing yet. Tell me “remember that…” and I will, only on this phone." : "You asked me to remember:\n" + style.notes.map { "- " + $0 }.joined(separator: "\n"); $0.done = true }
                     m.thinking = false; m.play(style.notes.isEmpty ? .shrug : .aha); return
@@ -359,13 +362,13 @@ struct Hub: View {
                     if about, !s.lines.contains(where: { $0.contains("$") || $0.contains("£") || $0.contains("€") }) { change { $0.reply = "I can't see a price on this page yet. Open the product, or let the page finish loading, and ask me again."; $0.done = true }; m.thinking = false; m.play(.shrug); return }
                 }
                 if need.contains(.tabs) { say("Looking through your tabs…"); around.tabs = await Gather.tabs(except: tab) }
-                let unsaid = page == nil && sight == nil || !Mind.covers(a, full), subject = about ? sight?.subject ?? a.title : ""
-                if style.lookups, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || unsaid && (!about || Mind.facty(q)), !q.hasPrefix("Say that again") {
+                let unsaid = page == nil && sight == nil || !Mind.covers(a, full), subject = !about ? "" : sight?.goods.count == 1 ? sight!.subject : topic ?? sight?.subject ?? a.title
+                if style.lookups, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || (unsaid || about && Mind.deep(q)) && (!about || Mind.facty(q) || Mind.deep(q)), !q.hasPrefix("Say that again") {
                     // He works out what you mean, and what to search for, before he goes looking.
                     say("Thinking about it…")
-                    let plan = await Mind.plan(q, after: before, page: about ? sight.map { $0.brief + "\n" + $0.screen.prefix(12).joined(separator: "\n") } ?? a.title : "", subject: subject, now: around.now)
+                    let plan = await Mind.plan(leans ? named : q, after: leans ? [] : before, page: about ? sight.map { $0.brief + "\n" + $0.screen.prefix(12).joined(separator: "\n") } ?? a.title : "", subject: subject, now: around.now)
                     guard !Task.isCancelled else { return }
-                    around.meaning = plan.meaning; if !plan.meaning.isEmpty { clear = plan.meaning }
+                    if !plan.meaning.isEmpty { around.meaning = plan.meaning }; if !plan.meaning.isEmpty { clear = plan.meaning }
                     if let first = plan.searches.first {
                         say("Looking up “\(first.count > 34 ? String(first.prefix(32)) + "…" : first)”"); around.web = await Gather.web(plan.searches, most: 6).filter { Mind.fits($0, plan.searches + [clear]) }.prefix(4).map { $0 }
                     }

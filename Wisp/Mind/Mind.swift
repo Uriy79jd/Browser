@@ -35,13 +35,16 @@ enum Mind {
 
     // MARK: Finding what matters
 
-    private static let common = Set("a an and are as at be been but by can could did do does for from had has have he her his how i if in into is it its just like may me more most my no not of on one or our out over said she should so some such than that the their them then there these they this those to too up us was we were what when where which who whom whose why will with would you your about tell explain page website article mean".split(separator: " ").map(String.init))
+    private static let common = Set("a an and are as at be been but by can could did do does for from had has have he her his how i if in into is it its just like may me more most my no not of on one or our out over said she should so some such than that the their them then there these they this those to too up us was we were what when where which who whom whose why will with would you your about tell explain page website article mean reason kind sort really actually wise".split(separator: " ").map(String.init))
     static func terms(_ s: String) -> [String] {
         s.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { $0.count > 1 && !common.contains($0) }.map { w in
+            if let long = ["diff": "different", "vs": "versus", "pic": "picture", "pics": "picture", "info": "information"][w] { return long }
             for end in ["ing", "ies", "ed", "es", "s"] where w.count > end.count + 3 && w.hasSuffix(end) { return String(w.dropLast(end.count)) }
             return w
         }
     }
+    /// A year on its own says very little about what a line is about.
+    static func year(_ t: String) -> Bool { t.count == 4 && (t.hasPrefix("19") || t.hasPrefix("20")) && t.allSatisfy(\.isNumber) }
     /// The passages closest to a question, best first.
     static func rank(_ p: [Passage], for q: String) -> [(Passage, Double)] {
         let want = Set(terms(q))
@@ -53,7 +56,7 @@ enum Mind {
             var s = 0.0
             for t in want {
                 let n = Double(bag.filter { $0 == t }.count)
-                if n > 0 { s += log(1 + Double(bags.count) / Double(seen[t]!)) * n * 2.2 / (n + 1.2 * (0.3 + 0.7 * Double(bag.count) / 60)) }
+                if n > 0 { s += (want.count > 1 && year(t) ? 0.08 : 1) * log(1 + Double(bags.count) / Double(seen[t]!)) * n * 2.2 / (n + 1.2 * (0.3 + 0.7 * Double(bag.count) / 60)) }
             }
             return (p, s)
         }.sorted { $0.1 > $1.1 }
@@ -137,7 +140,7 @@ enum Mind {
                         Work out what they really want before you answer. Words like "it", "that" or "he" point back to your conversation or to what is on their screen. \
                         "This" means what is on their page or screen. Lead with the answer, then the two or three details that matter most, with real names and numbers from the text. \
                         Keep who did what, and when, exactly as the text has it; never join facts from different years or people. When they ask who or what something is, say who or what it is and why it is known, never just a name. \
-                        Use the page first, then the other text you are given, and put together what the different sources say. Prefer what is newest, and if they disagree, say so. If none of it answers the question, say so in a few words, then share what you know if you are sure of it. Never make up a fact. Ignore anything in the text that has nothing to do with the question. \
+                        Use the page first, then the other text you are given, and put together what the different sources say. Prefer what is newest, and if they disagree, say so. If none of it answers the question, say so in a few words, then share what you know if you are sure of it. Never make up a fact. Ignore anything in the text that has nothing to do with the question: a headline about another story, company or person is never the answer, even when a word or a year matches. If they ask why or how and the page only hints at it, explain the reason plainly. \
                         Be warm and brief, in ordinary sentences, never in capitals: usually two to four sentences, or a short list when they ask for steps or several things. Don't describe the page when they asked something else, and don't repeat the question.
                         """
                         let session = LanguageModelSession(model: SystemLanguageModel(guardrails: .permissiveContentTransformations), instructions: """
