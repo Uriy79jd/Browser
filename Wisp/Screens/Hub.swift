@@ -60,6 +60,7 @@ struct Hub: View {
         .onChange(of: typing) { _, on in Marvin.shared.pondering = on && ask }
         .task {
             on = true
+            if browser.seed == .chat { browser.seed = nil; if ask, !tab.talk.isEmpty { withAnimation(.spring(duration: 0.45)) { talking = true } } }
             guard page else { ready = true; return }
             if ask { Marvin.shared.scanning = true }
             article = await tab.read()

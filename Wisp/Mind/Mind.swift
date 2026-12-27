@@ -261,7 +261,8 @@ enum Scout {
     private static let agent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1"
     private static func get(_ url: URL, _ time: Double) async -> String? {
         var r = URLRequest(url: url, timeoutInterval: time)
-        r.setValue(agent, forHTTPHeaderField: "User-Agent"); r.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language"); r.httpShouldHandleCookies = false
+        // Wikipedia asks apps to say who they are.
+        r.setValue(url.host()?.hasSuffix("wikipedia.org") == true ? "Wisp/3.5 (iOS browser; https://github.com/Uriy79jd/Browser)" : agent, forHTTPHeaderField: "User-Agent"); r.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language"); r.httpShouldHandleCookies = false
         guard let (d, resp) = try? await URLSession.shared.data(for: r), let h = resp as? HTTPURLResponse, h.statusCode == 200, d.count < 6_000_000 else { return nil }
         return String(data: d, encoding: .utf8) ?? String(data: d, encoding: .isoLatin1)
     }
@@ -313,7 +314,7 @@ enum Scout {
               let j = try? JSONSerialization.jsonObject(with: Data(s.utf8)) as? [String: Any], let p = (j["query"] as? [String: Any])?["pages"] as? [String: [String: Any]] else { return [] }
         return p.values.sorted { ($0["index"] as? Int ?? 9) < ($1["index"] as? Int ?? 9) }.compactMap { v in
             guard let t = v["title"] as? String, let f = v["fullurl"] as? String, let url = URL(string: f) else { return nil }
-            return Mind.Found(url: url, title: t, text: (v["extract"] as? String ?? "").replacing(/\s+/, with: " "))
+            return Mind.Found(url: url, title: t, text: Mind.unspoken(v["extract"] as? String ?? "").replacing(/\s+/, with: " "))
         }
     }
     static func read(_ f: Mind.Found) async -> Mind.Found? {
@@ -341,8 +342,18 @@ enum Scout {
     }
     /// A photo and a line about someone or something, if there is a page that is really about it.
     static func snap(_ name: String) async -> Snap? {
-        guard let u = URL(string: "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7Cpageprops&inprop=url&piprop=thumbnail&pithumbsize=900&pilicense=any&ppprop=disambiguation&titles=" + Address.encode(name)), let s = await get(u, 6) else { return nil }
-        return snap(name, s)
+        guard let u = URL(string: "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7Cpageprops&inprop=url&piprop=thumbnail&pithumbsize=900&pilicense=any&ppprop=disambiguation&titles=" + Address.encode(name)), let s = await get(u, 6), let found = snap(name, s) else {
+            // The page itself says which photo stands for it.
+            guard let p = URL(string: "https://en.wikipedia.org/wiki/" + Address.encode(name.replacingOccurrences(of: " ", with: "_"))), let html = await get(p, 7) else { return nil }
+            return snap(page: p, html)
+        }
+        return found
+    }
+    static func snap(page: URL, _ html: String) -> Snap? {
+        func meta(_ k: String) -> String? { html.firstMatch(of: try! Regex("<meta[^>]*property=\"\(k)\"[^>]*content=\"([^\"]+)\"")).flatMap { $0.output[1].substring.map { strip(String($0)) } } }
+        guard !html.contains("id=\"disambigbox\""), let i = meta("og:image").flatMap(URL.init), !i.path().lowercased().contains(".svg"), let t = meta("og:title") else { return nil }
+        let about = html.firstMatch(of: /class="shortdescription[^>]*>(.*?)<\/div>/).map { strip(String($0.1)) } ?? "", w = meta("og:image:width").flatMap(Double.init) ?? 0, h = meta("og:image:height").flatMap(Double.init) ?? 0
+        return Snap(name: t.replacingOccurrences(of: " - Wikipedia", with: ""), line: about, image: i, page: page, tall: h > w)
     }
     static func snap(_ name: String, _ json: String) -> Snap? {
         guard let j = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let p = ((j["query"] as? [String: Any])?["pages"] as? [String: [String: Any]])?.values.first, p["missing"] == nil, p["pageprops"] == nil,
@@ -365,6 +376,7 @@ enum Scout {
     static func strip(_ s: String) -> String {
         var t = s.replacing(/<[^>]*>/, with: "").replacing(/\[\d+\]/, with: "")
         for (a, b) in [("&amp;", "&"), ("&quot;", "\""), ("&#39;", "'"), ("&#x27;", "'"), ("&rsquo;", "’"), ("&lsquo;", "‘"), ("&ldquo;", "“"), ("&rdquo;", "”"), ("&ndash;", "–"), ("&mdash;", "—"), ("&nbsp;", " "), ("&#160;", " "), ("&lt;", "<"), ("&gt;", ">"), ("&hellip;", "…")] { t = t.replacingOccurrences(of: a, with: b) }
+        t = Mind.unspoken(t)
         return t.replacing(/\s+/, with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

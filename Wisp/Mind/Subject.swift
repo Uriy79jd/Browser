@@ -4,7 +4,17 @@ import Foundation
 extension Mind {
     /// The person, place or thing the conversation is about: what he put in bold, or the name that comes up most.
     static func subject(_ before: [(String, String)]) -> String? {
-        for t in before.reversed() { if let s = named(t.1) ?? named(t.0) { return s } }
+        for t in before.reversed() { if let s = asked(t.0) ?? named(t.1) ?? named(t.0) { return s } }
+        return nil
+    }
+    /// "Who is Tim Cook" is about Tim Cook, whatever the answer mentions. "Who is the first ..." is about whoever the answer says.
+    private static func asked(_ q: String) -> String? {
+        let s = q.trimmingCharacters(in: CharacterSet(charactersIn: " .!?\n")), low = s.lowercased()
+        for lead in ["who is ", "who's ", "who was ", "what is ", "what's ", "what was ", "tell me about ", "tell me more about ", "where is "] where low.hasPrefix(lead) {
+            var w = s.dropFirst(lead.count).split(separator: " ").map(String.init); if let f = w.first?.lowercased(), ["the", "a", "an"].contains(f), w.count > 1, w[1].first?.isUppercase == true { w.removeFirst() }
+            guard let f = w.first?.lowercased(), !w.isEmpty, w.count < 5, !["the", "a", "an", "my", "your", "his", "her", "he", "she", "it", "this", "that", "they", "in", "on", "at", "up", "going", "wrong", "new", "happening", "best"].contains(f), lead.hasPrefix("who") || lead.hasPrefix("tell") || w.contains(where: { $0.first?.isUppercase == true }) else { return nil }
+            return w.map { ["of", "the", "de", "van", "von", "and", "la"].contains($0.lowercased()) ? $0.lowercased() : $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+        }
         return nil
     }
     static func named(_ text: String) -> String? {
@@ -63,6 +73,11 @@ extension Mind {
         return ["who ", "who's ", "whose ", "what is ", "what's ", "what are ", "what does ", "what was ", "where is ", "where's ", "tell me ", "show me ", "which ", "how old ", "how tall ", "how big ", "when was ", "when did "].contains { s.hasPrefix($0) }
     }
 
+    /// Drops the brackets that only say how a name is pronounced.
+    static func unspoken(_ s: String) -> String {
+        guard s.contains(where: { "ˈˌⓘəɪʊɛɑɔʁɒ".contains($0) }) else { return s }
+        return s.replacing(/\s?\((?:[^()]|\([^()]*\))*\)/) { m in m.0.contains(where: { "ˈˌⓘəɪʊɛɑɔʁɒ".contains($0) }) ? "" : String(m.0) }
+    }
     /// The photo has to be of something the answer really talks about.
     static func shows(_ s: Snap, _ text: String) -> Bool { let want = Set(terms(s.name.replacing(/\s*\(.*\)/, with: ""))), have = Set(terms(text)); return !want.isEmpty && Double(want.intersection(have).count) >= Double(want.count) * 0.6 }
     /// Keeps only what has to do with the question. "Good deal" is not enough to bring in trucks.

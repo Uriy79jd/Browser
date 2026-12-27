@@ -66,7 +66,7 @@ struct MarkPicture: View {
             else { ZStack { LinearGradient(colors: [Color(Icons.shared.tone(mark.url)), Color(Icons.shared.tone(mark.url)).mix(with: .black, by: 0.35)], startPoint: .top, endPoint: .bottom); SiteDisc(url: mark.url, size: 58).offset(y: -14) } }
         }
         .overlay(alignment: .bottom) {
-            HStack(spacing: 7) { SiteDisc(url: mark.url, size: 24); Text(mark.title).label(13, .semibold).lineLimit(1); Spacer(minLength: 0) }.foregroundStyle(.white).padding(.horizontal, 10).padding(.bottom, 10).padding(.top, 34).background(LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
+            HStack(spacing: 7) { if Shots.shared.picture(mark) != nil { SiteDisc(url: mark.url, size: 24) }; Text(mark.title).label(13, .semibold).lineLimit(1); Spacer(minLength: 0) }.foregroundStyle(.white).padding(.horizontal, 10).padding(.bottom, 10).padding(.top, 34).background(LinearGradient(colors: [.clear, .black.opacity(0.8)], startPoint: .top, endPoint: .bottom))
         }
         .clipShape(shape).overlay { shape.strokeBorder(.white.opacity(0.22), lineWidth: 0.8) }.contentShape(shape).shadow(color: .black.opacity(0.28), radius: 10, y: 6)
     }
@@ -77,8 +77,8 @@ struct MarkDock<V: View>: View {
     @ViewBuilder var place: (Favorite, Int, CGFloat) -> V
     private var fit: (icon: CGFloat, gap: CGFloat) {
         let n = CGFloat(max(marks.count, 1)), side: CGFloat = 20
-        for i in stride(from: CGFloat(58), through: 40, by: -2) { let g = i * 0.26; if n * i + (n - 1) * g + side <= room { return (i, g) } }
-        return (40, 11)
+        for i in stride(from: CGFloat(58), through: 34, by: -2) { let g = i * 0.26; if n * i + (n - 1) * g + side <= room { return (i, g) } }
+        return (40, 10)
     }
     var body: some View {
         let f = fit, wide = CGFloat(marks.count) * f.icon + CGFloat(max(marks.count - 1, 0)) * f.gap + 20

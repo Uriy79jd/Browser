@@ -85,6 +85,7 @@ final class WispTests: XCTestCase {
     func testFollowing() {
         let chat = [("who was the first computer programmer", "**Ada Lovelace** is often called the first computer programmer. She wrote about it in 1843."), ("Tell me more", "**Ada Lovelace** worked with Charles Babbage.")]
         XCTAssertEqual(Mind.subject(chat), "Ada Lovelace"); XCTAssertEqual(Mind.subject([("tallest", "The Burj Khalifa in Dubai is the tallest. Burj Khalifa opened in 2010.")]), "Burj Khalifa")
+        XCTAssertEqual(Mind.subject([("who is tim cook", "The head of Apple.")]), "Tim Cook"); XCTAssertEqual(Mind.subject([("Who built the Eiffel Tower", "**Gustave Eiffel** did.")]), "Gustave Eiffel"); XCTAssertEqual(Mind.unspoken("The Eiffel Tower (/ ˈaɪfəl /; French: Tour Eiffel (x)) is tall (330 m)."), "The Eiffel Tower is tall (330 m).")
         XCTAssertEqual(Mind.resolve("Who is she", chat), "Who is Ada Lovelace"); XCTAssertEqual(Mind.resolve("who is she?", chat), "who is Ada Lovelace?"); XCTAssertEqual(Mind.resolve("How old was she when she died?", chat), "How old was Ada Lovelace when Ada Lovelace died?")
         XCTAssertEqual(Mind.resolve("Tell me more about that.", chat), "Tell me more about Ada Lovelace"); XCTAssertEqual(Mind.resolve("what was her job", chat), "what was Ada Lovelace's job"); XCTAssertEqual(Mind.resolve("tell me about her", chat), "tell me about Ada Lovelace")
         XCTAssertEqual(Mind.resolve("is it going to rain today", chat), "is it going to rain today"); XCTAssertEqual(Mind.resolve("how far is the moon", chat), "how far is the moon")

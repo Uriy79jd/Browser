@@ -176,7 +176,7 @@ final class FlowTests: XCTestCase {
     func testPull() {
         let app = launch("-demo", "themes", "-world", "tide"), w = app.windows.firstMatch, use = app.buttons["Use this theme"], card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Waterfall.'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 30)); sleep(3); var bad: [String] = []
-        for (x, a, b, v) in [(0.5, 0.30, 0.75, 900.0), (0.4, 0.3, 0.8, 1500), (0.15, 0.45, 0.85, 700), (0.65, 0.5, 0.9, 1200), (0.5, 0.86, 0.98, 1800), (0.3, 0.7, 0.95, 500), (0.5, 0.15, 0.6, 2500), (0.8, 0.25, 0.7, 350)] {
+        for (x, a, b, v) in [(0.5, 0.30, 0.75, 900.0), (0.4, 0.3, 0.8, 1500), (0.15, 0.45, 0.85, 700), (0.65, 0.5, 0.9, 1200), (0.5, 0.80, 0.95, 1800), (0.3, 0.7, 0.95, 500), (0.5, 0.15, 0.6, 2500), (0.8, 0.25, 0.7, 350)] {
             card.tap(); guard use.waitForExistence(timeout: 8) else { bad.append("\(x),\(a) didn't open"); continue }; sleep(2)
             w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: a)).press(forDuration: 0.02, thenDragTo: w.coordinate(withNormalizedOffset: CGVector(dx: x, dy: b)), withVelocity: .init(v), thenHoldForDuration: 0); sleep(2)
             if use.exists { bad.append("\(x),\(a)"); app.buttons["theme-close"].tap(); sleep(2) }
