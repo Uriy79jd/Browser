@@ -1,0 +1,12 @@
+name: Hand over the build
+on: { push: { branches: [wisp-send] } }
+permissions: { contents: write, actions: read }
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh run download 52162623877 -n Wisp-spare -R Uriy79jd/Browser
+          mv Wisp.ipa Wisp-3.6.ipa
+          gh release upload wisp Wisp-3.6.ipa --clobber -R Uriy79jd/Browser
