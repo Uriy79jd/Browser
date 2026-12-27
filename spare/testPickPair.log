@@ -1,0 +1,295 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispUITests/FlowTests/testPickPair" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-27 20:24:19.423973+0000 WispUITests-Runner[38800:111185] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 20:24:21.170.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 20:24:21.170.
+Test Suite 'FlowTests' started at 2026-12-27 20:24:21.170.
+Test Case '-[WispUITests.FlowTests testPickPair]' started.
+    t =     0.00s Start Test at 2026-12-27 20:24:21.172
+    t =     0.29s Set Up
+    t =     0.29s Setting appearance mode to Light
+    t =     0.34s     Wait for com.apple.springboard to idle
+    t =     0.37s Open com.camren.wisp
+    t =     0.38s     Launch com.camren.wisp
+2026-12-27 20:24:22.967 xcodebuild[38194:109547] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:24:22.967 xcodebuild[38194:109547] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[38800]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x104af4310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x104b9c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     8.59s         Setting up automation session
+    t =    11.09s         Wait for com.camren.wisp to idle
+    t =    15.33s Waiting 30.0s for "address" Any to exist
+    t =    16.42s     Checking `Expect predicate `existsNoRetry == 1` for object "address" Any`
+    t =    16.45s         Checking existence of `"address" Any`
+    t =    21.24s Tap "address" Any
+    t =    21.26s     Wait for com.camren.wisp to idle
+    t =    21.63s     Find the "address" Any
+    t =    24.07s     Check for interrupting elements affecting "address" Button
+    t =    25.19s     Synthesize event
+    t =    25.73s     Wait for com.camren.wisp to idle
+    t =    27.85s Waiting 8.0s for "search" TextField to exist
+    t =    28.92s     Checking `Expect predicate `existsNoRetry == 1` for object "search" TextField`
+    t =    28.92s         Checking existence of `"search" TextField`
+    t =    31.49s Type 'en.m.wikipedia.org...' into "search" TextField
+    t =    31.49s     Wait for com.camren.wisp to idle
+    t =    31.75s     Find the "search" TextField
+    t =    32.62s     Check for interrupting elements affecting "search" TextField
+    t =    33.53s     Synthesize event
+    t =    34.35s     Wait for com.camren.wisp to idle
+    t =    48.05s Tap "seat" Any
+    t =    48.07s     Wait for com.camren.wisp to idle
+    t =    48.24s     Find the "seat" Any
+    t =    54.11s     Check for interrupting elements affecting "seat" Button
+    t =    56.82s     Synthesize event
+    t =    57.21s     Wait for com.camren.wisp to idle
+    t =    57.51s Waiting 10.0s for "ask" Any to exist
+    t =    58.52s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    58.52s         Checking existence of `"ask" Any`
+    t =    59.06s Tap "ask" Any
+    t =    59.07s     Wait for com.camren.wisp to idle
+    t =    59.17s     Find the "ask" Any
+    t =    62.01s     Check for interrupting elements affecting "ask" TextField
+    t =    63.44s     Synthesize event
+    t =    64.22s     Wait for com.camren.wisp to idle
+    t =    65.41s Type 'show me dark theme...' into "ask" TextField
+    t =    65.41s     Wait for com.camren.wisp to idle
+    t =    66.21s     Find the "ask" TextField
+    t =    69.15s     Check for interrupting elements affecting "ask" TextField
+    t =    71.54s     Synthesize event
+    t =    72.20s     Wait for com.camren.wisp to idle
+    t =    77.36s Get all elements bound by index for: Elements matching predicate 'identifier BEGINSWITH "choice-"'
+    t =    78.09s Find the Button (Element at index 0)
+    t =    78.95s Find the Button (Element at index 1)
+    t =    79.61s Find the Button (Element at index 2)
+    t =    80.18s Find the Button (Element at index 3)
+    t =    80.68s Find the Button (Element at index 4)
+    t =    81.28s Find the Button (Element at index 5)
+    t =    83.68s Find the "choice-milkyway" Button
+    t =    86.50s Find the Target Application 'com.camren.wisp'
+    t =    87.34s Tap "choice-milkyway" Button
+    t =    87.34s     Wait for com.camren.wisp to idle
+    t =    87.37s     Find the "choice-milkyway" Button
+    t =    88.25s     Check for interrupting elements affecting "choice-milkyway" Button
+    t =    89.23s     Synthesize event
+    t =    89.74s     Wait for com.camren.wisp to idle
+    t =    95.20s Tap "ask" TextField
+    t =    95.20s     Wait for com.camren.wisp to idle
+    t =    95.25s     Find the "ask" TextField
+    t =    95.86s     Check for interrupting elements affecting "ask" TextField
+    t =    96.66s     Synthesize event
+    t =    97.84s     Wait for com.camren.wisp to idle
+    t =    98.77s Type 'show me bright the...' into "ask" TextField
+    t =    98.77s     Wait for com.camren.wisp to idle
+    t =    99.02s     Find the "ask" TextField
+    t =   100.58s     Check for interrupting elements affecting "ask" TextField
+    t =   101.23s     Synthesize event
+    t =   101.99s     Wait for com.camren.wisp to idle
+    t =   106.89s Get all elements bound by index for: Elements matching predicate 'identifier BEGINSWITH "choice-"'
+    t =   107.18s Find the Button (Element at index 0)
+    t =   107.70s Find the Button (Element at index 1)
+    t =   108.42s Find the Button (Element at index 2)
+    t =   109.23s Find the Button (Element at index 3)
+    t =   110.07s Find the Button (Element at index 4)
+    t =   110.56s Find the Button (Element at index 5)
+    t =   112.16s Find the Button (Element at index 6)
+    t =   113.22s Find the Button (Element at index 7)
+    t =   114.60s Find the Button (Element at index 8)
+    t =   115.56s Find the Button (Element at index 9)
+    t =   116.26s Find the Button (Element at index 10)
+    t =   117.63s Find the Button (Element at index 11)
+    t =   119.01s Find the "choice-day" Button
+    t =   119.28s Find the Target Application 'com.camren.wisp'
+    t =   119.57s Tap "choice-day" Button
+    t =   119.57s     Wait for com.camren.wisp to idle
+    t =   119.58s     Find the "choice-day" Button
+    t =   120.23s     Check for interrupting elements affecting "choice-day" Button
+    t =   121.69s     Synthesize event
+    t =   122.35s     Wait for com.camren.wisp to idle
+    t =   126.87s Tap "ask" TextField
+    t =   126.88s     Wait for com.camren.wisp to idle
+    t =   126.89s     Find the "ask" TextField
+    t =   127.17s     Check for interrupting elements affecting "ask" TextField
+    t =   127.92s     Synthesize event
+    t =   128.60s     Wait for com.camren.wisp to idle
+    t =   129.78s Type 'show me themes wit...' into "ask" TextField
+    t =   129.79s     Wait for com.camren.wisp to idle
+    t =   130.36s     Find the "ask" TextField
+    t =   130.95s     Check for interrupting elements affecting "ask" TextField
+    t =   131.45s     Synthesize event
+    t =   132.31s     Wait for com.camren.wisp to idle
+    t =   137.33s Get all elements bound by index for: Elements matching predicate 'identifier BEGINSWITH "choice-"'
+    t =   137.97s Find the Button (Element at index 0)
+    t =   138.61s Find the Button (Element at index 1)
+    t =   139.76s Find the Button (Element at index 2)
+    t =   140.62s Find the Button (Element at index 3)
+    t =   141.29s Find the Button (Element at index 4)
+    t =   141.90s Find the Button (Element at index 5)
+    t =   142.66s Find the Button (Element at index 6)
+    t =   144.19s Find the Button (Element at index 7)
+    t =   145.83s Find the Button (Element at index 8)
+    t =   147.09s Find the Button (Element at index 9)
+    t =   148.13s Find the Button (Element at index 10)
+    t =   148.81s Find the Button (Element at index 11)
+    t =   149.73s Find the Button (Element at index 12)
+    t =   151.14s Find the Button (Element at index 13)
+    t =   151.89s Find the Button (Element at index 14)
+    t =   152.97s Find the Button (Element at index 15)
+    t =   153.68s Find the Button (Element at index 16)
+    t =   154.54s Find the Button (Element at index 17)
+    t =   157.23s Find the "choice-day" Button
+    t =   158.09s Find the Target Application 'com.camren.wisp'
+    t =   158.65s Tap "choice-day" Button
+    t =   158.65s     Wait for com.camren.wisp to idle
+    t =   158.69s     Find the "choice-day" Button
+    t =   159.54s     Check for interrupting elements affecting "choice-day" Button
+    t =   160.18s     Synthesize event
+    t =   160.68s     Wait for com.camren.wisp to idle
+    t =   165.17s Tap "Close" Button
+    t =   165.18s     Wait for com.camren.wisp to idle
+    t =   165.21s     Find the "Close" Button
+    t =   165.51s     Check for interrupting elements affecting "Close" Button
+    t =   166.90s     Synthesize event
+    t =   168.04s     Wait for com.camren.wisp to idle
+    t =   170.10s Waiting 12.0s for Button (First Match) to exist
+    t =   171.16s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   171.21s         Checking existence of `Button (First Match)`
+    t =   171.41s Tap Button (First Match)
+    t =   171.41s     Wait for com.camren.wisp to idle
+    t =   171.42s     Find the Button (First Match)
+    t =   171.50s     Check for interrupting elements affecting "Tabs, 1 open" Button
+    t =   172.19s     Synthesize event
+    t =   172.70s     Wait for com.camren.wisp to idle
+    t =   173.48s Waiting 12.0s for "card-0" Any to exist
+    t =   174.55s     Checking `Expect predicate `existsNoRetry == 1` for object "card-0" Any`
+    t =   174.56s         Checking existence of `"card-0" Any`
+    t =   176.67s Tap "card-0" Any
+    t =   176.68s     Wait for com.camren.wisp to idle
+    t =   176.73s     Find the "card-0" Any
+    t =   177.23s     Check for interrupting elements affecting "card-0" Button
+    t =   178.19s     Synthesize event
+    t =   178.71s     Wait for com.camren.wisp to idle
+    t =   181.84s Tap "seat" Any
+    t =   181.84s     Wait for com.camren.wisp to idle
+    t =   181.85s     Find the "seat" Any
+    t =   181.95s     Check for interrupting elements affecting "seat" Button
+    t =   182.40s     Synthesize event
+    t =   182.86s     Wait for com.camren.wisp to idle
+    t =   183.00s Waiting 12.0s for "Settings" Button to exist
+    t =   184.05s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =   184.06s         Checking existence of `"Settings" Button`
+    t =   186.14s Tap "Settings" Button
+    t =   186.14s     Wait for com.camren.wisp to idle
+    t =   186.31s     Find the "Settings" Button
+    t =   187.80s     Check for interrupting elements affecting "Settings" Button
+    t =   188.32s     Synthesize event
+    t =   188.99s     Wait for com.camren.wisp to idle
+    t =   190.93s Waiting 12.0s for "here-settings" Switch to exist
+    t =   192.02s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   192.02s         Checking existence of `"here-settings" Switch`
+    t =   197.22s         Capturing element debug description
+    t =   197.97s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   197.97s         Checking existence of `"here-settings" Switch`
+    t =   200.74s         Capturing element debug description
+    t =   200.93s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   200.93s         Checking existence of `"here-settings" Switch`
+    t =   203.24s         Capturing element debug description
+    t =   203.24s     Checking existence of `"here-settings" Switch`
+    t =   204.99s Collecting debug information to assist test failure triage
+    t =   204.99s     Requesting snapshot of accessibility hierarchy for app with pid 39112
+    t =   210.74s Checking existence of `"Panel and quick actions" StaticText`
+    t =   214.76s Tap "Close" Button
+    t =   214.76s     Wait for com.camren.wisp to idle
+    t =   214.80s     Find the "Close" Button
+    t =   215.88s     Check for interrupting elements affecting "Close" Button
+    t =   217.83s     Synthesize event
+    t =   218.64s     Wait for com.camren.wisp to idle
+    t =   221.48s Terminate com.camren.wisp:39112
+    t =   223.53s Open com.camren.wisp
+    t =   223.53s     Launch com.camren.wisp
+2026-12-27 20:28:04.999 xcodebuild[38194:109547] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2026-12-27 20:28:04.999 xcodebuild[38194:109547] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =   225.93s         Setting up automation session
+    t =   228.95s         Wait for com.camren.wisp to idle
+    t =   242.74s Waiting 12.0s for Button (First Match) to exist
+    t =   243.80s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =   243.81s         Checking existence of `Button (First Match)`
+    t =   243.89s Tap Button (First Match)
+    t =   243.89s     Wait for com.camren.wisp to idle
+    t =   243.90s     Find the Button (First Match)
+    t =   243.95s     Check for interrupting elements affecting "Tabs, 1 open" Button
+    t =   244.34s     Synthesize event
+    t =   244.81s     Wait for com.camren.wisp to idle
+    t =   245.46s Waiting 12.0s for "card-0" Any to exist
+    t =   246.52s     Checking `Expect predicate `existsNoRetry == 1` for object "card-0" Any`
+    t =   246.52s         Checking existence of `"card-0" Any`
+    t =   248.01s Tap "card-0" Any
+    t =   248.01s     Wait for com.camren.wisp to idle
+    t =   248.09s     Find the "card-0" Any
+    t =   248.34s     Check for interrupting elements affecting "card-0" Button
+    t =   248.81s     Synthesize event
+    t =   249.54s     Wait for com.camren.wisp to idle
+    t =   252.91s Tap "seat" Any
+    t =   252.91s     Wait for com.camren.wisp to idle
+    t =   252.94s     Find the "seat" Any
+    t =   253.02s     Check for interrupting elements affecting "seat" Button
+    t =   253.44s     Synthesize event
+    t =   253.89s     Wait for com.camren.wisp to idle
+    t =   254.06s Waiting 12.0s for "Settings" Button to exist
+    t =   255.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =   255.14s         Checking existence of `"Settings" Button`
+    t =   255.83s Tap "Settings" Button
+    t =   255.83s     Wait for com.camren.wisp to idle
+    t =   255.84s     Find the "Settings" Button
+    t =   256.42s     Check for interrupting elements affecting "Settings" Button
+    t =   257.31s     Synthesize event
+    t =   258.22s     Wait for com.camren.wisp to idle
+    t =   259.21s Waiting 12.0s for "here-settings" Switch to exist
+    t =   260.25s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   260.25s         Checking existence of `"here-settings" Switch`
+    t =   263.84s         Capturing element debug description
+    t =   264.27s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   264.27s         Checking existence of `"here-settings" Switch`
+    t =   265.69s         Capturing element debug description
+    t =   266.21s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   266.21s         Checking existence of `"here-settings" Switch`
+    t =   268.94s         Capturing element debug description
+    t =   269.29s     Checking `Expect predicate `existsNoRetry == 1` for object "here-settings" Switch`
+    t =   269.29s         Checking existence of `"here-settings" Switch`
+    t =   271.34s         Capturing element debug description
+    t =   271.34s     Checking existence of `"here-settings" Switch`
+    t =   274.14s Collecting debug information to assist test failure triage
+    t =   274.14s     Requesting snapshot of accessibility hierarchy for app with pid 41672
+    t =   278.30s Checking existence of `"Panel and quick actions" StaticText`
+    t =   283.91s Tap "Close" Button
+    t =   283.91s     Wait for com.camren.wisp to idle
+    t =   283.93s     Find the "Close" Button
+    t =   285.35s     Check for interrupting elements affecting "Close" Button
+    t =   286.96s     Synthesize event
+    t =   288.41s     Wait for com.camren.wisp to idle
+    t =   291.26s Terminate com.camren.wisp:41672
+    t =   295.32s Setting appearance mode to Light
+    t =   295.34s     Wait for com.apple.springboard to idle
+    t =   295.36s Tear Down
+Test Case '-[WispUITests.FlowTests testPickPair]' passed (296.226 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 20:29:17.401.
+	 Executed 1 test, with 0 failures (0 unexpected) in 296.226 (296.230) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 20:29:17.403.
+	 Executed 1 test, with 0 failures (0 unexpected) in 296.226 (296.233) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:29:17.404.
+	 Executed 1 test, with 0 failures (0 unexpected) in 296.226 (296.235) seconds
+2026-12-27 20:29:18.207 xcodebuild[38194:109547] [MT] IDETestOperationsObserverDebug: 304.799 elapsed -- Testing started completed.
+2026-12-27 20:29:18.207 xcodebuild[38194:109547] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:29:18.207 xcodebuild[38194:109547] [MT] IDETestOperationsObserverDebug: 304.799 sec, +304.799 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_20-24-08-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
