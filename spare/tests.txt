@@ -78,3 +78,8 @@ Test Case '-[WispUITests.FlowTests testBackupScreens]' passed (127.862 seconds).
 Test Suite 'FlowTests' passed at 2026-12-27 20:32:36.707.
 Test Suite 'WispUITests.xctest' passed at 2026-12-27 20:32:36.717.
 Test Suite 'Selected tests' passed at 2026-12-27 20:32:36.727.
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:214: error: -[WispUITests.FlowTests testPickNight] : Failed to tap "Settings" Button: Find single matching element. Multiple matching elements found for <XCUIElementQuery: 0x109d0fd90>.
+Test Case '-[WispUITests.FlowTests testPickNight]' failed (124.328 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 20:35:49.966.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 20:35:49.966.
+Test Suite 'Selected tests' failed at 2026-12-27 20:35:49.967.

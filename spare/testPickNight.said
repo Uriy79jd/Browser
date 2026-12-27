@@ -1,0 +1,15 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-27 20:30:39.460 Df Wisp[45905:20494] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+2026-12-27 20:30:42.324 Df Wisp[45905:20494] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+2026-12-27 20:31:39.811 Df Wisp[45905:20494] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world lagoon dark false
+2026-12-27 20:32:04.234 Df Wisp[47779:21823] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+2026-12-27 20:32:04.756 Df Wisp[47779:21823] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+2026-12-27 20:32:55.852 Df log[48806:0] [com.apple.log:] log run noninteractively, parent: 8628 (launchd_sim), args: 'log' 'show' '--last' '6m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "WISPLOG"'
+2026-12-27 20:33:57.575 Df Wisp[50927:23a15] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+2026-12-27 20:33:59.077 Df Wisp[50927:23a15] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world dawn dark false
+2026-12-27 20:33:59.077 Df Wisp[50927:23a15] (Foundation) WISPLOG WORLD dawn to day, mode appearance, phone dark false
+2026-12-27 20:34:31.738 Df Wisp[50927:23a15] (Foundation) WISPLOG BACK true 1
+2026-12-27 20:34:57.692 Df Wisp[50927:23a15] (Foundation) WISPLOG LOOK screen 1 scene 1 window 1 override 0 world day dark false
+2026-12-27 20:34:59.380 Df Wisp[50927:23a15] (Foundation) WISPLOG WORLD day to milkyway, mode appearance, phone dark false
+2026-12-27 20:35:14.043 Df Wisp[50927:23a15] (Foundation) WISPLOG WORLD milkyway to day, mode appearance, phone dark false
+2026-12-27 20:36:25.293 Df log[54576:0] [com.apple.log:] log run noninteractively, parent: 8628 (launchd_sim), args: 'log' 'show' '--last' '6m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "WISPLOG"'
