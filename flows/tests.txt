@@ -2,3 +2,58 @@ Test Case '-[WispUITests.FlowTests testChats]' passed (82.703 seconds).
 Test Suite 'FlowTests' passed at 2026-12-27 11:37:57.947.
 Test Suite 'WispUITests.xctest' passed at 2026-12-27 11:37:57.960.
 Test Suite 'Selected tests' passed at 2026-12-27 11:37:57.962.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.018 seconds).
+Test Case '-[WispTests.WispTests testChats]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.007 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.020 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+ANSWER No, I'm Marvin! I was made by **Camren**, the creator of Wisp. I think with Apple Intelligence, right here on your phone.
+Test Case '-[WispTests.WispTests testFollowing]' passed (0.112 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.641 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.017 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (8.528 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.030 seconds).
+ANSWER page 902465 og:image" content="https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Eiffel_Tower_logo.svg/960px-Eiffel_Tower_logo.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=index&amp;utm_content=thumbnail">
+ANSWER net 200 748 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"9232":{"pageid":9232,"ns":0,"title":"Eiffel Tower","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Eiffel_Tower_logo.svg/960px-Eiffel_Tower_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":1155},"description":"Tower in Paris, France","descriptionsource":"local","contentmodel":"wik
+ANSWER net 200 902465 https://en.wikipedia.org/wiki/Eiffel_Tower 
+ANSWER Eiffel Tower https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail
+ANSWER net 200 782 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"974":{"pageid":974,"ns":0,"title":"Ada Lovelace","thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/4/4c/Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","width":957,"height":1239},"description":"English mathematician (1815\u20131852)","descriptions
+ANSWER photo Ada Lovelace Ada Lovelace English mathematician (1815–1852) Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped
+ANSWER net 200 761 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"26441":{"pageid":26441,"ns":0,"title":"Red panda","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/960px-Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":596},"description":"Species of mammal in Asia","descriptionsource":"loca
+ANSWER photo Red panda Red panda Species of mammal in Asia 960px-Red_Panda_(24986761703).jpg
+ANSWER net 200 792 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"17948":{"pageid":17948,"ns":0,"title":"Lake Michigan","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Lake_Michigan_in_true_color.jpg/960px-Lake_Michigan_in_true_color.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":1966},"description":"One of the Great Lakes of North America","descr
+ANSWER photo Lake Michigan Lake Michigan One of the Great Lakes of North America 960px-Lake_Michigan_in_true_color.jpg
+ANSWER net 200 4324 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER first Eiffel Tower The Eiffel Tower is a lattice tower on the Champ de Mars in Paris, France. It is named aft
+ANSWER net 200 20 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i {"batchcomplete":""}
+ANSWER net 200 4025 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 307841 https://en.wikipedia.org/wiki/Anker 
+ANSWER deal ["bestbuy.com 18.99"] **Hard to say from just one other price.** It's $25.99 here, and $18.99 at bestbuy.com. Prices change by store and area, so check before you decide.
+Test Case '-[WispTests.WispTests testPhotos]' passed (6.777 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.237 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.009 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.004 seconds).
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (5.887 seconds).
+2026-12-27 11:41:58.596884+0000 Wisp[11395:40950] [ProcessSuspension] 0x1617ec600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12031, error: (null)
+ANSWER net 200 3155 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 3379 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 1371768 https://en.wikipedia.org/wiki/List_of_tallest_buildings 
+ANSWER net 200 944610 https://en.wikipedia.org/wiki/Burj_Khalifa 
+ANSWER search one 6 two 10 read ["en.wikipedia.org 14332", "en.wikipedia.org 14634", "tallestbuildingintheworld.com 5671", "britannica.com 100"]
+Test Case '-[WispTests.WispTests testSearching]' passed (4.210 seconds).
+ANSWER **Yes, that's a good price.** It's $30 here, and the 2 other places I checked have it for $38 to $42. The store says that's 25% off its usual $40. That's about $7.50 a gram. Prices change by store and area, so check before you decide.
+ANSWER **I can't say for sure.** It's $30 here, but I couldn't find a price for it anywhere else to compare. The store says that's 25% off its usual $40. That's about $7.50 a gram. | ["Acme Ibiza Cherry x Purple Haze Disposable 4g price", "Acme 4g price"]
+Test Case '-[WispTests.WispTests testShops]' passed (5.754 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.015 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.006 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.188 seconds).
+Test Case '-[WispTests.WispTests testThinking]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.003 seconds).
+Test Suite 'WispTests' passed at 2026-12-27 11:42:08.752.
+Test Suite 'WispTests.xctest' passed at 2026-12-27 11:42:08.760.
+Test Suite 'Selected tests' passed at 2026-12-27 11:42:08.761.
+to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12080, error: (null)
+2026-12-27 11:42:10.692635+0000 Wisp[11395:41143] [ProcessSuspension] 0x1617ec780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=11990, error: (null)
