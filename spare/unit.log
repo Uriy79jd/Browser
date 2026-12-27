@@ -1,0 +1,140 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -derivedDataPath build-sim ARCHS=arm64 -test-timeouts-enabled YES -default-test-execution-time-allowance 420 -maximum-test-execution-time-allowance 540 "-only-testing:WispTests" "-skip-testing:WispTests/WispTests/testRealListsCompile" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+2026-12-27 20:22:23.332550+0000 Wisp[35042:101848] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 7D0A81D1-356C-4413-BD64-2D856C173692])
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-27 20:22:24.705248+0000 Wisp[35042:101365] [plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x13701a580> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-27 20:22:26.470837+0000 Wisp[35042:101365] [Process] GPU process (0x11311c1e0) took 3.191258 seconds to launch
+2026-12-27 20:22:27.985920+0000 Wisp[35042:101365] [Process] 0x1130d80c0 - [PID=35231] WebProcessProxy::didBecomeUnresponsive:
+2026-12-27 20:22:27.986383+0000 Wisp[35042:101365] [Process] 0x105fcce18 - [pageProxyID=8, webPageID=9, PID=35231] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-27 20:22:28.018645+0000 Wisp[35042:101365] [Process] Networking process (0x11313c190) took 4.687603 seconds to launch
+Test Suite 'Selected tests' started at 2026-12-27 20:22:28.076.
+Test Suite 'WispTests.xctest' started at 2026-12-27 20:22:28.078.
+Test Suite 'WispTests' started at 2026-12-27 20:22:28.079.
+Test Case '-[WispTests.WispTests testAddresses]' started.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.015 seconds).
+Test Case '-[WispTests.WispTests testBackup]' started.
+2026-12-27 20:22:30.008642+0000 Wisp[35042:102115] [ResourceLoadStatistics] WebContent[35231] Unable to hide query parameters from script (missing data)
+2026-12-27 20:22:30.197643+0000 Wisp[35042:102115] [com.apple.WebKit.WebContent] WebContent[35231] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-27 20:22:30.504652+0000 Wisp[35042:102115] [com.apple.WebKit.WebContent] WebContent[35231] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+ANSWER backup true fine ["Wisp Backup.wispbackup"]
+2026-12-27 20:22:33.526350+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35231] 0x110060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[WispTests.WispTests testBackup]' passed (5.846 seconds).
+Test Case '-[WispTests.WispTests testChats]' started.
+Test Case '-[WispTests.WispTests testChats]' passed (0.013 seconds).
+Test Case '-[WispTests.WispTests testContext]' started.
+Test Case '-[WispTests.WispTests testContext]' passed (0.006 seconds).
+Test Case '-[WispTests.WispTests testControl]' started.
+Test Case '-[WispTests.WispTests testControl]' passed (0.015 seconds).
+Test Case '-[WispTests.WispTests testFilters]' started.
+Test Case '-[WispTests.WispTests testFilters]' passed (0.001 seconds).
+Test Case '-[WispTests.WispTests testFollowing]' started.
+ANSWER No, I'm Marvin! I was made by **Camren**, the creator of Wisp. I think with Apple Intelligence, right here on your phone.
+Test Case '-[WispTests.WispTests testFollowing]' passed (0.086 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' started.
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.003 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' started.
+2026-12-27 20:22:35.627508+0000 Wisp[35042:101855] [error] building pipeline stroke_lines-oaca5pa7jbebia3 took 1.527266 seconds
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (2.560 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' started.
+2026-12-27 20:22:36.647428+0000 Wisp[35042:101854] [AudioConverter]     AudioConverterOOP.cpp:1084  Failed to prepare AudioConverterService: -302
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.021 seconds).
+Test Case '-[WispTests.WispTests testOrders]' started.
+Test Case '-[WispTests.WispTests testOrders]' passed (0.003 seconds).
+Test Case '-[WispTests.WispTests testOtherStories]' started.
+2026-12-27 20:22:37.203624+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35231] 0x110060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+ANSWER blocks ["h:If your New Year\'s Resolution was to get", "p:FiiO has a new portable headphone amp ca", "p:The FiiO Gigas 2 has bass and gain switc", "p:More power usually means cleaner, fuller", "h:What it costs", "p:It is sold mostly on AliExpress, and the"]
+ANSWER topic FiiO Gigas 2
+Test Case '-[WispTests.WispTests testOtherStories]' passed (3.409 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' started.
+2026-12-27 20:22:40.070405+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35372] 0x10d060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+2026-12-27 20:22:40.089016+0000 Wisp[35042:101915] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 35372 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 35372 does not exist}>
+2026-12-27 20:22:40.090025+0000 Wisp[35042:101915] [ProcessSuspension] 0x1131583c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=35372, error: (null)
+2026-12-27 20:22:40.091901+0000 Wisp[35042:101915] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 35372 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 35372 does not exist}>
+2026-12-27 20:22:40.170789+0000 Wisp[35042:101915] [ProcessSuspension] 0x113158480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=35372, error: (null)
+Test Case '-[WispTests.WispTests testPageEdges]' passed (3.243 seconds).
+Test Case '-[WispTests.WispTests testPanel]' started.
+2026-12-27 20:22:43.324982+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35486] 0x10f060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[WispTests.WispTests testPanel]' passed (0.035 seconds).
+Test Case '-[WispTests.WispTests testPhotos]' started.
+ANSWER page 902465 og:image" content="https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Eiffel_Tower_logo.svg/960px-Eiffel_Tower_logo.svg.png?utm_source=en.wikipedia.org&amp;utm_campaign=index&amp;utm_content=thumbnail">
+<meta property="og:image:width" content="935">
+<meta pro | Eiffel Tower
+ANSWER net 200 748 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"9232":{"pageid":9232,"ns":0,"title":"Eiffel Tower","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/en/thumb/b/ba/Eiffel_Tower_logo.svg/960px-Eiffel_Tower_logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":1155},"description":"Tower in Paris, France","descriptionsource":"local","contentmodel":"wik
+ANSWER net 200 902465 https://en.wikipedia.org/wiki/Eiffel_Tower 
+ANSWER Eiffel Tower https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/960px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail
+ANSWER net 200 782 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"974":{"pageid":974,"ns":0,"title":"Ada Lovelace","thumbnail":{"source":"https://upload.wikimedia.org/wikipedia/commons/4/4c/Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled","width":957,"height":1239},"description":"English mathematician (1815\u20131852)","descriptions
+ANSWER photo Ada Lovelace Ada Lovelace English mathematician (1815–1852) Ada_Lovelace_daguerreotype_by_Antoine_Claudet_1843_-_cropped
+ANSWER net 200 761 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"26441":{"pageid":26441,"ns":0,"title":"Red panda","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Red_Panda_%2824986761703%29.jpg/960px-Red_Panda_%2824986761703%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":596},"description":"Species of mammal in Asia","descriptionsource":"loca
+ANSWER photo Red panda Red panda Species of mammal in Asia 960px-Red_Panda_(24986761703).jpg
+ANSWER net 200 792 https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages%7Cdescription%7Cinfo%7 {"batchcomplete":"","query":{"pages":{"17948":{"pageid":17948,"ns":0,"title":"Lake Michigan","thumbnail":{"source":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Lake_Michigan_in_true_color.jpg/960px-Lake_Michigan_in_true_color.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail","width":900,"height":1966},"description":"One of the Great Lakes of North America","descr
+ANSWER photo Lake Michigan Lake Michigan One of the Great Lakes of North America 960px-Lake_Michigan_in_true_color.jpg
+ANSWER net 200 4324 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER first Eiffel Tower The Eiffel Tower is a lattice tower on the Champ de Mars in Paris, France. It is named aft
+ANSWER net 200 20 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i {"batchcomplete":""}
+ANSWER net 200 4029 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 307840 https://en.wikipedia.org/wiki/Anker 
+ANSWER deal ["bestbuy.com 18.99", "costco.com 49.99"] **Yes, that's a good price.** It's $25.99 here, and the 2 other places I checked have it for $18.99 to $49.99. Prices change by store and area, so check before you decide.
+Test Case '-[WispTests.WispTests testPhotos]' passed (7.099 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' started.
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.140 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' started.
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' started.
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.004 seconds).
+Test Case '-[WispTests.WispTests testReadingAndRanking]' started.
+2026-12-27 20:22:55.646726+0000 Wisp[35042:101859] [IPC] Passing along Model Catalog error: Error Domain=com.apple.UnifiedAssetFramework Code=5000 "There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides" UserInfo={NSLocalizedFailureReason=There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides} in response to ExecuteRequest
+MIND Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 "(null)" UserInfo={NSMultipleUnderlyingErrorsKey=(
+    "Error Domain=FoundationModels.LanguageModelSession.GenerationError Code=-1 \"(null)\" UserInfo={NSMultipleUnderlyingErrorsKey=(\n    \"Error Domain=ModelManagerServices.ModelManagerError Code=1026 \\\"(null)\\\" UserInfo={NSMultipleUnderlyingErrorsKey=(\\n)}\"\n)}"
+)}
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (6.501 seconds).
+Test Case '-[WispTests.WispTests testSearching]' started.
+2026-12-27 20:22:57.102389+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35691] 0x10d060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+ANSWER net 200 3378 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 3155 https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&prop=info%7Cextracts&i 
+ANSWER net 200 944662 https://en.wikipedia.org/wiki/Burj_Khalifa 
+ANSWER net 200 1371768 https://en.wikipedia.org/wiki/List_of_tallest_buildings 
+ANSWER search one 6 two 10 read ["en.wikipedia.org 14332", "en.wikipedia.org 14634", "tallestbuildingintheworld.com 5671", "britannica.com 100"]
+Test Case '-[WispTests.WispTests testSearching]' passed (4.099 seconds).
+Test Case '-[WispTests.WispTests testShops]' started.
+ANSWER **Yes, that's a good price.** It's $30 here, and the 2 other places I checked have it for $38 to $42. The store says that's 25% off its usual $40. That's about $7.50 a gram. Prices change by store and area, so check before you decide.
+ANSWER **I can't say for sure.** It's $30 here, but I couldn't find a price for it anywhere else to compare. The store says that's 25% off its usual $40. That's about $7.50 a gram. | ["Acme Ibiza Cherry x Purple Haze Disposable 4g price", "Acme 4g price"]
+Test Case '-[WispTests.WispTests testShops]' passed (3.226 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' started.
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.009 seconds).
+Test Case '-[WispTests.WispTests testTaste]' started.
+Test Case '-[WispTests.WispTests testTaste]' passed (0.007 seconds).
+Test Case '-[WispTests.WispTests testThemes]' started.
+2026-12-27 20:23:04.473115+0000 Wisp[35042:102115] [ProcessSuspension] WebContent[35998] 0x10f060100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[WispTests.WispTests testThemes]' passed (0.084 seconds).
+Test Case '-[WispTests.WispTests testThinking]' started.
+Test Case '-[WispTests.WispTests testThinking]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' started.
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.097 seconds).
+Test Suite 'WispTests' passed at 2026-12-27 20:23:04.635.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 36.531 (36.556) seconds
+Test Suite 'WispTests.xctest' passed at 2026-12-27 20:23:04.636.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 36.531 (36.557) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 20:23:04.636.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 36.531 (36.560) seconds
+2026-12-27 20:23:04.677758+0000 Wisp[35042:101915] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 35998 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 35998 does not exist}>
+2026-12-27 20:23:04.679092+0000 Wisp[35042:101915] [ProcessSuspension] 0x113158780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=35998, error: (null)
+2026-12-27 20:23:04.688056+0000 Wisp[35042:101915] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 35998 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 35998 does not exist}>
+2026-12-27 20:23:04.690439+0000 Wisp[35042:101915] [ProcessSuspension] 0x113158840 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=35998, error: (null)
+2026-12-27 20:23:06.177 xcodebuild[33877:98366] [MT] IDETestOperationsObserverDebug: 54.598 elapsed -- Testing started completed.
+2026-12-27 20:23:06.177 xcodebuild[33877:98366] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 20:23:06.177 xcodebuild[33877:98366] [MT] IDETestOperationsObserverDebug: 54.598 sec, +54.598 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_20-22-01-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
