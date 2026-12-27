@@ -49,6 +49,42 @@ jobs:
         env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}", PART: one, HUNT: "1" }
         run: bash Support/screenshots.sh
 
+  # The same thing on the other kind of Mac, for when the first kind is busy.
+  spare:
+    if: ${{ contains(github.event.head_commit.message, '[hunt]') }}
+    runs-on: macos-26
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate the project
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodebuild -version
+          xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Wisp.xcodeproj -scheme Wisp -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > build.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|nearly matches|BUILD" build.log | sort -u | head -80 || true
+          grep -E "warning:" build.log | grep -vE "deprecated|appintents" | sort -u | head -30 || true
+          [ $ok = 1 ]
+      - name: Package
+        run: |
+          APP=build/Build/Products/Release-iphoneos/Wisp.app
+          codesign -f -s - "$APP"
+          mkdir Payload && cp -R "$APP" Payload/
+          zip -qry Wisp.ipa Payload && ls -la Wisp.ipa
+          mkdir -p Wisp-Xcode && cp -R Wisp Core Tests UITests Support Wisp.xcodeproj project.yml README.md Wisp-Xcode/ && zip -qry Wisp-Xcode.zip Wisp-Xcode
+      - uses: actions/upload-artifact@v4
+        with: { name: Wisp-spare, path: Wisp.ipa }
+      # On the Mac that is already here, because a second one can take a long time to come.
+      - name: Hunt
+        if: ${{ contains(github.event.head_commit.message, '[hunt]') }}
+        timeout-minutes: 45
+        env: { PUSH: "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}", PART: spare, HUNT: "1" }
+        run: bash Support/screenshots.sh
+
   # Several phones at once: one takes the pictures, the others do the tapping and swiping.
   phones:
     if: ${{ contains(github.event.head_commit.message, '[shots]') }}

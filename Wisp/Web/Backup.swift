@@ -113,14 +113,14 @@ final class Backup {
         Library.shared.flush(); Browser.shared.save()
         let settings = Vault.settings(), was = d.string(forKey: "backupMark"), clean = d.bool(forKey: "backupClean")
         nonisolated(unsafe) let given = settings
-        let out: Result<(String?, Data?), Error> = await Task.detached(priority: .utility) {
+        let out: Result<(String?, Data?), Error> = await Task.detached(priority: .utility) { () -> Result<(String?, Data?), Error> in
             do {
                 var stale = false; let folder = try URL(resolvingBookmarkData: mark, bookmarkDataIsStale: &stale)
                 let ok = folder.startAccessingSecurityScopedResource(); defer { if ok { folder.stopAccessingSecurityScopedResource() } }
-                let b = Vault.gather(settings: given), now = Self.print(b)
-                if quietly, !clean, now == was { return .success((nil, stale ? try? folder.bookmarkData() : nil)) }
+                let b = Vault.gather(settings: given), now = Self.digest(b); var fresh: Data?; if stale { fresh = try? folder.bookmarkData() }
+                if quietly, !clean, now == was { return .success((nil, fresh)) }
                 try Self.write(Vault.seal(b, SymmetricKey(data: kept.suffix(32)), salt: Data(kept.prefix(16))), in: folder, clean: clean)
-                return .success((now, stale ? try? folder.bookmarkData() : nil))
+                return .success((now, fresh))
             } catch { return .failure(error) }
         }.value
         switch out {
@@ -132,7 +132,7 @@ final class Backup {
         }
     }
     /// The same things give the same print, so nothing is written when nothing changed.
-    nonisolated private static func print(_ b: Vault.Box) -> String {
+    nonisolated private static func digest(_ b: Vault.Box) -> String {
         var h = SHA256(); for (k, v) in b.files.sorted(by: { $0.key < $1.key }) { h.update(data: Data(k.utf8)); h.update(data: v) }
         let s = (try? PropertyListSerialization.propertyList(from: b.settings, format: nil)) as? [String: Any] ?? [:]
         for k in s.keys.sorted() { h.update(data: Data("\(k)=\(s[k]!)".utf8)) }
@@ -152,17 +152,17 @@ final class Backup {
                 try data.write(to: u, options: .atomic)
             } catch { thrown = error }
         }
-        if let e = thrown ?? wrong { throw e }
+        if let thrown { throw thrown }; if let wrong { throw wrong }
     }
 
     /// Opens a backup and sets it out for the next start.
     func bring(_ file: URL, inside folder: URL? = nil, _ password: String) async throws -> Date {
         busy = true; defer { busy = false }
-        let b = try await Task.detached {
+        let b = try await Task.detached { () -> Vault.Box in
             let gate = folder ?? file, ok = gate.startAccessingSecurityScopedResource(); defer { if ok { gate.stopAccessingSecurityScopedResource() } }
             var wrong: NSError?, got: Data?
             NSFileCoordinator().coordinate(readingItemAt: file, error: &wrong) { got = try? Data(contentsOf: $0) }
-            guard let got else { throw wrong ?? CocoaError(.fileReadUnknown) }
+            guard let got else { if let wrong { throw wrong }; throw CocoaError(.fileReadUnknown) }
             return try Vault.open(got, password)
         }.value
         if let folder { _ = await start(password, in: folder, save: false) }
