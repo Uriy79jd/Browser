@@ -50,6 +50,7 @@ struct CustomizeSheet: View {
             .navigationTitle("Customize").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
         }
+        .toggleStyle(RowSwitch())
         .themeStage()
         .presentationDetents([.large]).presentationDragIndicator(.visible)
         .presentationBackgroundInteraction(.disabled)
@@ -274,6 +275,7 @@ struct SettingsSheet: View {
                 Section { LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"); Link("Filter lists by the EasyList authors", destination: URL(string: "https://easylist.to")!) } header: { Text("About Wisp") }
             }
             .environment(\.openURL, OpenURLAction { u in dismiss(); Browser.shared.insert(WebTab(), after: nil, show: true); Browser.shared.go(u); return .handled })
+            .toggleStyle(RowSwitch())
             .navigationTitle("Settings").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { dismiss() } } }
         }

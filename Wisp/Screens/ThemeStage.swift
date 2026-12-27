@@ -79,12 +79,12 @@ private struct ThemeStage: View {
     }
 
     /// Down closes it, and so does a swipe in from the left edge. Sideways still turns to the next theme.
-    private func moved(_ g: UIPanGestureRecognizer) {
-        let t = g.translation(in: nil), v = g.velocity(in: nil)
+    private func moved(_ g: Pull) {
+        let t = g.translation(in: nil), now = g.location(in: nil), way = CGPoint(x: now.x - g.from.x, y: now.y - g.from.y), v = g.velocity(in: nil)
         Demo.say("PULL \(g.state.rawValue) t \(t) v \(v)")
         switch g.state {
         case .began, .changed: pull = CGSize(width: t.x * 0.7, height: max(0, t.y))
-        case .ended where max(t.y, 0) + max(v.y, 0) * 0.12 > 95 || max(t.x, 0) + max(v.x, 0) * 0.12 > 120: close()
+        case .ended where max(way.y, 0) + max(v.y, 0) * 0.12 > 95 || g.from.x < 40 && max(way.x, 0) + max(v.x, 0) * 0.12 > 120: close()        // counted from where the finger came down
         default: withAnimation(.spring(duration: 0.4, bounce: 0.2)) { pull = .zero }
         }
     }
@@ -100,14 +100,15 @@ private struct ThemeStage: View {
 
 /// A finger pulling down, or in from the left edge. Anything else is left to whoever wants it.
 /// It listens on the window, above the page and its buttons, so it hears every pull no matter what the finger lands on.
+private final class Pull: UIPanGestureRecognizer { var from = CGPoint.zero }
 private struct PullAway: UIViewRepresentable {
-    var moved: (UIPanGestureRecognizer) -> Void
+    var moved: (Pull) -> Void
     final class Ear: UIView, UIGestureRecognizerDelegate {
-        var moved: (UIPanGestureRecognizer) -> Void = { _ in }
-        private lazy var pan: UIPanGestureRecognizer = { let g = UIPanGestureRecognizer(target: self, action: #selector(heard)); g.maximumNumberOfTouches = 1; g.delegate = self; return g }()
+        var moved: (Pull) -> Void = { _ in }
+        private lazy var pan: Pull = { let g = Pull(target: self, action: #selector(heard)); g.maximumNumberOfTouches = 1; g.delegate = self; return g }()
         override func willMove(toWindow new: UIWindow?) { super.willMove(toWindow: new); pan.view?.removeGestureRecognizer(pan); new?.addGestureRecognizer(pan) }
-        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { Demo.say("PULL touch \(touch.location(in: nil)) on \(touch.view.map { String(describing: type(of: $0)) } ?? "nothing") state \(g.state.rawValue)"); return true }
-        @objc private func heard(_ g: UIPanGestureRecognizer) { moved(g) }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { pan.from = touch.location(in: nil); Demo.say("PULL touch \(touch.location(in: nil)) on \(touch.view.map { String(describing: type(of: $0)) } ?? "nothing") state \(g.state.rawValue)"); return true }
+        @objc private func heard(_ g: UIPanGestureRecognizer) { moved(pan) }
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard g === pan else { return true }
             let v = pan.velocity(in: nil), t = pan.translation(in: nil), d = hypot(t.x, t.y) > 1 ? t : v, yes = d.y > abs(d.x) * 1.2 || pan.location(in: nil).x < 40 && d.x > abs(d.y)

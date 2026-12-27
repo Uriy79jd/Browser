@@ -6,6 +6,20 @@ struct Press: ButtonStyle {
     }
 }
 
+/// A switch whose whole row is the button. The switch only shows the state, so a tap anywhere along the row always counts.
+struct RowSwitch: ToggleStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        Button { c.isOn.toggle(); Demo.say("SWITCH \(c.isOn)") } label: {
+            HStack(spacing: 12) {
+                c.label.frame(maxWidth: .infinity, alignment: .leading)
+                Toggle("", isOn: .constant(c.isOn)).toggleStyle(.switch).labelsHidden().allowsHitTesting(false).animation(.spring(duration: 0.3), value: c.isOn)
+            }.contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation { Toggle(isOn: c.$isOn) { c.label }.toggleStyle(.switch) }
+    }
+}
+
 /// Full-screen content placed by exact position from the top left corner. It never changes the size or place of anything beside it.
 struct Stage<C: View>: View {
     @ViewBuilder var content: C

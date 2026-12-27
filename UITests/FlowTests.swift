@@ -143,17 +143,18 @@ final class FlowTests: XCTestCase {
         app.buttons["Menu"].tap(); sleep(3); XCTAssertFalse(any(app, "ask").exists, "nobody to ask in private"); save("t55-private-panel")
     }
 
-    /// Turning Marvin off by tapping his switch, in both places, and staying off after a restart.
+    /// Turning Marvin off by tapping his row, over and over, in both places. Every tap has to count.
     func testOff() {
-        var app = launch("-demo", "customize", "-world", "lagoon"); let s = app.switches["here"].firstMatch
-        for _ in 0..<12 where !(s.exists && s.isHittable && s.frame.midY < app.frame.height * 0.45) { app.swipeUp(velocity: .slow) }; sleep(1)
-        XCTAssertTrue(s.exists); save("t80-marvin"); XCTAssertEqual(s.value as? String, "1")
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: s.frame.maxX - 32, dy: s.frame.midY)).tap(); sleep(2)
-        XCTAssertEqual(s.value as? String, "0", "the switch has to turn him off"); save("t81-off")
-        app.buttons["Close"].firstMatch.tap(); sleep(2); save("t82-home-off")
-        app = launch("-demo", "settings", "-world", "lagoon"); let t = app.switches["here-settings"].firstMatch
-        for _ in 0..<10 where !(t.exists && t.isHittable) { app.swipeUp() }; sleep(2)
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: t.frame.maxX - 40, dy: t.frame.midY)).tap(); sleep(1); XCTAssertEqual(t.value as? String, "0"); save("t83-settings-off")
+        for (screen, id) in [("customize", "here"), ("settings", "here-settings")] {
+            let app = launch("-demo", screen, "-world", "lagoon"), s = app.switches[id].firstMatch; _ = app.buttons["Close"].firstMatch.waitForExistence(timeout: 30)
+            for _ in 0..<12 where !(s.exists && s.isHittable && s.frame.midY < app.frame.height * 0.75) { app.swipeUp(velocity: .slow) }; sleep(2)
+            XCTAssertTrue(s.exists, id); var on = true
+            for (n, x) in [0.88, 0.2, 0.5, 0.88, 0.88].enumerated() {
+                let f = s.frame; app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: f.minX + f.width * x, dy: f.midY)).tap(); sleep(2); on.toggle()
+                XCTAssertEqual(s.value as? String, on ? "1" : "0", "\(id) tap \(n)"); save("t80-\(id)-\(n)")
+            }
+            app.buttons["Close"].firstMatch.tap(); sleep(2); save("t82-\(id)-off"); XCTAssertTrue(app.staticTexts["Search"].exists, "off, so the bar no longer says ask")
+        }
     }
     func testBookmarks() {
         let app = launch("-demo", "library", "-part", "bookmarks", "-many", "1", "-world", "lagoon"), cards = app.descendants(matching: .any).matching(identifier: "bookmark-card")
