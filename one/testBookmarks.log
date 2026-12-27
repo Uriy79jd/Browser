@@ -1,0 +1,78 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testBookmarks" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-27 10:00:19.464 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:00:35.155126+0000 WispUITests-Runner[20969:66012] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 10:00:42.389.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 10:00:42.392.
+Test Suite 'FlowTests' started at 2026-12-27 10:00:42.392.
+Test Case '-[WispUITests.FlowTests testBookmarks]' started.
+    t =     0.00s Start Test at 2026-12-27 10:00:42.394
+    t =     0.40s Set Up
+    t =     0.40s Open com.camren.wisp
+    t =     0.40s     Launch com.camren.wisp
+2026-12-27 10:00:47.801 xcodebuild[20292:64274] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 10:00:47.801 xcodebuild[20292:64274] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[20969]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.KUrXEG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108828310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.KUrXEG/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1083dc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-27 10:00:47.941 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     9.99s         Setting up automation session
+    t =    12.93s         Wait for com.camren.wisp to idle
+    t =    16.00s Waiting 30.0s for "Spotify" StaticText to exist
+    t =    17.07s     Checking `Expect predicate `existsNoRetry == 1` for object "Spotify" StaticText`
+    t =    17.07s         Checking existence of `"Spotify" StaticText`
+    t =    22.81s Get number of matches for: Elements matching predicate '"bookmark-card" IN identifiers'
+    t =    23.21s Tap "Edit" Button
+    t =    23.21s     Wait for com.camren.wisp to idle
+    t =    23.29s     Find the "Edit" Button
+    t =    23.62s     Check for interrupting elements affecting "Edit" Button
+    t =    24.32s     Synthesize event
+    t =    25.04s     Wait for com.camren.wisp to idle
+    t =    27.19s Tap "Remove Spotify" Button
+    t =    27.19s     Wait for com.camren.wisp to idle
+    t =    27.23s     Find the "Remove Spotify" Button
+    t =    27.90s     Check for interrupting elements affecting "xmark" Button
+    t =    28.39s     Synthesize event
+    t =    28.88s     Wait for com.camren.wisp to idle
+    t =    29.92s Checking existence of `"Spotify" StaticText`
+    t =    31.02s Tap "Done" Button
+    t =    31.02s     Wait for com.camren.wisp to idle
+    t =    31.04s     Find the "Done" Button
+    t =    31.55s     Check for interrupting elements affecting "Done" Button
+    t =    32.07s     Synthesize event
+    t =    32.56s     Wait for com.camren.wisp to idle
+    t =    33.31s Press "Reddit" StaticText for 1.2 seconds
+    t =    33.31s     Wait for com.camren.wisp to idle
+    t =    33.32s     Find the "Reddit" StaticText
+    t =    36.31s     Check for interrupting elements affecting "Reddit" StaticText
+    t =    37.44s     Synthesize event
+    t =    39.10s     Wait for com.camren.wisp to idle
+    t =    99.15s App animations complete notification not received, will attempt to continue.
+    t =   100.52s Checking existence of `"Rename" Button`
+    t =   100.67s Tear Down
+Test Case '-[WispUITests.FlowTests testBookmarks]' passed (101.047 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 10:02:23.442.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.047 (101.050) seconds
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 10:02:23.443.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.047 (101.052) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 10:02:23.447.
+	 Executed 1 test, with 0 failures (0 unexpected) in 101.047 (101.057) seconds
+2026-12-27 10:02:23.705 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:23.706 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:23.709 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:24.287 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:24.287 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:24.297 xcodebuild[20292:64274] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 10:02:24.776 xcodebuild[20292:64274] [MT] IDETestOperationsObserverDebug: 126.537 elapsed -- Testing started completed.
+2026-12-27 10:02:24.776 xcodebuild[20292:64274] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 10:02:24.776 xcodebuild[20292:64274] [MT] IDETestOperationsObserverDebug: 126.537 sec, +126.537 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_10-00-18-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

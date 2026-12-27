@@ -1,0 +1,4 @@
+Test Case '-[WispUITests.FlowTests testBookmarks]' passed (101.047 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 10:02:23.442.
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 10:02:23.443.
+Test Suite 'Selected tests' passed at 2026-12-27 10:02:23.447.
