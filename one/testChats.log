@@ -1,0 +1,289 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testChats" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-27 08:24:52.553 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:25:02.519100+0000 WispUITests-Runner[16888:56176] [Default] Running tests...
+objc[16888]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.hf3FLT/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106498310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.hf3FLT/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1064cc398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 08:25:12.331.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 08:25:12.332.
+Test Suite 'FlowTests' started at 2026-12-27 08:25:12.332.
+Test Case '-[WispUITests.FlowTests testChats]' started.
+    t =     0.01s Start Test at 2026-12-27 08:25:12.345
+    t =     0.10s Set Up
+    t =     0.13s Open com.camren.wisp
+    t =     0.13s     Launch com.camren.wisp
+2026-12-27 08:25:13.828 xcodebuild[16177:54308] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 08:25:13.828 xcodebuild[16177:54308] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-27 08:25:14.046 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     5.50s         Setting up automation session
+    t =    10.02s         Wait for com.camren.wisp to idle
+    t =    12.68s Waiting 30.0s for "Menu" Button to exist
+    t =    13.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Menu" Button`
+    t =    13.74s         Checking existence of `"Menu" Button`
+    t =    16.37s Tap "Menu" Button
+    t =    16.37s     Wait for com.camren.wisp to idle
+    t =    16.38s     Find the "Menu" Button
+    t =    16.75s     Check for interrupting elements affecting "seat" Button
+    t =    17.05s     Synthesize event
+    t =    18.02s     Wait for com.camren.wisp to idle
+    t =    19.27s Waiting 8.0s for "ask" Any to exist
+    t =    20.34s     Checking `Expect predicate `existsNoRetry == 1` for object "ask" Any`
+    t =    20.34s         Checking existence of `"ask" Any`
+    t =    20.70s Tap "ask" Any
+    t =    20.70s     Wait for com.camren.wisp to idle
+    t =    20.71s     Find the "ask" Any
+    t =    20.90s     Check for interrupting elements affecting "ask" TextField
+    t =    21.26s     Synthesize event
+    t =    21.86s     Wait for com.camren.wisp to idle
+    t =    25.90s Type 'Who made you?
+' into "ask" TextField
+    t =    25.90s     Wait for com.camren.wisp to idle
+    t =    26.12s     Find the "ask" TextField
+    t =    26.67s     Check for interrupting elements affecting "ask" TextField
+    t =    27.57s     Synthesize event
+    t =    29.17s     Wait for com.camren.wisp to idle
+    t =    30.38s Waiting 12.0s for StaticText (First Match) to exist
+    t =    31.39s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    31.39s         Checking existence of `StaticText (First Match)`
+    t =    32.77s Waiting 5.0s for "mistakes" Any to exist
+    t =    33.79s     Checking `Expect predicate `existsNoRetry == 1` for object "mistakes" Any`
+    t =    33.79s         Checking existence of `"mistakes" Any`
+    t =    38.04s         Capturing element debug description
+    t =    38.05s     Checking existence of `"mistakes" Any`
+    t =    40.32s Tap "ask" TextField
+    t =    40.32s     Wait for com.camren.wisp to idle
+    t =    40.34s     Find the "ask" TextField
+    t =    41.46s     Check for interrupting elements affecting "ask" TextField
+    t =    43.07s     Synthesize event
+    t =    44.99s     Wait for com.camren.wisp to idle
+    t =    46.38s Type 'What is the Eiffel...' into "ask" TextField
+    t =    46.38s     Wait for com.camren.wisp to idle
+    t =    46.87s     Find the "ask" TextField
+    t =    47.19s     Check for interrupting elements affecting "ask" TextField
+    t =    48.24s     Synthesize event
+    t =    49.04s     Wait for com.camren.wisp to idle
+    t =    49.47s Waiting 45.0s for "snap" Any to exist
+    t =    50.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    50.51s         Checking existence of `"snap" Any`
+    t =    51.00s         Capturing element debug description
+    t =    51.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    51.51s         Checking existence of `"snap" Any`
+    t =    51.95s         Capturing element debug description
+    t =    52.49s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    52.49s         Checking existence of `"snap" Any`
+    t =    52.89s         Capturing element debug description
+    t =    53.57s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    53.57s         Checking existence of `"snap" Any`
+    t =    53.89s         Capturing element debug description
+    t =    54.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    54.48s         Checking existence of `"snap" Any`
+    t =    54.91s         Capturing element debug description
+    t =    55.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    55.48s         Checking existence of `"snap" Any`
+    t =    56.23s         Capturing element debug description
+    t =    56.55s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    56.55s         Checking existence of `"snap" Any`
+    t =    56.94s         Capturing element debug description
+    t =    57.47s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    57.47s         Checking existence of `"snap" Any`
+    t =    57.79s         Capturing element debug description
+    t =    58.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    58.51s         Checking existence of `"snap" Any`
+    t =    58.76s         Capturing element debug description
+    t =    59.50s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    59.50s         Checking existence of `"snap" Any`
+    t =    60.04s         Capturing element debug description
+    t =    60.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    60.56s         Checking existence of `"snap" Any`
+    t =    61.06s         Capturing element debug description
+    t =    61.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    61.48s         Checking existence of `"snap" Any`
+    t =    61.90s         Capturing element debug description
+    t =    62.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    62.51s         Checking existence of `"snap" Any`
+    t =    63.06s         Capturing element debug description
+    t =    63.47s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    63.47s         Checking existence of `"snap" Any`
+    t =    63.92s         Capturing element debug description
+    t =    64.52s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    64.52s         Checking existence of `"snap" Any`
+    t =    64.90s         Capturing element debug description
+    t =    65.52s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    65.52s         Checking existence of `"snap" Any`
+    t =    66.01s         Capturing element debug description
+    t =    66.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    66.49s         Checking existence of `"snap" Any`
+    t =    66.98s         Capturing element debug description
+    t =    67.50s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    67.50s         Checking existence of `"snap" Any`
+    t =    67.92s         Capturing element debug description
+    t =    68.55s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    68.55s         Checking existence of `"snap" Any`
+    t =    69.04s         Capturing element debug description
+    t =    69.57s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    69.57s         Checking existence of `"snap" Any`
+    t =    70.24s         Capturing element debug description
+    t =    70.55s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    70.55s         Checking existence of `"snap" Any`
+    t =    70.95s         Capturing element debug description
+    t =    71.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    71.48s         Checking existence of `"snap" Any`
+    t =    71.89s         Capturing element debug description
+    t =    72.52s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    72.52s         Checking existence of `"snap" Any`
+    t =    72.99s         Capturing element debug description
+    t =    73.50s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    73.50s         Checking existence of `"snap" Any`
+    t =    73.97s         Capturing element debug description
+    t =    74.49s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    74.49s         Checking existence of `"snap" Any`
+    t =    74.95s         Capturing element debug description
+    t =    75.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    75.48s         Checking existence of `"snap" Any`
+    t =    75.99s         Capturing element debug description
+    t =    76.52s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    76.52s         Checking existence of `"snap" Any`
+    t =    77.00s         Capturing element debug description
+    t =    77.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    77.51s         Checking existence of `"snap" Any`
+    t =    78.21s         Capturing element debug description
+    t =    78.53s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    78.53s         Checking existence of `"snap" Any`
+    t =    79.06s         Capturing element debug description
+    t =    79.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    79.48s         Checking existence of `"snap" Any`
+    t =    80.10s         Capturing element debug description
+    t =    80.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    80.51s         Checking existence of `"snap" Any`
+    t =    81.16s         Capturing element debug description
+    t =    81.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    81.48s         Checking existence of `"snap" Any`
+    t =    82.06s         Capturing element debug description
+    t =    82.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    82.48s         Checking existence of `"snap" Any`
+    t =    83.04s         Capturing element debug description
+    t =    83.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    83.56s         Checking existence of `"snap" Any`
+    t =    84.06s         Capturing element debug description
+    t =    84.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    84.48s         Checking existence of `"snap" Any`
+    t =    84.92s         Capturing element debug description
+    t =    85.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    85.56s         Checking existence of `"snap" Any`
+    t =    86.24s         Capturing element debug description
+    t =    86.55s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    86.55s         Checking existence of `"snap" Any`
+    t =    87.30s         Capturing element debug description
+    t =    87.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    87.51s         Checking existence of `"snap" Any`
+    t =    88.04s         Capturing element debug description
+    t =    88.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    88.56s         Checking existence of `"snap" Any`
+    t =    89.14s         Capturing element debug description
+    t =    89.56s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    89.56s         Checking existence of `"snap" Any`
+    t =    89.98s         Capturing element debug description
+    t =    90.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    90.51s         Checking existence of `"snap" Any`
+    t =    90.94s         Capturing element debug description
+    t =    91.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    91.48s         Checking existence of `"snap" Any`
+    t =    91.96s         Capturing element debug description
+    t =    92.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    92.48s         Checking existence of `"snap" Any`
+    t =    92.99s         Capturing element debug description
+    t =    93.51s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    93.51s         Checking existence of `"snap" Any`
+    t =    93.98s         Capturing element debug description
+    t =    94.48s     Checking `Expect predicate `existsNoRetry == 1` for object "snap" Any`
+    t =    94.48s         Checking existence of `"snap" Any`
+    t =    94.79s         Capturing element debug description
+    t =    94.79s     Checking existence of `"snap" Any`
+    t =    95.54s Collecting debug information to assist test failure triage
+    t =    95.54s     Requesting snapshot of accessibility hierarchy for app with pid 17247
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:164: error: -[WispUITests.FlowTests testChats] : XCTAssertTrue failed - a photo of it
+    t =   147.73s Tap "Done talking" Button
+    t =   147.73s     Wait for com.camren.wisp to idle
+    t =   147.86s     Find the "Done talking" Button
+    t =   148.03s     Check for interrupting elements affecting "chevron.down" Button
+    t =   148.18s     Synthesize event
+    t =   148.73s     Wait for com.camren.wisp to idle
+    t =   149.79s Tap "Library" Button
+    t =   149.79s     Wait for com.camren.wisp to idle
+    t =   149.82s     Find the "Library" Button
+    t =   149.92s     Check for interrupting elements affecting "Library" Button
+    t =   150.40s     Synthesize event
+    t =   150.90s     Wait for com.camren.wisp to idle
+    t =   152.22s Waiting 8.0s for "chat-row" Any to exist
+    t =   153.28s     Checking `Expect predicate `existsNoRetry == 1` for object "chat-row" Any`
+    t =   153.28s         Checking existence of `"chat-row" Any`
+    t =   155.09s Tap "chat-row" Any
+    t =   155.09s     Wait for com.camren.wisp to idle
+    t =   155.12s     Find the "chat-row" Any
+    t =   155.73s     Check for interrupting elements affecting "chat-row" Button
+    t =   156.73s     Synthesize event
+    t =   157.16s     Wait for com.camren.wisp to idle
+    t =   157.70s Waiting 10.0s for StaticText (First Match) to exist
+    t =   158.72s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   158.72s         Checking existence of `StaticText (First Match)`
+    t =   160.22s         Capturing element debug description
+    t =   160.75s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   160.75s         Checking existence of `StaticText (First Match)`
+    t =   160.99s         Capturing element debug description
+    t =   161.73s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   161.74s         Checking existence of `StaticText (First Match)`
+    t =   161.94s         Capturing element debug description
+    t =   162.70s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   162.71s         Checking existence of `StaticText (First Match)`
+    t =   162.97s         Capturing element debug description
+    t =   163.74s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   163.74s         Checking existence of `StaticText (First Match)`
+    t =   164.17s         Capturing element debug description
+    t =   164.73s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   164.73s         Checking existence of `StaticText (First Match)`
+    t =   165.27s         Capturing element debug description
+    t =   165.70s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   165.70s         Checking existence of `StaticText (First Match)`
+    t =   165.97s         Capturing element debug description
+    t =   166.71s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   166.71s         Checking existence of `StaticText (First Match)`
+    t =   166.90s         Capturing element debug description
+    t =   167.70s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   167.70s         Checking existence of `StaticText (First Match)`
+    t =   167.90s         Capturing element debug description
+    t =   167.90s     Checking existence of `StaticText (First Match)`
+    t =   168.00s Collecting debug information to assist test failure triage
+    t =   168.00s     Requesting snapshot of accessibility hierarchy for app with pid 17247
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:166: error: -[WispUITests.FlowTests testChats] : XCTAssertTrue failed - the conversation is back
+    t =   169.69s Tear Down
+Test Case '-[WispUITests.FlowTests testChats]' failed (172.485 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 08:28:04.833.
+	 Executed 1 test, with 2 failures (0 unexpected) in 172.485 (172.502) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 08:28:04.841.
+	 Executed 1 test, with 2 failures (0 unexpected) in 172.485 (172.509) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 08:28:04.842.
+	 Executed 1 test, with 2 failures (0 unexpected) in 172.485 (172.511) seconds
+2026-12-27 08:28:06.293 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:06.300 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:06.368 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:06.581 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:06.582 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:06.583 xcodebuild[16177:54308] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 08:28:57.342 xcodebuild[16177:54308] [MT] IDETestOperationsObserverDebug: 247.574 elapsed -- Testing started completed.
+2026-12-27 08:28:57.343 xcodebuild[16177:54308] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 08:28:57.343 xcodebuild[16177:54308] [MT] IDETestOperationsObserverDebug: 247.574 sec, +247.574 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_08-24-49-+0000.xcresult
+
+Failing tests:
+	FlowTests.testChats()
+	FlowTests.testChats()
+
+** TEST EXECUTE FAILED **
+
+Testing started

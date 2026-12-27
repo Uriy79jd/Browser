@@ -1,0 +1,6 @@
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:164: error: -[WispUITests.FlowTests testChats] : XCTAssertTrue failed - a photo of it
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:166: error: -[WispUITests.FlowTests testChats] : XCTAssertTrue failed - the conversation is back
+Test Case '-[WispUITests.FlowTests testChats]' failed (172.485 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 08:28:04.833.
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 08:28:04.841.
+Test Suite 'Selected tests' failed at 2026-12-27 08:28:04.842.
