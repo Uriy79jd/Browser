@@ -5,7 +5,10 @@ import WebKit
 struct LibrarySheet: View {
     enum Part: String, CaseIterable { case history = "History", bookmarks = "Bookmarks", downloads = "Downloads" }
     @Environment(\.dismiss) private var dismiss
-    @State private var part = Part.history
+    /// Which part to open on, when you ask for one by name.
+    static var start = Part.history
+    @State private var part = { let p = Self.start; Self.start = .history; return p }()
+    @State private var editing = false
     @State private var find = ""
     @State private var library = Library.shared
     @State private var downloads = Downloads.shared
@@ -29,7 +32,7 @@ struct LibrarySheet: View {
                 if part == .history, !library.visits.isEmpty { ToolbarItem(placement: .primaryAction) { Button("Clear") { clearing = true } } }
             }
         }
-        .onChange(of: part) { _, p in Sounds.shared.tap(); Haptics.shared.tick(); find = "" }
+        .onChange(of: part) { _, p in Sounds.shared.tap(); Haptics.shared.tick(); find = ""; editing = false }
         .confirmationDialog("Clear history", isPresented: $clearing, titleVisibility: .visible) {
             Button("Last hour") { clear(.now.addingTimeInterval(-3600)) }
             Button("Today") { clear(Calendar.current.startOfDay(for: .now)) }
@@ -58,15 +61,9 @@ struct LibrarySheet: View {
         .overlay { if list.isEmpty { ContentUnavailableView(find.isEmpty ? "No history yet" : "Nothing matches", systemImage: "clock", description: Text(find.isEmpty ? "Pages you visit will be listed here." : "Try fewer words.")) } }
     }
     private var bookmarks: some View {
-        List {
-            ForEach(library.favorites) { f in
-                Button { open(f.url) } label: { entry(f.url, f.title, Address.short(f.url), nil) }
-                    .swipeActions(edge: .leading) { Button(f.onHome ? "Hide from new tab" : "Show on new tab", systemImage: f.onHome ? "eye.slash" : "eye") { if let i = library.favorites.firstIndex(of: f) { library.favorites[i].onHome.toggle() } }.tint(Style.shared.accent) }
-            }
-            .onDelete { library.favorites.remove(atOffsets: $0) }.onMove { library.favorites.move(fromOffsets: $0, toOffset: $1) }
-        }
-        .toolbar { ToolbarItem(placement: .primaryAction) { EditButton() } }
-        .overlay { if library.favorites.isEmpty { ContentUnavailableView("No bookmarks", systemImage: "bookmark", description: Text("Save a page from the menu to keep it here.")) } }
+        Bookmarks(find: find, open: open, editing: $editing)
+            .searchable(text: $find, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search bookmarks")
+            .toolbar { if !library.favorites.isEmpty { ToolbarItem(placement: .primaryAction) { Button(editing ? "Done" : "Edit") { Haptics.shared.tick(); withAnimation(.spring(duration: 0.35)) { editing.toggle() } } } } }
     }
     private var files: some View {
         List {

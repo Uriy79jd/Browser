@@ -84,7 +84,7 @@ private struct ThemeStage: View {
         Demo.say("PULL \(g.state.rawValue) t \(t) v \(v)")
         switch g.state {
         case .began, .changed: pull = CGSize(width: t.x * 0.7, height: max(0, t.y))
-        case .ended where t.y > 110 || v.y > 700 || t.x > 120 || v.x > 700: close()
+        case .ended where max(t.y, 0) + max(v.y, 0) * 0.12 > 95 || max(t.x, 0) + max(v.x, 0) * 0.12 > 120: close()
         default: withAnimation(.spring(duration: 0.4, bounce: 0.2)) { pull = .zero }
         }
     }
@@ -106,6 +106,7 @@ private struct PullAway: UIViewRepresentable {
         var moved: (UIPanGestureRecognizer) -> Void = { _ in }
         private lazy var pan: UIPanGestureRecognizer = { let g = UIPanGestureRecognizer(target: self, action: #selector(heard)); g.maximumNumberOfTouches = 1; g.delegate = self; return g }()
         override func willMove(toWindow new: UIWindow?) { super.willMove(toWindow: new); pan.view?.removeGestureRecognizer(pan); new?.addGestureRecognizer(pan) }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { Demo.say("PULL touch \(touch.location(in: nil)) on \(touch.view.map { String(describing: type(of: $0)) } ?? "nothing") state \(g.state.rawValue)"); return true }
         @objc private func heard(_ g: UIPanGestureRecognizer) { moved(g) }
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
             guard g === pan else { return true }

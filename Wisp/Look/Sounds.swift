@@ -2,18 +2,19 @@ import AVFoundation
 import CoreHaptics
 import UIKit
 
-/// Soft harp and glass in a large room. Each world has its own key, and every scale is pentatonic, so any two notes sound right together.
+/// Felt strings and glass, far off in a large room: slow to begin, low, and quiet enough to forget about. Each world has its own key, and every scale is pentatonic, so any two notes sound right together.
 @MainActor
 final class Sounds {
     static let shared = Sounds()
     var isOn = true { didSet { if !isOn { sleep() } } }
-    var volume: Float = 0.8 { didSet { if built { engine.mainMixerNode.outputVolume = volume } } }
+    var volume: Float = 0.55 { didSet { if built { engine.mainMixerNode.outputVolume = volume } } }
 
     static let count = 16
     private struct Bank: @unchecked Sendable { var harp: [AVAudioPCMBuffer] = [], glass: [AVAudioPCMBuffer] = [], bloom: [AVAudioPCMBuffer] = [], air: [AVAudioPCMBuffer] = [], wood: [AVAudioPCMBuffer] = [] }
 
     private let engine = AVAudioEngine()
-    private let mix = AVAudioMixerNode(), reverb = AVAudioUnitReverb()
+    private let mix = AVAudioMixerNode(), warm = AVAudioUnitEQ(numberOfBands: 1), reverb = AVAudioUnitReverb()
+    private var recent: [Date] = []
     private var players: [AVAudioPlayerNode] = []
     private var built = false, turn = 0
     private var banks: [String: Bank] = [:], making: Set<String> = []
@@ -24,48 +25,48 @@ final class Sounds {
     // MARK: What the app plays
 
     /// One note under a finger. `height` runs from 0 (low) to 1 (high).
-    func pluck(_ height: Double, volume: Float = 0.4, pan: Float = 0) {
-        guard Date.now.timeIntervalSince(last) > 0.06 else { return }
+    func pluck(_ height: Double, volume: Float = 0.3, pan: Float = 0) {
+        guard Date.now.timeIntervalSince(last) > 0.13 else { return }
         last = .now
-        play(main, min(max(Int((height * Double(Self.count - 1)).rounded()), 0), Self.count - 1), volume, pan)
+        play(main, min(max(Int((height * 10).rounded()), 0), 10), volume * 0.5, pan)
     }
-    func phrase(_ notes: [Int], glass: Bool = false, volume: Float = 0.36, gap: Double = 0.09, after: Double = 0) {
+    func phrase(_ notes: [Int], glass: Bool = false, volume: Float = 0.3, gap: Double = 0.09, after: Double = 0) {
         guard isOn else { return }
         Task {
             if after > 0 { try? await Task.sleep(for: .seconds(after)) }
             for (i, n) in notes.enumerated() {
-                if i > 0 { try? await Task.sleep(for: .seconds(gap)) }
-                play(glass ? bank?.glass : main, n, volume, Float(i) / Float(max(notes.count - 1, 1)) * 0.6 - 0.3)
+                if i > 0 { try? await Task.sleep(for: .seconds(gap * 1.7)) }        // unhurried
+                play(glass ? bank?.glass : main, n, volume * 0.5, Float(i) / Float(max(notes.count - 1, 1)) * 0.6 - 0.3)
             }
         }
     }
     private func bloom(_ i: Int, _ volume: Float) { play(bank?.bloom, i, volume, 0) }
 
-    func tap() { phrase([10], glass: true, volume: 0.17) }
-    func toggle(_ on: Bool) { phrase(on ? [9, 12] : [12, 9], glass: true, volume: 0.2, gap: 0.07) }
-    func open() { phrase([5, 7, 10], volume: 0.28) }
-    func close() { phrase([9, 7, 5], volume: 0.2) }
-    func keep() { phrase([9, 11, 14], glass: true, volume: 0.32, gap: 0.08) }
+    func tap() { phrase([9], glass: true, volume: 0.16) }
+    func toggle(_ on: Bool) { phrase(on ? [7, 9] : [9, 7], glass: true, volume: 0.18) }
+    func open() { phrase([5, 8], volume: 0.3) }
+    func close() { phrase([7, 5], volume: 0.24) }
+    func keep() { phrase([9, 12], glass: true, volume: 0.3) }
     func key() {
-        guard Style.shared.typing, Date.now.timeIntervalSince(lastKey) > 0.09 else { return }
+        guard Style.shared.typing, Date.now.timeIntervalSince(lastKey) > 0.16 else { return }
         lastKey = .now
-        play(bank?.glass, [10, 12, 9, 13, 11, 14].randomElement()!, 0.07, .random(in: -0.35...0.35))
+        play(bank?.glass, [7, 9, 8, 10].randomElement()!, 0.022, .random(in: -0.3...0.3))
     }
-    /// Setting off for a page, one note for each stretch of the way, and arriving.
-    func depart() { play(bank?.air, 0, 0.16, 0); bloom(0, 0.20); phrase([0, 5, 7], volume: 0.30, gap: 0.10) }
-    func step(_ progress: Double) { play(main, min(5 + Int(progress * 9), 14), 0.20, Float(progress) * 0.8 - 0.4) }
-    func arrive() { play(bank?.air, 0, 0.12, 0); phrase([10, 12, 15], glass: true, volume: 0.30, gap: 0.10) }
-    func lost() { phrase([7, 5, 3], volume: 0.30, gap: 0.2) }
-    func world() { bloom(1, 0.34); phrase([5, 7, 9, 12], volume: 0.34, gap: 0.12) }
-    func wake() { bloom(0, 0.55); phrase([0, 5, 7, 9, 10, 12, 15], volume: 0.42, gap: 0.11) }
-    func sweep() { play(bank?.air, 0, 0.12, 0) }
+    /// Setting off for a page, a note now and then along the way, and arriving.
+    func depart() { play(bank?.air, 0, 0.05, 0); bloom(0, 0.12); phrase([2, 5], volume: 0.3, gap: 0.14) }
+    func step(_ progress: Double) { guard Date.now.timeIntervalSince(last) > 0.55 else { return }; last = .now; play(main, min(5 + Int(progress * 4), 9), 0.07, Float(progress) * 0.6 - 0.3) }
+    func arrive() { phrase([9, 12], glass: true, volume: 0.3, gap: 0.13) }
+    func lost() { phrase([5, 3], volume: 0.26, gap: 0.2) }
+    func world() { bloom(1, 0.18); phrase([5, 7, 9], volume: 0.3, gap: 0.13, after: 0.15) }
+    func wake() { bloom(0, 0.26); phrase([2, 5, 7, 9], volume: 0.36, gap: 0.15, after: 0.3) }
+    func sweep() { play(bank?.air, 0, 0.05, 0) }
 
     /// Marvin has no voice. When you touch him he answers with a soft wooden note or two, and he is silent the rest of the time.
     enum Word { case hello, giggle, surprise, curious, happy, sleepy, dizzy, yes }
     func say(_ w: Word) {
         guard isOn, Style.shared.marvinSounds else { return }
         let notes: [Int] = switch w { case .hello, .yes: [3]; case .giggle: [3, 4]; case .surprise: [5]; case .curious: [2]; case .happy: [2, 4]; case .sleepy: [0]; case .dizzy: [4, 1] }
-        Task { for (i, n) in notes.enumerated() { if i > 0 { try? await Task.sleep(for: .seconds(0.13)) }; play(bank?.wood, n, 0.15, 0) } }
+        Task { for (i, n) in notes.enumerated() { if i > 0 { try? await Task.sleep(for: .seconds(0.16)) }; play(bank?.wood, n, 0.08, 0) } }
     }
 
     // MARK: Engine
@@ -76,8 +77,8 @@ final class Sounds {
         let root = world.root, steps = world.scale
         let made = await Task.detached(priority: .userInitiated) { () -> Bank in
             func f(_ n: Int) -> Double { 440 * pow(2, Double(root + n / 5 * 12 + steps[n % 5] - 69) / 12) }
-            return Bank(harp: (0..<16).compactMap { Self.note(2.4, f($0), CHIME_HARP) }, glass: (0..<16).compactMap { Self.note(2.4, f($0), CHIME_GLASS) },
-                        bloom: [f(0), f(3)].compactMap { Self.note(5, $0, CHIME_BLOOM) }, air: [Self.note(1.1, 0, CHIME_AIR)].compactMap { $0 },
+            return Bank(harp: (0..<16).compactMap { Self.note(2.4, f($0), CHIME_HARP) }, glass: (0..<16).compactMap { Self.note(2.4, f($0) / 2, CHIME_GLASS) },
+                        bloom: [f(0), f(3)].compactMap { Self.note(6, $0, CHIME_BLOOM) }, air: [Self.note(1.6, 0, CHIME_AIR)].compactMap { $0 },
                         wood: (0..<6).compactMap { n in Self.buffer(0.9) { wood_render($0, $1, 44_100, f(n)) } })
         }.value
         if !built { build() }
@@ -102,24 +103,31 @@ final class Sounds {
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         let mono = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1), stereo = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)
         reverb.loadFactoryPreset(.largeHall2)
-        reverb.wetDryMix = 42
-        engine.attach(mix); engine.attach(reverb)
+        reverb.wetDryMix = 38
+        warm.bands[0].filterType = .lowPass; warm.bands[0].frequency = 2600; warm.bands[0].bypass = false        // nothing sharp gets out
+        engine.attach(mix); engine.attach(warm); engine.attach(reverb)
         for _ in 0..<18 {
             let p = AVAudioPlayerNode()
             engine.attach(p); engine.connect(p, to: mix, format: mono)
             players.append(p)
         }
-        engine.connect(mix, to: reverb, format: stereo)
+        engine.connect(mix, to: warm, format: stereo)
+        engine.connect(warm, to: reverb, format: stereo)
         engine.connect(reverb, to: engine.mainMixerNode, format: stereo)
         engine.mainMixerNode.outputVolume = volume
     }
 
     private func play(_ buffers: [AVAudioPCMBuffer]?, _ i: Int, _ volume: Float, _ pan: Float) {
-        guard isOn, let buffers, buffers.indices.contains(i), !players.isEmpty else { return }
+        guard isOn, let buffers, !players.isEmpty else { return }
+        // The top octave is folded down, and the more that is already ringing the softer the next note, so it never builds up.
+        let i = i > 10 && buffers.count > 11 && !Style.shared.glassy ? i - 5 : i, now = Date.now
+        guard buffers.indices.contains(i) else { return }
+        recent.removeAll { now.timeIntervalSince($0) > 1.2 }
+        let hush = 1 / (1 + 0.22 * Float(recent.count)); recent.append(now)
         if !engine.isRunning { do { try engine.start() } catch { return } }
         let p = players[turn % players.count]
         turn += 1
-        p.stop(); p.volume = volume; p.pan = pan
+        p.stop(); p.volume = volume * hush; p.pan = pan
         p.scheduleBuffer(buffers[i], completionHandler: nil)
         p.play()
     }

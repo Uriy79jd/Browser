@@ -43,9 +43,8 @@ struct World: Identifiable, Equatable {
     var foot: UInt32 { photo ? ink : Self.lightFoot.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
     var step: UInt32 { photo ? ink : Self.lightStep.contains(id) ? (dark ? 0x1B1A24 : ink) : 0xFFFFFF }
 
-    // An open phone shows more of the scene, so the words can land on something else than they do upright: here on dark rock or trees.
+    // An open phone shows more of the scene, so the words can land on something else than they do upright: here on dark rock.
     static let shadedOpen: Set<String> = ["canyon"]
-    static let shadedNames: Set<String> = ["canyon", "falls", "snowfall"]
     var openDark: Bool { dark || Self.shadedOpen.contains(id) }
     var openInk: UInt32 { !dark && openDark ? 0xFFF8F0 : ink }
     // where the picture is light, low down behind the labels and at the very bottom
@@ -248,6 +247,8 @@ final class Style {
     var hubShield: Bool { didSet { d.set(hubShield, forKey: "hubShield") } }
     var hubText: Bool { didSet { d.set(hubText, forKey: "hubText") } }
     var lookups: Bool { didSet { d.set(lookups, forKey: "lookups") } }                 // Marvin may look things up on the web
+    var brain: Brain { didSet { d.set(brain.rawValue, forKey: "brain") } }              // what Marvin thinks with
+    var brainReads: Bool { didSet { d.set(brainReads, forKey: "brainReads") } }        // it may be sent the page you are on
     var notes: [String] { didSet { d.set(notes, forKey: "notes") } }                   // what you asked Marvin to remember
     var saved: [String] { didSet { d.set(saved, forKey: "savedThemes") } }
     /// Marvin, and everything that thinks. Off means off, until you turn him back on.
@@ -269,9 +270,9 @@ final class Style {
     func keep(_ id: String) { Haptics.shared.tick(); Sounds.shared.keep(); withAnimation(.spring(duration: 0.35)) { if let i = saved.firstIndex(of: id) { saved.remove(at: i) } else { saved.insert(id, at: 0) } } }
 
     private init() {
-        d.register(defaults: ["world": "dawn", "light": "day", "dark": "night", "veilOn": true, "sounds": true, "volume": 0.8, "typing": true, "haptics": true, "motion": 1.0, "marvin": "Marvin",
+        d.register(defaults: ["world": "dawn", "light": "day", "dark": "night", "veilOn": true, "sounds": true, "volume": 0.55, "typing": true, "haptics": true, "motion": 1.0, "marvin": "Marvin",
                               "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30,
-                              "marvinHere": true, "hubAsk": true, "hubShield": true, "hubText": true, "lookups": true])
+                              "marvinHere": true, "hubAsk": true, "hubShield": true, "hubText": true, "lookups": true, "brainReads": true])
         let id = d.string(forKey: "world") ?? "dawn"
         worldID = id
         world = .named(id); own = .named(id)
@@ -293,6 +294,7 @@ final class Style {
         lockPrivate = d.bool(forKey: "lock"); welcomed = d.bool(forKey: "welcomed")
         quick = d.stringArray(forKey: "quick")?.compactMap(QuickAction.init) ?? QuickAction.standard
         here = d.bool(forKey: "marvinHere"); hubAsk = d.bool(forKey: "hubAsk"); hubShield = d.bool(forKey: "hubShield"); hubText = d.bool(forKey: "hubText"); lookups = d.bool(forKey: "lookups")
+        brain = Brain(rawValue: d.string(forKey: "brain") ?? "") ?? .phone; brainReads = d.bool(forKey: "brainReads")
         notes = d.stringArray(forKey: "notes") ?? []; saved = d.stringArray(forKey: "savedThemes") ?? []
     }
 
