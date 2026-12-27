@@ -7,3 +7,43 @@ Test Case '-[WispUITests.FlowTests testPull]' failed (220.332 seconds).
 Test Suite 'FlowTests' failed at 2026-12-27 08:29:02.696.
 Test Suite 'WispUITests.xctest' failed at 2026-12-27 08:29:02.711.
 Test Suite 'Selected tests' failed at 2026-12-27 08:29:02.712.
+Test Case '-[WispTests.WispTests testAddresses]' passed (0.014 seconds).
+Test Case '-[WispTests.WispTests testChats]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testContext]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testControl]' passed (0.023 seconds).
+Test Case '-[WispTests.WispTests testFilters]' passed (0.002 seconds).
+ANSWER No, I'm Marvin! I was made by **Camren**, the creator of Wisp. I think with Apple Intelligence, right here on your phone.
+Test Case '-[WispTests.WispTests testFollowing]' passed (0.105 seconds).
+Test Case '-[WispTests.WispTests testGreetingKnowsYou]' passed (0.005 seconds).
+Test Case '-[WispTests.WispTests testMarvinDraws]' passed (1.655 seconds).
+Test Case '-[WispTests.WispTests testMarvinGetsDizzy]' passed (0.012 seconds).
+Test Case '-[WispTests.WispTests testOrders]' passed (0.002 seconds).
+Test Case '-[WispTests.WispTests testPageEdges]' passed (7.472 seconds).
+Test Case '-[WispTests.WispTests testPanel]' passed (0.025 seconds).
+ANSWER no photo 
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:127: error: -[WispTests.WispTests testPhotos] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("Eiffel Tower")")
+ANSWER first Eiffel Tower - Wikipedia The Eiffel Tower (/ ˈaɪfəl / ⓘ EYE-fəl; French: Tour Eiffel [tuʁ ɛfɛl] ⓘ) is a lattice tow
+ANSWER deal ["bestbuy.com 21.99"] **Hard to say from just one other price.** It's $25.99 here, and $21.99 at bestbuy.com. Prices change by store and area, so check before you decide.
+Test Case '-[WispTests.WispTests testPhotos]' failed (5.924 seconds).
+Test Case '-[WispTests.WispTests testPhotoThemes]' passed (0.199 seconds).
+Test Case '-[WispTests.WispTests testPicturesDraw]' passed (0.006 seconds).
+Test Case '-[WispTests.WispTests testRawPages]' passed (0.002 seconds).
+2026-12-27 08:31:33.722859+0000 Wisp[19015:61697] [IPC] Passing along Model Catalog error: Error Domain=com.apple.UnifiedAssetFramework Code=5000 "There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides" UserInfo={NSLocalizedFailureReason=There are no underlying assets (neither atomic instance nor asset roots) for consistency token for asset set com.apple.MobileAsset.UAF.FM.Overrides} in response to ExecuteRequest
+ANSWER Here's what the page says: Why they float: They float because rising warm air pushes the droplets upward faster than they fall. Clouds are made of tiny drops of water or ice that are light enough to stay up in the air for a long time.
+Test Case '-[WispTests.WispTests testReadingAndRanking]' passed (11.481 seconds).
+2026-12-27 08:31:35.443522+0000 Wisp[19015:62452] [ProcessSuspension] 0x11c17c6c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=19336, error: (null)
+ANSWER search one 6 two 10 read ["en.wikipedia.org 14314", "en.wikipedia.org 14634", "tallestbuildingintheworld.com 5671", "britannica.com 100"]
+Test Case '-[WispTests.WispTests testSearching]' passed (3.516 seconds).
+ANSWER **Yes, that's a good price.** It's $30 here, and the 2 other places I checked have it for $38 to $42. The store says that's 25% off its usual $40. That's about $7.50 a gram. Prices change by store and area, so check before you decide.
+ANSWER **I can't say for sure.** It's $30 here, but I couldn't find a price for it anywhere else to compare. The store says that's 25% off its usual $40. That's about $7.50 a gram. | ["Acme Ibiza Cherry x Purple Haze Disposable 4g price", "Acme 4g price"]
+Test Case '-[WispTests.WispTests testShops]' passed (6.542 seconds).
+Test Case '-[WispTests.WispTests testSunFollowsTheDay]' passed (0.010 seconds).
+Test Case '-[WispTests.WispTests testTaste]' passed (0.008 seconds).
+Test Case '-[WispTests.WispTests testThemes]' passed (0.118 seconds).
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:77: error: -[WispTests.WispTests testThinking] : XCTAssertEqual failed: ("how old is Apple?") is not equal to ("How old is Tim Cook?")
+/Users/runner/work/Browser/Browser/Tests/WispTests.swift:77: error: -[WispTests.WispTests testThinking] : XCTAssertEqual failed: ("["how old is Apple?"]") is not equal to ("["Tim Cook age", "Tim Cook birthday"]")
+Test Case '-[WispTests.WispTests testThinking]' failed (0.022 seconds).
+Test Case '-[WispTests.WispTests testWithoutMarvin]' passed (0.004 seconds).
+Test Suite 'WispTests' failed at 2026-12-27 08:31:45.469.
+Test Suite 'WispTests.xctest' failed at 2026-12-27 08:31:45.472.
+Test Suite 'Selected tests' failed at 2026-12-27 08:31:45.567.
