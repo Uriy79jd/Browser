@@ -1,3 +1,0 @@
-Timestamp               Ty Process[PID:TID]
-2026-12-27 08:30:04.893 Df log[17105:0] [com.apple.log:] log run noninteractively, parent: 2912 (launchd_sim), args: 'log' 'show' '--last' '6m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "WISPLOG"'
-2026-12-27 08:32:35.571 Df log[21412:0] [com.apple.log:] log run noninteractively, parent: 2912 (launchd_sim), args: 'log' 'show' '--last' '6m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "WISPLOG"'
