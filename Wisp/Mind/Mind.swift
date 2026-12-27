@@ -355,9 +355,18 @@ enum Scout {
     }
     static func snap(page: URL, _ html: String) -> Snap? {
         func meta(_ k: String) -> String? { html.firstMatch(of: try! Regex("<meta[^>]*property=\"\(k)\"[^>]*content=\"([^\"]+)\"")).flatMap { $0.output[1].substring.map { strip(String($0)) } } }
-        guard !html.contains("id=\"disambigbox\""), let i = meta("og:image").flatMap(URL.init), !i.path().lowercased().contains(".svg"), let t = meta("og:title") else { return nil }
-        let about = html.firstMatch(of: /class="shortdescription[^>]*>(.*?)<\/div>/).map { strip(String($0.1)) } ?? "", w = meta("og:image:width").flatMap(Double.init) ?? 0, h = meta("og:image:height").flatMap(Double.init) ?? 0
-        return Snap(name: t.replacingOccurrences(of: " - Wikipedia", with: ""), line: about, image: i, page: page, tall: h > w)
+        guard !html.contains("id=\"disambigbox\""), let t = meta("og:title") else { return nil }
+        let about = html.firstMatch(of: /class="shortdescription[^>]*>(.*?)<\/div>/).map { strip(String($0.1)) } ?? ""
+        func made(_ u: URL, _ w: Double, _ h: Double) -> Snap { Snap(name: t.replacingOccurrences(of: " - Wikipedia", with: ""), line: about, image: u, page: page, tall: h > w) }
+        if let i = meta("og:image").flatMap(URL.init), !i.path().lowercased().contains(".svg") { return made(i, meta("og:image:width").flatMap(Double.init) ?? 0, meta("og:image:height").flatMap(Double.init) ?? 0) }
+        // Its main picture is a logo or a drawing, so take the first real photo on the page.
+        for m in html.matches(of: /<img[^>]*>/).prefix(60) {
+            let tag = String(m.0); func at(_ k: String) -> String? { tag.firstMatch(of: try! Regex(" \(k)=\"([^\"]+)\"")).flatMap { $0.output[1].substring.map(String.init) } }
+            guard let src = at("src"), src.lowercased().contains(".jp"), !src.lowercased().contains(".svg"), let w = at("width").flatMap(Double.init), let h = at("height").flatMap(Double.init), w >= 150, h >= 100 else { continue }
+            let best = (at("srcset")?.split(separator: ",").last?.split(separator: " ").first.map(String.init) ?? src).replacingOccurrences(of: "&amp;", with: "&")
+            if let u = URL(string: best.hasPrefix("//") ? "https:" + best : best) { return made(u, w, h) }
+        }
+        return nil
     }
     static func snap(_ name: String, _ json: String) -> Snap? {
         guard let j = try? JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let p = ((j["query"] as? [String: Any])?["pages"] as? [String: [String: Any]])?.values.first, p["missing"] == nil, p["pageprops"] == nil,

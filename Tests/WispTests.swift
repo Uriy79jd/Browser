@@ -127,6 +127,7 @@ final class WispTests: XCTestCase {
     func testPhotos() async {
         if let u = URL(string: "https://en.wikipedia.org/wiki/Eiffel_Tower"), let (d, _) = try? await URLSession.shared.data(from: u) { let h = String(decoding: d, as: UTF8.self); print("ANSWER page", d.count, h.range(of: "og:image").map { String(h[$0.lowerBound...].prefix(260)) } ?? "no og:image", "|", Scout.snap(page: u, h)?.name ?? "not read") }
         let s = await Scout.snap("Eiffel Tower"); print("ANSWER", s?.name ?? "no photo", s?.image.absoluteString ?? ""); XCTAssertEqual(s?.name, "Eiffel Tower")
+        for n in ["Ada Lovelace", "Red panda", "Lake Michigan"] { let x = await Scout.snap(n); print("ANSWER photo", n, x?.name ?? "none", x?.line ?? "", x?.image.lastPathComponent.prefix(60) ?? ""); XCTAssertNotNil(x, n) }; XCTAssertFalse(s?.image.path().contains(".svg") ?? true)
         let r = await Scout.search("What is the Eiffel Tower"); print("ANSWER first", r.first?.title ?? "", r.first?.text.prefix(90) ?? ""); XCTAssertTrue(r.first?.url.host()?.contains("wikipedia") == true); XCTAssertTrue(r.first?.text.contains("tower") == true)
         let b = Deal(good: Good(name: "Anker 10000mAh Power Bank", brand: "Anker", price: 25.99)); let d = await Deal.check(b.good, besides: "anker.com"); print("ANSWER deal", d.others.map { "\(Address.display($0.page.url)) \($0.price)" }, d.words)
     }
