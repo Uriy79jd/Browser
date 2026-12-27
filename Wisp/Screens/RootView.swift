@@ -342,6 +342,7 @@ struct RootView: View {
         guard let s = Demo.screen else { return }
         style.welcomed = s != "welcome"; style.here = UserDefaults.standard.string(forKey: "without") == nil; if style.here { style.hubAsk = true }
         if let v = UserDefaults.standard.string(forKey: "veilstyle"), let n = Int(v) { style.veil = VeilStyle(rawValue: n) ?? .clouds }
+        if let m = UserDefaults.standard.string(forKey: "look").flatMap(MarkLook.init) { style.marks = m }
         let page = UserDefaults.standard.string(forKey: "page").flatMap(URL.init) ?? URL(string: "https://en.m.wikipedia.org/wiki/Cumulus_cloud")!
         switch s {
         case "page", "ask", "veil", "reader", "menu", "talk": browser.go(page)

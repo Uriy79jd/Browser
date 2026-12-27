@@ -43,8 +43,14 @@ one)      # everything that matters just now, on a single phone
   shot 0-warm 20 -demo home -world balloons
   shot 0-warm2 8 -demo home -world tide
   for w in falls lagoon canyon redwood moonsea sunflower snowfall dawn; do shot "n-$w" 6 -demo home -world $w; done
-  shot n-eight 7 -demo home -world valley -many 1
-  shot n-marks 7 -demo library -part bookmarks -many 1 -world lagoon
+  shot n-eight 7 -demo home -world valley -many 1 -look icons
+  shot n-pictures 7 -demo home -world milkyway -many 1 -look pictures
+  shot n-dock4 7 -demo home -world milkyway -look dock
+  shot n-dock8 7 -demo home -world lagoon -many 1 -look dock
+  shot n-tiles 7 -demo home -world milkyway -many 1 -look tiles
+  shot n-markspics 7 -demo library -part bookmarks -many 1 -world lagoon -look pictures
+  shot n-markstiles 7 -demo library -part bookmarks -many 1 -world moonsea -look tiles
+  shot n-marks 7 -demo library -part bookmarks -many 1 -world lagoon -look icons
   shot n-marksdark 7 -demo library -part bookmarks -many 1 -world moonsea
   shot n-hub 7 -demo hub -world lagoon
   shot n-talked 9 -demo talked -world milkyway

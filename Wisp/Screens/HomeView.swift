@@ -57,10 +57,7 @@ struct HomeView: View {
             }
             if !style.here, !browser.isPrivate { Clock().position(x: own, y: full.height * (wide || broad ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
             if style.showFavorites, !browser.isPrivate, !wide, !broad {
-                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 88)
-                    .background(alignment: .bottom) {        // where the picture is bright down here, the ground darkens a little so white names can be read
-                        if style.world.foot != 0xFFFFFF { LinearGradient(colors: [.clear, .black.opacity(0.30), .black.opacity(0.36)], startPoint: .top, endPoint: .bottom).frame(height: full.height * 0.42).padding(.horizontal, -60).ignoresSafeArea().opacity(browser.asking ? 0 : 1).allowsHitTesting(false) }
-                    }.arrive(3, on)
+                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 88).arrive(3, on)
             }
         }
         .onAppear { on = true; resume() }
@@ -92,29 +89,37 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
         }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
     }
-    /// Just round icons and their names, straight on the picture.
-    private var places: some View {
-        let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8)), broad = Room(full: full, safe: safe).broad
-        let names: Color = broad && !style.world.openDark ? Color(style.world.ink) : .white
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: max(1, min(4, favorites.count))), spacing: 18) {
-            ForEach(Array(favorites.enumerated()), id: \.element.id) { i, f in
-                Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
-                    VStack(spacing: 7) {
-                        SiteDisc(url: f.url)
-                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(names).shadow(color: names == .white ? .black.opacity(0.6) : .white.opacity(0.7), radius: names == .white ? 3 : 4)
-                    }
-                    .frame(maxWidth: .infinity).contentShape(.rect)
-                }
-                .buttonStyle(Press())
-                .contextMenu {
-                    Button("Open in new tab", systemImage: "plus.square.on.square") { browser.insert(WebTab(url: f.url, title: f.title), after: nil, show: true) }
-                    Button("Rename", systemImage: "pencil") { newName = f.title; renaming = f }
-                    Button("Move to front", systemImage: "arrow.left.to.line") { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id }; Library.shared.favorites.insert(f, at: 0) } }
-                    Button("Remove", systemImage: "trash", role: .destructive) { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id } } }
-                }
+    /// Your bookmarks, straight on the picture, in the look you picked.
+    @ViewBuilder private var places: some View {
+        let all = Library.shared.favorites.filter(\.onHome), gone = browser.asking, broad = Room(full: full, safe: safe).broad
+        Group {
+            switch style.marks {
+            case .icons:
+                let list = Array(all.prefix(8))
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: max(1, min(4, list.count))), spacing: 20) {
+                    ForEach(Array(list.enumerated()), id: \.element.id) { i, f in place(f, i) { SiteDisc(url: f.url, size: 64).frame(maxWidth: .infinity) } }
+                }.padding(.horizontal, 16)
+            case .dock: MarkDock(marks: all, room: min(broad ? 440 : full.width, 520) - 32) { f, i, d in place(f, i) { SiteDisc(url: f.url, size: d) } }.frame(maxWidth: .infinity)
+            case .pictures:
+                ScrollView(.horizontal) {
+                    HStack(spacing: 11) { ForEach(Array(all.enumerated()), id: \.element.id) { i, f in place(f, i) { MarkPicture(mark: f).frame(width: 126, height: 178) } } }.padding(.horizontal, 16).padding(.vertical, 20).scrollTargetLayout()
+                }.scrollTargetBehavior(.viewAligned).scrollIndicators(.hidden).padding(.vertical, -20)
+            case .tiles:
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 11), GridItem(.flexible())], spacing: 11) { ForEach(Array(all.prefix(6).enumerated()), id: \.element.id) { i, f in place(f, i) { MarkTile(mark: f) } } }.padding(.horizontal, 16)
             }
         }
-        .padding(.horizontal, 16).opacity(favorites.isEmpty || browser.asking ? 0 : 1).animation(.easeOut(duration: 0.22), value: browser.asking)        // out of the way, so its colors do not show through the panel
+        .opacity(gone ? 0 : 1).animation(.easeOut(duration: 0.22), value: gone).animation(.spring(duration: 0.45), value: style.marks)        // out of the way, so its colors do not show through the panel
+    }
+    private func place<V: View>(_ f: Favorite, _ i: Int, @ViewBuilder _ look: () -> V) -> some View {
+        Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: { look().contentShape(.rect) }
+            .buttonStyle(Press()).accessibilityLabel(f.title)
+            .contextMenu {
+                Button("Open in new tab", systemImage: "plus.square.on.square") { browser.insert(WebTab(url: f.url, title: f.title), after: nil, show: true) }
+                Button("Rename", systemImage: "pencil") { newName = f.title; renaming = f }
+                Button("Move to front", systemImage: "arrow.left.to.line") { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id }; Library.shared.favorites.insert(f, at: 0) } }
+                Picker("Look", systemImage: "square.grid.2x2", selection: Binding(get: { style.marks }, set: { style.marks = $0 })) { ForEach(MarkLook.allCases) { Text($0.name).tag($0) } }.pickerStyle(.menu)
+                Button("Remove", systemImage: "trash", role: .destructive) { withAnimation(.spring) { Library.shared.favorites.removeAll { $0.id == f.id } } }
+            }
     }
 }
 

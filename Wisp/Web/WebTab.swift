@@ -326,7 +326,7 @@ final class WebTab: NSObject, Identifiable {
         if let s = try? await web.takeSnapshot(configuration: c), !s.blank { keep(s) }        // a page that has not been painted yet shows its icon instead
     }
     private func keep(_ i: UIImage) {
-        snapshot = i
+        snapshot = i; Shots.shared.take(url, i, private: isPrivate)
         Task {      // kept compressed, so many tabs stay light
             if let small = await Task.detached(operation: { i.jpegData(compressionQuality: 0.82).flatMap(UIImage.init) }).value, snapshot === i { snapshot = small }
         }

@@ -128,6 +128,7 @@ final class Library {
 final class Icons {
     static let shared = Icons()
     private var ready: [String: UIImage] = [:]
+    @ObservationIgnored var tones: [String: UIColor] = [:]
     @ObservationIgnored private var asked: Set<String> = []
     @ObservationIgnored private let folder = URL.cachesDirectory.appending(path: "Icons")
     private init() { try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
@@ -166,7 +167,7 @@ final class Icons {
             let t = all[n]; n += 1
             guard let (d, r) = try? await URLSession.shared.data(for: URLRequest(url: t, timeoutInterval: 8)), (r as? HTTPURLResponse)?.statusCode == 200, d.count < 3_000_000, let i = UIImage(data: d), i.size.width >= 16 else { continue }
             let small = i.size.width > 180 ? await i.byPreparingThumbnail(ofSize: CGSize(width: 180, height: 180 * i.size.height / i.size.width)) ?? i : i
-            ready[host] = small
+            ready[host] = small; tones[host] = nil
             try? small.pngData()?.write(to: file)
             return
         }

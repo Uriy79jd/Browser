@@ -228,6 +228,7 @@ final class Style {
     var marvinSounds: Bool { didSet { d.set(marvinSounds, forKey: "marvinSounds") } }
     var marvinOffers: Bool { didSet { d.set(marvinOffers, forKey: "offers") } }         // may speak up about a page
     var person: String { didSet { d.set(person, forKey: "person") } }               // your name, kept on this phone
+    var marks: MarkLook { didSet { d.set(marks.rawValue, forKey: "marks") } }         // how bookmarks look
     var showFavorites: Bool { didSet { d.set(showFavorites, forKey: "favs") } }
     var readyToType: Bool { didSet { d.set(readyToType, forKey: "ready") } }
 
@@ -285,7 +286,7 @@ final class Style {
         marvin = d.string(forKey: "marvin") ?? "Marvin"
         mark = d.integer(forKey: "mark"); line = d.double(forKey: "line"); extra = Extra(rawValue: d.integer(forKey: "extra")) ?? .none
         marvinOnPages = d.bool(forKey: "onPages"); person = d.string(forKey: "person") ?? ""; marvinSounds = d.bool(forKey: "marvinSounds"); marvinOffers = d.bool(forKey: "offers")
-        showFavorites = d.bool(forKey: "favs"); readyToType = d.bool(forKey: "ready")
+        marks = MarkLook(rawValue: d.string(forKey: "marks") ?? "") ?? .icons; showFavorites = d.bool(forKey: "favs"); readyToType = d.bool(forKey: "ready")
         engine = Engine(rawValue: d.string(forKey: "engine") ?? "") ?? .google
         suggestions = d.bool(forKey: "suggest"); shields = d.bool(forKey: "shields"); cookies = d.bool(forKey: "cookies")
         privacySignal = d.bool(forKey: "gpc"); darkPages = d.bool(forKey: "darkPages"); archiveDays = d.integer(forKey: "archive")

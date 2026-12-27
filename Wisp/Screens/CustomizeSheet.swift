@@ -41,6 +41,7 @@ struct CustomizeSheet: View {
                         box {
                             HStack { Text("Your name").label(17); TextField("Not set", text: $style.person).label(17).multilineTextAlignment(.trailing).textContentType(.givenName).autocorrectionDisabled().submitLabel(.done) }.frame(minHeight: 50)
                             toggle("Show bookmarks", $style.showFavorites)
+                            if style.showFavorites { VStack(alignment: .leading, spacing: 9) { Text("Bookmark look").label(17); Picker("Bookmark look", selection: Binding(get: { style.marks }, set: { m in withAnimation(.spring(duration: 0.35)) { style.marks = m }; Sounds.shared.tap(); Haptics.shared.tick() })) { ForEach(MarkLook.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented) }.padding(.vertical, 9) }
                             toggle("Open ready to type", $style.readyToType)
                         }
                     }

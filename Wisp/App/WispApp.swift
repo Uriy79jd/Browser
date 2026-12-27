@@ -11,7 +11,7 @@ struct WispApp: App {
                 .tint(Style.shared.accent)
                 .task { SceneWatch.start(); await Shield.shared.start() }
                 .task(id: Style.shared.world.id) {
-                    Sounds.shared.isOn = Style.shared.sounds
+                    Sounds.shared.isOn = Style.shared.sounds; Shots.shared.tidy()
                     Sounds.shared.volume = Float(Style.shared.volume)
                     await Sounds.shared.prepare(Style.shared.world)
                 }
