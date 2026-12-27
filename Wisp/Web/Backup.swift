@@ -70,7 +70,9 @@ enum Vault {
 final class Backup {
     static let shared = Backup()
     nonisolated static let name = "Wisp Backup.wispbackup", older = "Wisp Backup, older.wispbackup"
-    private(set) var place: String?, last: Date?, busy = false
+    private(set) var place: String?
+    private(set) var last: Date?
+    private(set) var busy = false
     var trouble: String?
     var on: Bool { place != nil }
     @ObservationIgnored private let d = UserDefaults.standard
