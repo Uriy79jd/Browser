@@ -57,3 +57,7 @@ Test Suite 'WispTests.xctest' passed at 2026-12-27 11:42:08.760.
 Test Suite 'Selected tests' passed at 2026-12-27 11:42:08.761.
 to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=12080, error: (null)
 2026-12-27 11:42:10.692635+0000 Wisp[11395:41143] [ProcessSuspension] 0x1617ec780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=11990, error: (null)
+Test Case '-[WispUITests.FlowTests testPanel]' passed (157.527 seconds).
+Test Suite 'FlowTests' passed at 2026-12-27 11:46:19.072.
+Test Suite 'WispUITests.xctest' passed at 2026-12-27 11:46:19.082.
+Test Suite 'Selected tests' passed at 2026-12-27 11:46:19.083.
