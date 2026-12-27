@@ -60,7 +60,8 @@ struct Order {
 
         // The app
         if any("history", "show history", "show my history", "open history") { return order("Open history", "clock") { b.sheet = .library } }
-        if any("downloads", "bookmarks", "show downloads", "show bookmarks", "open downloads", "open bookmarks", "show my bookmarks", "show my downloads") { return order("Open bookmarks and downloads", "books.vertical") { b.sheet = .library } }
+        if any("downloads", "bookmarks", "show downloads", "show bookmarks", "open downloads", "open bookmarks", "show my bookmarks", "show my downloads") { let d = s.contains("download"); return order(d ? "Open downloads" : "Open bookmarks", d ? "arrow.down.circle" : "bookmark") { LibrarySheet.start = d ? .downloads : .bookmarks; b.sheet = .library } }
+        if !style.alone, any("get smarter", "be smarter", "make yourself smarter", "use chatgpt", "use chat gpt", "connect chatgpt", "use gemini", "connect gemini", "use claude", "connect claude", "change your brain", "connect a brain") { return order("Choose \(style.marvin)'s brain", "brain") { b.sheet = .brain } }
         if any("settings", "open settings") { return order("Open settings", "gearshape") { b.sheet = .settings } }
         if any("themes", "change theme", "change the theme", "change my theme", "theme store") { return order("Open the theme store", "paintpalette") { b.sheet = .themes } }
         if any("customize", "customize marvin", "customize wisp") { return order("Customize", "slider.horizontal.3") { b.sheet = .customize } }

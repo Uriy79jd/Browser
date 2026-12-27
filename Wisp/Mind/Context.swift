@@ -9,6 +9,8 @@ struct Surroundings: Sendable {
     var tabs: [Mind.Found] = []         // other open tabs
     var web: [Mind.Found] = []          // looked up just now
     var notes: [String] = []
+    var brain: Brain?                   // the service that answers, if it isn't the phone
+    var lookups = false                 // he may search the web when he needs to
     var now = Date.now
 }
 

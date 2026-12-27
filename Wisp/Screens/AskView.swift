@@ -70,9 +70,12 @@ struct Prose: View {
     var cite: ((Int) -> Void)? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            ForEach(Array(text.split(separator: "\n").enumerated()), id: \.offset) { _, line in
+            ForEach(Array(Self.lines(text).enumerated()), id: \.offset) { _, line in
                 let l = line.trimmingCharacters(in: .whitespaces)
-                if l.hasPrefix("#") { Text(inline(l.trimmingCharacters(in: CharacterSet(charactersIn: "# ")))).display(size * 1.25, .semibold).padding(.top, 8).accessibilityAddTraits(.isHeader) }
+                if line.hasPrefix("```") {
+                    ScrollView(.horizontal) { Text(String(line.dropFirst(3))).font(.system(size: size * 0.82, design: .monospaced)).padding(13) }.scrollIndicators(.hidden).background(Color.primary.opacity(0.07), in: .rect(cornerRadius: 15, style: .continuous))
+                } else if l.count > 2, l.allSatisfy({ $0 == "-" || $0 == "*" || $0 == "_" }) { Divider().padding(.vertical, 3) }
+                else if l.hasPrefix("#") { Text(inline(l.trimmingCharacters(in: CharacterSet(charactersIn: "# ")))).display(size * 1.25, .semibold).padding(.top, 8).accessibilityAddTraits(.isHeader) }
                 else if l.hasPrefix("- ") || l.hasPrefix("* ") || l.hasPrefix("• ") {
                     HStack(alignment: .firstTextBaseline, spacing: 11) { Circle().fill(Style.shared.accent).frame(width: 6, height: 6).offset(y: -3); Text(inline(String(l.dropFirst(2)))).label(size).lineSpacing(3) }
                 } else if !l.isEmpty { Text(inline(l)).label(size).lineSpacing(4) }
@@ -80,6 +83,16 @@ struct Prose: View {
         }
         .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
         .environment(\.openURL, OpenURLAction { u in if u.scheme == "wispsource", let n = Int(u.host() ?? "") { cite?(n); return .handled }; Browser.shared.briefing = nil; Browser.shared.go(u); return .handled })
+    }
+    /// One line at a time, with a whole block of code kept together as a single one.
+    static func lines(_ s: String) -> [String] {
+        var out: [String] = [], code: [String]?
+        for l in s.components(separatedBy: "\n") {
+            if l.trimmingCharacters(in: .whitespaces).hasPrefix("```") { if let c = code { out.append("```" + c.joined(separator: "\n")); code = nil } else { code = [] } }
+            else if code != nil { code!.append(l) } else if !l.isEmpty { out.append(l) }
+        }
+        if let c = code, !c.isEmpty { out.append("```" + c.joined(separator: "\n")) }
+        return out
     }
     private func inline(_ s: String) -> AttributedString {
         let linked = cite == nil ? s : s.replacing(/\[(\d)\]/) { m in "[\u{2009}\(m.1)\u{2009}](wispsource://\(m.1))" }
@@ -125,7 +138,7 @@ struct BriefView: View {
                 if brief.stage == .failed {
                     Text("I couldn't find a good answer just now. A normal search may do better.").label(18).fixedSize(horizontal: false, vertical: true)
                 }
-                if brief.stage == .done { Text(Mind.clever ? "\(style.marvin) wrote this on your phone from the pages above. He can get things wrong, so check anything important." : Mind.why).label(13).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
+                if brief.stage == .done { Text(Mind.clever || Brain.live != nil ? "\(style.marvin) wrote this \(Brain.live.map { "with " + $0.name } ?? "on your phone") from the pages above. He can get things wrong, so check anything important." : Mind.why).label(13).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.horizontal, 22).padding(.top, 18).padding(.bottom, 110)
         }

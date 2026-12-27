@@ -42,7 +42,12 @@ one)      # everything that matters just now, on a single phone
     xcrun simctl launch "$ID" com.camren.wisp "$@" -AppleLanguages "(en)" -AppleLocale en_US >/dev/null; sleep "$w"; xcrun simctl io "$ID" screenshot "shots/$n.png" >/dev/null; }
   shot 0-warm 20 -demo home -world balloons
   shot 0-warm2 8 -demo home -world tide
-  for w in falls lagoon canyon ice valley redwood autumn milkyway moonsea thunder trails tulips sunflower wisteria koi storm snowfall balloons; do shot "n-$w" 6 -demo home -world $w; done
+  for w in falls lagoon canyon redwood moonsea sunflower snowfall dawn; do shot "n-$w" 6 -demo home -world $w; done
+  shot n-eight 7 -demo home -world valley -many 1
+  shot n-marks 7 -demo library -part bookmarks -many 1 -world lagoon
+  shot n-marksdark 7 -demo library -part bookmarks -many 1 -world moonsea
+  shot n-brain 5 -demo brain -world milkyway
+  shot n-hub 7 -demo hub -world lagoon
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks
   cp shots/* "$OUT/"; send looks
@@ -51,7 +56,7 @@ one)      # everything that matters just now, on a single phone
   xcrun simctl terminate "$ID" com.camren.wisp || true
   cp shots/* "$OUT/"; send shots
   xcrun simctl io "$ID" recordVideo --codec h264 --force /tmp/store.mp4 & REC=$!
-  ui testPull; ui testMarvinDoes; kill -INT $REC; wait $REC || true
+  ui testOff; ui testBrain; ui testBookmarks; ui testMarvinDoes; kill -INT $REC; wait $REC || true
   avconvert --source /tmp/store.mp4 --output "$OUT/store.mp4" --preset Preset960x540 --replace || true; ls -la /tmp/store.mp4 "$OUT/store.mp4"; send store ;;
 photos)
   xcrun simctl install "$ID" build-sim/Build/Products/Debug-iphonesimulator/Wisp.app

@@ -143,14 +143,23 @@ struct CustomizeSheet: View {
                     VStack(alignment: .leading, spacing: 2) { Text("\(style.marvin) and AI").label(17, .medium); Text(style.here ? "He helps on pages, answers questions and finds themes." : "Everything AI is off, and he won't show up anywhere.").label(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }.padding(.vertical, 8)
                 }.tint(style.accent).accessibilityIdentifier("here")
             }
-            if style.here { about }
+            if style.here {
+                NavigationLink { BrainView() } label: {
+                    HStack(spacing: 13) {
+                        Image(systemName: style.brain.icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(style.onAccent).frame(width: 42, height: 42).background(style.accent, in: .rect(cornerRadius: 13, style: .continuous))
+                        VStack(alignment: .leading, spacing: 1) { Text("Brain").label(17, .medium); Text(style.brain == .phone ? "Connect one to make him much smarter" : "Thinking with \(style.brain.name)").label(14).foregroundStyle(.secondary) }
+                        Spacer(minLength: 0); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(.tertiary)
+                    }.padding(12).background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 22, style: .continuous)).contentShape(.rect)
+                }.buttonStyle(Press()).accessibilityIdentifier("brain")
+                about
+            }
         }
     }
     @ViewBuilder private var about: some View {
             MarvinView(brain: twin, color: style.chosen ?? Color(style.world.ink)).frame(width: 220, height: 220).frame(maxWidth: .infinity).contentShape(.rect)
                 .onTapGesture { p in twin.poke(CGPoint(x: (p.x / 350) * 2 - 1, y: 1 - (p.y / 220) * 2)) }
                 .accessibilityLabel(style.marvin).accessibilityAddTraits(.isButton)
-                .background { GeometryReader { g in let h = g.size.width * 4 / 3; WorldPicture(world: style.own).frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) } }
+                .background { GeometryReader { g in let h = g.size.width * 4 / 3; WorldPicture(world: style.own).frame(width: g.size.width, height: h).offset(y: 110 - h * 0.385) }.allowsHitTesting(false) }        // taller than what shows, so it must not catch touches meant for the switch above
                 .clipShape(.rect(cornerRadius: 28, style: .continuous))
             slider("Line", "scribble.variable", Binding(get: { (style.line - 0.65) / 0.85 }, set: { style.line = 0.65 + $0 * 0.85 }))
             HStack(spacing: 0) {
@@ -267,7 +276,10 @@ struct SettingsSheet: View {
                     Toggle("Lock private tabs", isOn: $style.lockPrivate)
                     Button("Clear cookies and site data", role: .destructive) { asking = true }
                 }
-                Section { LabeledContent(style.marvin, value: !style.here ? "Off" : Mind.clever ? "Apple Intelligence" : "Page search") } header: { Text("Answers") } footer: { Text(style.here ? Mind.why : "Turn \(style.marvin) on in Customize.") }
+                Section {
+                    Toggle("\(style.marvin) and AI", isOn: Binding(get: { style.here }, set: { v in style.here = v; if v { style.hubAsk = true }; Sounds.shared.toggle(v) })).accessibilityIdentifier("here-settings")
+                    if style.here { NavigationLink { BrainView() } label: { LabeledContent("Brain", value: style.brain != .phone ? style.brain.name : Mind.clever ? "Apple Intelligence" : "Page search") } }
+                } header: { Text(style.marvin) } footer: { Text(!style.here ? "Everything AI is off, and he won't show up anywhere." : style.brain != .phone ? "\(style.marvin) thinks with \(style.brain.name). What you ask him goes to \(style.brain.maker)." : Mind.why) }
                 Section { LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"); Link("Filter lists by the EasyList authors", destination: URL(string: "https://easylist.to")!) } header: { Text("About Wisp") }
             }
             .environment(\.openURL, OpenURLAction { u in dismiss(); Browser.shared.insert(WebTab(), after: nil, show: true); Browser.shared.go(u); return .handled })

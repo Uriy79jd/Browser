@@ -92,6 +92,9 @@ final class Library {
     }
 
     private func stage() {
+        let more = [("https://www.nasa.gov", "NASA"), ("https://www.nationalgeographic.com", "National Geographic"), ("https://www.reddit.com", "Reddit"), ("https://open.spotify.com", "Spotify")].map { Favorite(url: URL(string: $0.0)!, title: $0.1) }
+        favorites.removeAll { f in more.contains { $0.url == f.url } }
+        if UserDefaults.standard.string(forKey: "many") != nil { favorites += more }
         let pages = [("https://en.m.wikipedia.org/wiki/Cumulus_cloud", "Cumulus cloud - Wikipedia", 0.2), ("https://www.nasa.gov/", "NASA", 1.0), ("https://github.com/", "GitHub", 2.0),
                      ("https://www.youtube.com/", "YouTube", 3.5), ("https://en.m.wikipedia.org/wiki/Aurora", "Aurora - Wikipedia", 26.0), ("https://www.apple.com/iphone/", "iPhone - Apple", 27.0),
                      ("https://news.ycombinator.com/", "Hacker News", 29.0), ("https://www.metoffice.gov.uk/", "Weather and climate - Met Office", 50.0)]

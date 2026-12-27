@@ -35,6 +35,7 @@ struct HomeView: View {
                     Ellipse().fill(RadialGradient(colors: [mist.opacity(i == 0 ? 0.40 : 0.26), mist.opacity(i == 0 ? 0.26 : 0.13), .clear], center: .center, startRadius: 0, endRadius: 200)).frame(width: 400, height: 400)
                         .scaleEffect(x: i == 0 ? 1.35 : 0.9, y: i == 0 ? 1.0 : 0.9).position(x: i == 0 ? gap + (room.area.maxX - safe.left - gap) / 2 : own, y: full.height * (i == 0 ? 0.31 : 0.46))
                 }.allowsHitTesting(false)
+                if World.shadedOpen.contains(style.world.id) { Ellipse().fill(RadialGradient(colors: [.white.opacity(0.62), .white.opacity(0.34), .clear], center: .center, startRadius: 0, endRadius: 75)).frame(width: 150, height: 150).position(x: full.width - safe.left - 42, y: 42 - safe.top).allowsHitTesting(false) }        // so the clock shows on dark rock
             }
             VStack(spacing: 6) {
                 VStack(spacing: 6) {
@@ -56,7 +57,7 @@ struct HomeView: View {
             }
             if !style.here, !browser.isPrivate { Clock().position(x: own, y: full.height * (wide || broad ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
             if style.showFavorites, !browser.isPrivate, !wide, !broad {
-                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 92).arrive(3, on)
+                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 80).arrive(3, on)
             }
         }
         .onAppear { on = true; resume() }
@@ -88,19 +89,15 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
         }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
     }
-    /// The names under the places. On an open phone they sit high up, in the greeting's colour; lower down the picture may need another.
-    private var under: Color {
-        let ink = Room(full: full, safe: safe).broad ? (World.shadedNames.contains(style.world.id) ? 0xFFFFFF : style.world.ink) : style.world.foot
-        return ink == 0xFFFFFF || style.world.dark && ink != style.world.foot ? .white : Color(ink)
-    }
+    /// One sheet of glass under all of them, so the names can be read over any picture.
     private var places: some View {
         let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8))
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 14) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: max(1, min(4, favorites.count))), spacing: 15) {
             ForEach(Array(favorites.enumerated()), id: \.element.id) { i, f in
                 Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
                     VStack(spacing: 7) {
-                        SiteIcon(url: f.url, size: 40).padding(11).glass(.rect(cornerRadius: 20, style: .continuous))
-                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(under).shadow(color: under == .white ? .black.opacity(0.55) : .white.opacity(0.75), radius: under == .white ? 4 : 3)
+                        SiteTile(url: f.url, size: 56)
+                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(style.ink)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
                 }
@@ -113,7 +110,9 @@ struct HomeView: View {
                 }
             }
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 8).padding(.top, 17).padding(.bottom, 13)
+        .glassEffect(.regular.tint(style.pane.opacity(0.34)), in: .rect(cornerRadius: 32, style: .continuous))
+        .padding(.horizontal, 14).opacity(favorites.isEmpty ? 0 : 1)
     }
 }
 
