@@ -1,4 +1,0 @@
-Test Case '-[WispUITests.FlowTests testChats]' passed (72.922 seconds).
-Test Suite 'FlowTests' passed at 2026-12-27 11:12:00.509.
-Test Suite 'WispUITests.xctest' passed at 2026-12-27 11:12:00.522.
-Test Suite 'Selected tests' passed at 2026-12-27 11:12:00.522.
