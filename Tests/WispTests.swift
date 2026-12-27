@@ -67,23 +67,25 @@ final class WispTests: XCTestCase {
     }
 
     /// A photo becomes a theme with colours of its own, and text you can read on it.
-    /// Talking to a connected brain: reading what streams back, understanding what went wrong, and moving on from a retired model.
-    func testBrain() async throws {
-        XCTAssertEqual(Brain.piece(#"data: {"choices":[{"delta":{"content":"Hel"}}]}"#), "Hel"); XCTAssertNil(Brain.piece("data: [DONE]")); XCTAssertNil(Brain.piece(": ping"))
-        XCTAssertEqual(Brain.trouble(400, "API key not valid. Please pass a valid API key."), .key); XCTAssertEqual(Brain.trouble(429, "insufficient_quota"), .credit); XCTAssertEqual(Brain.trouble(429, "slow down"), .busy); XCTAssertEqual(Brain.trouble(400, "unknown field"), .form)
-        let c = URLSessionConfiguration.ephemeral; c.protocolClasses = [FakeBrain.self]; let s = URLSession(configuration: c)
-        FakeBrain.asked = []; var got = ""
-        for try await p in Brain.gemini.stream([.init(role: "user", text: "hi")], key: "k", session: s) { got += p }
-        XCTAssertEqual(got, "Hello there"); XCTAssertEqual(FakeBrain.asked.count, 2, "the first model is gone, so the second answers"); XCTAssertTrue(FakeBrain.asked[0].contains("gemini-3.8-flash"))
-        do { for try await _ in Brain.chatgpt.stream([.init(role: "user", text: "hi")], key: "bad", session: s) {}; XCTFail("a bad key must fail") } catch { XCTAssertEqual(error as? Brain.Trouble, .key) }
-        for q in ["write me a poem about rain", "hey Marvin", "12 * 9", "help me plan a birthday"] { XCTAssertTrue(Mind.chatty(q), q) }
+    /// Getting ready to answer: sums, small talk, plans, and reading what searches send back.
+    func testThinking() {
+        for (q, a) in [("12 * 9", "108"), ("what's 15% of 80?", "12"), ("(2 + 3) * 4 - 1", "19"), ("2^10", "1,024"), ("-5 + 8", "3"), ("7 / 2", "3.5")] { XCTAssertEqual(Mind.sum(q), a, q) }
+        for q in ["5 / 0", "2026-12-27", "how tall is the eiffel tower", "iphone 17 vs 18", "7", "3 * (2 + 1"] { XCTAssertNil(Mind.sum(q), q) }
+        for q in ["write me a poem about rain", "hey Marvin", "I feel tired today"] { XCTAssertTrue(Mind.chatty(q), q) }
         for q in ["who won the game last night", "how tall is the eiffel tower", "is target open today"] { XCTAssertFalse(Mind.chatty(q), q) }
+        let p = Mind.settle("how old is he?", [("Who is Tim Cook", "The head of Apple.")], "How old is Tim Cook?", true, ["Tim Cook age", "tim cook age", " ", "\"Tim Cook birthday\""])
+        XCTAssertEqual(p.meaning, "How old is Tim Cook?"); XCTAssertEqual(p.searches, ["Tim Cook age", "Tim Cook birthday"])
+        XCTAssertEqual(Mind.settle("tell me something nice", [], "Tell me something nice.", false, ["nice things"]).searches, []); XCTAssertFalse(Mind.settle("look up the latest on Mars", [], "", false, []).searches.isEmpty)
+        let r = Scout.results("<h2 class=\"result__title\"><a rel=\"nofollow\" class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nasa.gov%2Fmars&amp;rut=1\">Mars <b>today</b></a></h2><a class=\"result__snippet\" href=\"x\">The <b>rover</b> is fine.</a>")
+        XCTAssertEqual(r.first?.url.absoluteString, "https://www.nasa.gov/mars"); XCTAssertEqual(r.first?.title, "Mars today"); XCTAssertEqual(r.first?.text, "The rover is fine.")
+        XCTAssertEqual(Scout.items("<rss><item><title>A &amp; B</title><link>https://a.com/x?y=1&amp;z=2</link><description>Some words</description></item></rss>").first?.url.absoluteString, "https://a.com/x?y=1&z=2")
         XCTAssertEqual(Prose.lines("a\n```swift\nlet x = 1\n\nlet y = 2\n```\nb"), ["a", "```let x = 1\n\nlet y = 2", "b"])
-        XCTAssertTrue(Brain.claude.keep("test-key")); XCTAssertEqual(Brain.claude.key, "test-key"); Brain.claude.keep(nil); XCTAssertNil(Brain.claude.key)
     }
-    /// The real services, with a key that can't work: each must be reached, and must say that it's the key.
-    func testBrainsAnswer() async {
-        for b in Brain.allCases where b != .phone { let t = await b.trouble(with: "not-a-real-key"); print("ANSWER", b, String(describing: t)); XCTAssertEqual(t, .key, b.name) }
+    /// The real web: each search has to find something, and the pages have to be read.
+    func testSearching() async {
+        let a = await Scout.pages("tallest building in the world"), b = await Scout.feed("tallest building in the world"), c = await Gather.web(["tallest building in the world", "when was the Burj Khalifa finished"])
+        print("ANSWER search one \(a.count) two \(b.count) read \(c.map { "\(Address.display($0.url)) \($0.text.count)" })")
+        XCTAssertGreaterThan(a.count + b.count, 3); XCTAssertGreaterThan(c.count, 1); XCTAssertTrue(c.contains { $0.text.contains("Burj") })
     }
 
     func testPhotoThemes() async throws {
@@ -223,21 +225,4 @@ final class WispTests: XCTestCase {
             XCTAssertEqual(v?.prefix(3).map { ($0 as? NSNumber)?.intValue ?? -1 }, want, html)
         }
     }
-}
-
-/// Stands in for an AI service. The first model it is asked for no longer exists.
-final class FakeBrain: URLProtocol {
-    nonisolated(unsafe) static var asked: [String] = []
-    override class func canInit(with request: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func startLoading() {
-        var d = Data(); if let s = request.httpBodyStream { s.open(); var b = [UInt8](repeating: 0, count: 4096); while case let n = s.read(&b, maxLength: 4096), n > 0 { d.append(b, count: n) }; s.close() } else { d = request.httpBody ?? Data() }
-        let body = String(decoding: d, as: UTF8.self), bad = request.value(forHTTPHeaderField: "Authorization") == "Bearer bad"
-        Self.asked.append(body)
-        let status = bad ? 401 : body.contains("gemini-3.8-flash") ? 404 : 200
-        client?.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: ["Content-Type": "text/event-stream"])!, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data((status == 200 ? "data: {\"choices\":[{\"delta\":{\"role\":\"assistant\"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"Hello \"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"there\"}}]}\n\ndata: [DONE]\n\n" : "{\"error\":\"no\"}").utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-    override func stopLoading() {}
 }

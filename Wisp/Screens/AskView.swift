@@ -138,7 +138,7 @@ struct BriefView: View {
                 if brief.stage == .failed {
                     Text("I couldn't find a good answer just now. A normal search may do better.").label(18).fixedSize(horizontal: false, vertical: true)
                 }
-                if brief.stage == .done { Text(Mind.clever || Brain.live != nil ? "\(style.marvin) wrote this \(Brain.live.map { "with " + $0.name } ?? "on your phone") from the pages above. He can get things wrong, so check anything important." : Mind.why).label(13).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
+                if brief.stage == .done { Text(Mind.clever ? "\(style.marvin) wrote this on your phone from the pages above. He can get things wrong, so check anything important." : Mind.why).label(13).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(.horizontal, 22).padding(.top, 18).padding(.bottom, 110)
         }

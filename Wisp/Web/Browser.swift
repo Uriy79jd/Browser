@@ -8,8 +8,8 @@ final class Browser {
     static let shared = Browser()
 
     struct Veil: Identifiable { let id = UUID(); var tab: UUID; var style: VeilStyle; var tint: UInt32; var began = Date.now; var opening = false }
-    enum Sheet: Identifiable { case themes, panel, library, customize, settings, brain, reader(Article)
-        var id: String { switch self { case .themes: "themes"; case .panel: "panel"; case .library: "library"; case .customize: "customize"; case .settings: "settings"; case .brain: "brain"; case .reader: "reader" } } }
+    enum Sheet: Identifiable { case themes, panel, library, customize, settings, reader(Article)
+        var id: String { switch self { case .themes: "themes"; case .panel: "panel"; case .library: "library"; case .customize: "customize"; case .settings: "settings"; case .reader: "reader" } } }
     struct Closed: Codable, Identifiable { var id = UUID(); var url: URL; var title: String; var date: Date }
 
     var tabs: [WebTab] = []

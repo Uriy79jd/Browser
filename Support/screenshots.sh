@@ -46,7 +46,6 @@ one)      # everything that matters just now, on a single phone
   shot n-eight 7 -demo home -world valley -many 1
   shot n-marks 7 -demo library -part bookmarks -many 1 -world lagoon
   shot n-marksdark 7 -demo library -part bookmarks -many 1 -world moonsea
-  shot n-brain 5 -demo brain -world milkyway
   shot n-hub 7 -demo hub -world lagoon
   shot n-private 5 -demo private
   shot n-store 6 -demo themes -world peaks

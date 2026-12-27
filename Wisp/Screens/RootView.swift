@@ -97,7 +97,6 @@ struct RootView: View {
                 case .library: LibrarySheet()
                 case .customize: CustomizeSheet()
                 case .settings: SettingsSheet()
-                case .brain: NavigationStack { BrainView().toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close", systemImage: "xmark") { browser.sheet = nil } } } }.presentationDragIndicator(.visible)
                 case .reader(let a): ReaderSheet(article: a)
                 }
             }
@@ -380,7 +379,6 @@ struct RootView: View {
         case "poke":        // tapped until he falls over, then made up with
             after(5) { for _ in 0..<13 { marvin.poke(CGPoint(x: 0, y: 0)); try? await Task.sleep(for: .milliseconds(420)) }; try? await Task.sleep(for: .seconds(9)); marvin.pet() }
         case "customize": browser.sheet = .customize
-        case "brain": browser.sheet = .brain
         case "photo": Task { if let i = UIImage(named: "home-peaks"), let id = await Photos.shared.add(i) { style.mode = .one; style.worldID = id } }
         case "settings": browser.sheet = .settings
         case "brief": let b = Brief("why do clouds float"); browser.briefing = b

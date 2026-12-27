@@ -247,8 +247,6 @@ final class Style {
     var hubShield: Bool { didSet { d.set(hubShield, forKey: "hubShield") } }
     var hubText: Bool { didSet { d.set(hubText, forKey: "hubText") } }
     var lookups: Bool { didSet { d.set(lookups, forKey: "lookups") } }                 // Marvin may look things up on the web
-    var brain: Brain { didSet { d.set(brain.rawValue, forKey: "brain") } }              // what Marvin thinks with
-    var brainReads: Bool { didSet { d.set(brainReads, forKey: "brainReads") } }        // it may be sent the page you are on
     var notes: [String] { didSet { d.set(notes, forKey: "notes") } }                   // what you asked Marvin to remember
     var saved: [String] { didSet { d.set(saved, forKey: "savedThemes") } }
     /// Marvin, and everything that thinks. Off means off, until you turn him back on.
@@ -272,7 +270,7 @@ final class Style {
     private init() {
         d.register(defaults: ["world": "dawn", "light": "day", "dark": "night", "veilOn": true, "sounds": true, "volume": 0.55, "typing": true, "haptics": true, "motion": 1.0, "marvin": "Marvin",
                               "line": 1.0, "onPages": true, "marvinSounds": true, "offers": true, "favs": true, "suggest": true, "shields": true, "cookies": true, "gpc": true, "archive": 30,
-                              "marvinHere": true, "hubAsk": true, "hubShield": true, "hubText": true, "lookups": true, "brainReads": true])
+                              "marvinHere": true, "hubAsk": true, "hubShield": true, "hubText": true, "lookups": true])
         let id = d.string(forKey: "world") ?? "dawn"
         worldID = id
         world = .named(id); own = .named(id)
@@ -294,7 +292,6 @@ final class Style {
         lockPrivate = d.bool(forKey: "lock"); welcomed = d.bool(forKey: "welcomed")
         quick = d.stringArray(forKey: "quick")?.compactMap(QuickAction.init) ?? QuickAction.standard
         here = d.bool(forKey: "marvinHere"); hubAsk = d.bool(forKey: "hubAsk"); hubShield = d.bool(forKey: "hubShield"); hubText = d.bool(forKey: "hubText"); lookups = d.bool(forKey: "lookups")
-        brain = Brain(rawValue: d.string(forKey: "brain") ?? "") ?? .phone; brainReads = d.bool(forKey: "brainReads")
         notes = d.stringArray(forKey: "notes") ?? []; saved = d.stringArray(forKey: "savedThemes") ?? []
     }
 

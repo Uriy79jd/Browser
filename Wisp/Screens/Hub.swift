@@ -44,7 +44,7 @@ struct Hub: View {
                 }
                 if !typing, !open {
                     controls(page, low).transition(.opacity)
-                } else if !Mind.clever, Brain.live == nil, !typing, tab.talk.last?.worlds.isEmpty != false, tab.talk.last?.change == nil { Text(Mind.why).label(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
+                } else if !Mind.clever, !typing, tab.talk.last?.worlds.isEmpty != false, tab.talk.last?.change == nil { Text(Mind.why).label(12).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4) }
             }
             .padding(16)
             .glassEffect(.regular.tint(style.pane.opacity(page ? 0.58 : 0.34)), in: .rect(cornerRadius: 36, style: .continuous))
@@ -129,7 +129,6 @@ struct Hub: View {
         if tab.url != nil { if ready { out += Mind.ideas(article, url: tab.url, engine: style.engine) } }
         let others = browser.tabs(private: false).filter { $0.url != nil && $0.id != tab.id }.count
         if others > (tab.url == nil ? 0 : 1) { out.append(.init(title: tab.url == nil ? "Sum up my tabs" : "Compare my tabs", ask: tab.url == nil ? "What is in each of my open tabs? One short line for each." : "How does this page compare with my other tabs?", icon: "square.on.square")) }
-        if tab.url == nil, Brain.live == nil { out.insert(.init(title: "Make me smarter", ask: "brain:", icon: "brain"), at: 0) }
         if tab.url == nil { out.append(.init(title: "Find me a theme", ask: "theme:", icon: "paintpalette")) }
         if tab.url == nil, !library.visits.isEmpty { out.append(.init(title: "What was I reading yesterday?", ask: "What was I reading yesterday?", icon: "clock")); out.append(.init(title: "What's new today?", ask: "brief:top news today", icon: "newspaper")) }
         return out
@@ -153,7 +152,6 @@ struct Hub: View {
         switch i.ask {
         case "chat:": withAnimation(.spring(duration: 0.45)) { talking = true }
         case "picked:": explain(picked)
-        case "brain:": leave(quiet: true); browser.sheet = .brain
         case "theme:": offer(Taste.read("something calm and pretty theme", home: true)!, "Find me a theme")
         case "taste:Surprise me": offer(.init(worlds: Array(World.all.shuffled().prefix(6)), wants: []), i.title)
         case let s where s.hasPrefix("taste:"): if let p = Taste.read(s == "taste:Darker" ? "dark theme" : s == "taste:Brighter" ? "bright theme" : s == "taste:More colorful" ? "colorful theme" : "theme with water", after: tab.talk.last?.wants ?? [], home: true) { offer(p, i.title) }
@@ -302,8 +300,7 @@ struct Hub: View {
                 m.thinking = false; m.play(.shrug); return
             }
             let a = page ?? Article(title: "", by: "", site: "", lang: "", image: "", blocks: [])
-            var around = Surroundings(host: elsewhere == nil ? tab.host : "", notes: style.notes, brain: Brain.live, lookups: style.lookups)
-            let sent = around.brain == nil || style.brainReads || elsewhere != nil        // whether the page may go to a connected brain
+            var around = Surroundings(host: elsewhere == nil ? tab.host : "", notes: style.notes)
             if case .question(let q) = t, elsewhere == nil {
                 let need = Need.read(q, page: page != nil), full = Mind.whole(q, after: before)
                 if need.contains(.notes) {
@@ -317,21 +314,28 @@ struct Hub: View {
                     change { $0.reply = been.pages.isEmpty ? "I couldn't find anything\(when) in your history that fits." : been.pages.count == 1 ? "I think it was this one\(when)." : "Here's what I found\(when)."; $0.links = been.pages.map { .init(url: $0.url, title: $0.title) }; $0.done = true }
                     m.thinking = false; m.play(been.pages.isEmpty ? .shrug : .aha); if !been.pages.isEmpty { Sounds.shared.keep() }; return
                 }
-                if page != nil, sent { let s = await Gather.screen(tab); around.seen = s.seen; around.picked = s.picked }
-                if need.contains(.tabs), sent { say("Looking through your tabs…"); around.tabs = await Gather.tabs(except: tab) }
+                if page != nil { let s = await Gather.screen(tab); around.seen = s.seen; around.picked = s.picked }
+                if need.contains(.tabs) { say("Looking through your tabs…"); around.tabs = await Gather.tabs(except: tab) }
                 let unsaid = page == nil || !Mind.covers(a, full)
-                if style.lookups, around.brain == nil, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || unsaid, !q.hasPrefix("Say that again"), !q.hasPrefix("Tell me more") {
-                    say("Looking it up…"); around.web = await Gather.web(full)
+                if let n = Mind.sum(q) { change { $0.reply = n; $0.done = true }; m.thinking = false; m.play(.aha); Sounds.shared.keep(); return }
+                if style.lookups, !Mind.chatty(q), around.tabs.isEmpty, around.picked.isEmpty, !need.contains(.page), !need.contains(.here), need.contains(.web) || unsaid, !q.hasPrefix("Say that again"), !q.hasPrefix("Tell me more") {
+                    // He works out what you mean, and what to search for, before he goes looking.
+                    say("Thinking about it…")
+                    let plan = await Mind.plan(q, after: before, page: page == nil ? "" : a.title, now: around.now)
+                    guard !Task.isCancelled else { return }
+                    around.meaning = plan.meaning
+                    if let first = plan.searches.first {
+                        say("Looking up “\(first.count > 34 ? String(first.prefix(32)) + "…" : first)”"); around.web = await Gather.web(plan.searches)
+                    }
                 }
                 guard !Task.isCancelled else { return }
                 if !around.web.isEmpty { change { $0.links = around.web; $0.looked = true } }
                 say(page == nil && around.web.isEmpty && around.tabs.isEmpty ? "Thinking…" : "Reading…")
             }
             do {
-                for try await r in Mind.answer(t, about: sent ? a : Article(title: "", by: "", site: "", lang: "", image: "", blocks: []), before: elsewhere == nil ? before : [], name: style.marvin, person: style.person, around: around) {
-                    if !r.doing.isEmpty { m.scanning = false; m.thinking = true; say(r.doing) }
-                    else if m.thinking { m.thinking = false; m.scanning = true }
-                    change { $0.reply = r.text; if !r.links.isEmpty { $0.links = Array(r.links.prefix(5)); $0.looked = true }; $0.source = elsewhere == nil ? r.source : nil }
+                for try await r in Mind.answer(t, about: a, before: elsewhere == nil ? before : [], name: style.marvin, person: style.person, around: around) {
+                    if m.thinking { m.thinking = false; m.scanning = true }
+                    change { $0.reply = r.text; $0.source = elsewhere == nil ? r.source : nil }
                 }
             } catch {}
             guard !Task.isCancelled else { return }

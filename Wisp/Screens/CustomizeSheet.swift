@@ -143,16 +143,7 @@ struct CustomizeSheet: View {
                     VStack(alignment: .leading, spacing: 2) { Text("\(style.marvin) and AI").label(17, .medium); Text(style.here ? "He helps on pages, answers questions and finds themes." : "Everything AI is off, and he won't show up anywhere.").label(14).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }.padding(.vertical, 8)
                 }.tint(style.accent).accessibilityIdentifier("here")
             }
-            if style.here {
-                NavigationLink { BrainView() } label: {
-                    HStack(spacing: 13) {
-                        Image(systemName: style.brain.icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(style.onAccent).frame(width: 42, height: 42).background(style.accent, in: .rect(cornerRadius: 13, style: .continuous))
-                        VStack(alignment: .leading, spacing: 1) { Text("Brain").label(17, .medium); Text(style.brain == .phone ? "Connect one to make him much smarter" : "Thinking with \(style.brain.name)").label(14).foregroundStyle(.secondary) }
-                        Spacer(minLength: 0); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundStyle(.tertiary)
-                    }.padding(12).background(.quaternary.opacity(0.6), in: .rect(cornerRadius: 22, style: .continuous)).contentShape(.rect)
-                }.buttonStyle(Press()).accessibilityIdentifier("brain")
-                about
-            }
+            if style.here { about }
         }
     }
     @ViewBuilder private var about: some View {
@@ -278,8 +269,8 @@ struct SettingsSheet: View {
                 }
                 Section {
                     Toggle("\(style.marvin) and AI", isOn: Binding(get: { style.here }, set: { v in style.here = v; if v { style.hubAsk = true }; Sounds.shared.toggle(v) })).accessibilityIdentifier("here-settings")
-                    if style.here { NavigationLink { BrainView() } label: { LabeledContent("Brain", value: style.brain != .phone ? style.brain.name : Mind.clever ? "Apple Intelligence" : "Page search") } }
-                } header: { Text(style.marvin) } footer: { Text(!style.here ? "Everything AI is off, and he won't show up anywhere." : style.brain != .phone ? "\(style.marvin) thinks with \(style.brain.name). What you ask him goes to \(style.brain.maker)." : Mind.why) }
+                    if style.here { LabeledContent("Thinks with", value: Mind.clever ? "Apple Intelligence" : "Page search") }
+                } header: { Text(style.marvin) } footer: { Text(!style.here ? "Everything AI is off, and he won't show up anywhere." : Mind.why) }
                 Section { LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"); Link("Filter lists by the EasyList authors", destination: URL(string: "https://easylist.to")!) } header: { Text("About Wisp") }
             }
             .environment(\.openURL, OpenURLAction { u in dismiss(); Browser.shared.insert(WebTab(), after: nil, show: true); Browser.shared.go(u); return .handled })

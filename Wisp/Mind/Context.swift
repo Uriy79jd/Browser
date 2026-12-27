@@ -9,8 +9,7 @@ struct Surroundings: Sendable {
     var tabs: [Mind.Found] = []         // other open tabs
     var web: [Mind.Found] = []          // looked up just now
     var notes: [String] = []
-    var brain: Brain?                   // the service that answers, if it isn't the phone
-    var lookups = false                 // he may search the web when he needs to
+    var meaning = ""                    // the question again, so that it makes sense by itself
     var now = Date.now
 }
 
@@ -113,13 +112,21 @@ enum Gather {
         }
         return out
     }
-    static func web(_ q: String) async -> [Mind.Found] {
-        let found = await Scout.search(q)
+    /// Several searches at once, and the best few pages of all of them, read.
+    static func web(_ asks: [String]) async -> [Mind.Found] {
+        var lists: [Int: [Mind.Found]] = [:]
+        await withTaskGroup(of: (Int, [Mind.Found]).self) { g in
+            for (i, q) in asks.prefix(3).enumerated() { g.addTask { (i, await Scout.search(q)) } }
+            for await (i, l) in g { lists[i] = l }
+        }
+        // The first of each search, then the second of each, and so on.
+        var all: [Mind.Found] = [], seen: Set<URL> = []
+        for n in 0..<6 { for i in lists.keys.sorted() where lists[i]!.count > n { let f = lists[i]![n]; if seen.insert(f.url).inserted { all.append(f) } } }
         var got: [URL: Mind.Found] = [:]
         await withTaskGroup(of: Mind.Found?.self) { g in
-            for f in found.prefix(4) { g.addTask { await Scout.read(f) } }
+            for f in all.prefix(asks.count > 1 ? 8 : 6) { g.addTask { await Scout.read(f) ?? (f.text.count > 60 ? f : nil) } }        // what the search itself said still counts when a page won't open
             for await r in g { if let r { got[r.url] = r } }
         }
-        return Array(found.compactMap { got[$0.url] }.prefix(3))
+        return Array(all.compactMap { got[$0.url] }.prefix(4))
     }
 }
