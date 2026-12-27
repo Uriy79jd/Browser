@@ -177,6 +177,7 @@ enum Mind {
     }
     private static func offline(_ task: Task, _ a: Article, _ all: [Passage], _ around: Surroundings, _ full: String?) -> String {
         let beside = around.tabs + around.web
+        if case .question(let asked) = task, around.tabs.isEmpty, pictured(full ?? asked), let l = lead(full ?? asked, around.web) { return l }
         if case .question(let asked) = task, !beside.isEmpty {
             let lines = beside.compactMap { f -> String? in
                 let l = bits(f).flatMap { p in sentences(p.text).map { Passage(text: $0, block: p.block) } }

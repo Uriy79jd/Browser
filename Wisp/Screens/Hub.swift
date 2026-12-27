@@ -180,10 +180,17 @@ struct Hub: View {
             }
             .frame(maxHeight: room.full.height * (typing ? 0.30 : 0.50)).fixedSize(horizontal: false, vertical: tab.talk.count == 1 && (tab.talk.last?.reply.count ?? 0) < 420)
             .onChange(of: tab.talk.last?.reply) { _, _ in r.scrollTo("end", anchor: .bottom) }
-            .onChange(of: tab.talk.last?.done) { _, _ in Task { try? await Task.sleep(for: .seconds(0.25)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }
+            // Finished: back to where the answer starts, so you see the photo and the first line and not the end of it.
+            .onChange(of: tab.talk.last?.done) { _, d in if d == true { start(r, 0.25) } }
+            .onChange(of: tab.talk.last?.snap) { _, s in if s != nil { start(r, 0.1) } }
             .onChange(of: tab.talk.count) { _, _ in Task { try? await Task.sleep(for: .seconds(0.45)); withAnimation(.easeOut(duration: 0.3)) { r.scrollTo("end", anchor: .bottom) } } }
-            .onAppear { r.scrollTo("end", anchor: .bottom) }
+            .onAppear { if let t = tab.talk.last, t.done { r.scrollTo(t.id, anchor: .top); start(r, 0.3) } else { r.scrollTo("end", anchor: .bottom) } }
         }
+    }
+
+    private func start(_ r: ScrollViewProxy, _ wait: Double) {
+        guard let id = tab.talk.last?.id else { return }
+        Task { try? await Task.sleep(for: .seconds(wait)); guard tab.talk.last?.id == id else { return }; withAnimation(.easeOut(duration: 0.35)) { r.scrollTo(id, anchor: .top) } }
     }
 
     // MARK: Buttons
