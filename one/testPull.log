@@ -1,0 +1,351 @@
+Command line invocation:
+    /Applications/Xcode_27.1.app/Contents/Developer/usr/bin/xcodebuild -project Wisp.xcodeproj -scheme Wisp -destination id=F852F897-E237-4900-A00E-504F5C61EED1 -derivedDataPath build-sim ARCHS=arm64 "-only-testing:WispUITests/FlowTests/testPull" test-without-building
+
+Build settings from command line:
+    ARCHS = arm64
+
+2026-12-27 06:45:50.976 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:45:57.790849+0000 WispUITests-Runner[22546:69109] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-27 06:46:04.187.
+Test Suite 'WispUITests.xctest' started at 2026-12-27 06:46:04.189.
+Test Suite 'FlowTests' started at 2026-12-27 06:46:04.189.
+Test Case '-[WispUITests.FlowTests testPull]' started.
+    t =     0.01s Start Test at 2026-12-27 06:46:04.196
+    t =     0.10s Set Up
+    t =     0.12s Open com.camren.wisp
+    t =     0.12s     Launch com.camren.wisp
+2026-12-27 06:46:05.020 xcodebuild[22126:67869] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-27 06:46:05.020 xcodebuild[22126:67869] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[22546]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.s2oblK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1057a8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.s2oblK/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1027e8398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-27 06:46:05.120 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+    t =     4.57s         Setting up automation session
+    t =    20.12s         Wait for com.camren.wisp to idle
+    t =    25.91s Waiting 30.0s for Button (First Match) to exist
+    t =    26.98s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    26.98s         Checking existence of `Button (First Match)`
+    t =    31.25s Tap Button (First Match)
+    t =    31.25s     Wait for com.camren.wisp to idle
+    t =    31.35s     Find the Button (First Match)
+    t =    32.75s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =    33.26s     Synthesize event
+    t =    33.68s     Wait for com.camren.wisp to idle
+    t =    33.82s Waiting 8.0s for "Use this theme" Button to exist
+    t =    34.88s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =    34.88s         Checking existence of `"Use this theme" Button`
+    t =    37.64s Press Window (First Match)[0.50, 0.30] for 0.0 seconds, then drag to Window (First Match)[0.50, 0.75] with velocity of 900.00 pixels per second, and then hold for 0.0 seconds 
+    t =    37.64s     Wait for com.camren.wisp to idle
+    t =    37.68s     Find the Window (First Match)
+    t =    37.98s     Check for interrupting elements affecting Window
+    t =    38.66s     Synthesize event
+    t =    38.67s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    39.27s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    39.75s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    40.28s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    40.55s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    41.49s     Wait for com.camren.wisp to idle
+    t =    43.56s Checking existence of `"Use this theme" Button`
+    t =    43.97s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =    43.97s     Wait for com.camren.wisp to idle
+    t =    44.08s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =    44.68s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =    45.22s     Synthesize event
+    t =    45.75s     Wait for com.camren.wisp to idle
+    t =    46.84s Waiting 8.0s for "Use this theme" Button to exist
+    t =    47.89s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =    47.89s         Checking existence of `"Use this theme" Button`
+    t =    50.64s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.40, 0.30] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.40, 0.80] with velocity of 1500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    50.64s     Wait for com.camren.wisp to idle
+    t =    50.66s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    51.12s     Check for interrupting elements affecting Window
+    t =    52.11s     Synthesize event
+    t =    52.12s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    52.41s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    52.81s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    53.29s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    53.69s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    54.60s     Wait for com.camren.wisp to idle
+    t =    56.70s Checking existence of `"Use this theme" Button`
+    t =    57.61s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =    57.61s     Wait for com.camren.wisp to idle
+    t =    57.67s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =    61.23s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =    61.71s     Synthesize event
+    t =    62.17s     Wait for com.camren.wisp to idle
+    t =    62.24s Waiting 8.0s for "Use this theme" Button to exist
+    t =    63.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =    63.28s         Checking existence of `"Use this theme" Button`
+    t =    66.10s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.15, 0.45] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.15, 0.85] with velocity of 700.00 pixels per second, and then hold for 0.0 seconds 
+    t =    66.10s     Wait for com.camren.wisp to idle
+    t =    66.14s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    66.59s     Check for interrupting elements affecting Window
+    t =    68.24s     Synthesize event
+    t =    68.24s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    68.93s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    69.58s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    70.04s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    70.57s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    71.69s     Wait for com.camren.wisp to idle
+    t =    73.71s Checking existence of `"Use this theme" Button`
+    t =    74.14s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =    74.14s     Wait for com.camren.wisp to idle
+    t =    74.17s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =    76.17s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =    76.65s     Synthesize event
+    t =    77.23s     Wait for com.camren.wisp to idle
+    t =    77.27s Waiting 8.0s for "Use this theme" Button to exist
+    t =    78.30s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =    78.30s         Checking existence of `"Use this theme" Button`
+    t =    81.25s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.65, 0.50] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.65, 0.90] with velocity of 1200.00 pixels per second, and then hold for 0.0 seconds 
+    t =    81.25s     Wait for com.camren.wisp to idle
+    t =    81.27s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    81.47s     Check for interrupting elements affecting Window
+    t =    82.43s     Synthesize event
+    t =    82.44s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    82.83s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    83.28s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    83.73s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    84.26s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    85.10s     Wait for com.camren.wisp to idle
+    t =    87.16s Checking existence of `"Use this theme" Button`
+    t =    87.58s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =    87.58s     Wait for com.camren.wisp to idle
+    t =    87.59s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =    89.63s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =    90.16s     Synthesize event
+    t =    90.64s     Wait for com.camren.wisp to idle
+    t =    90.69s Waiting 8.0s for "Use this theme" Button to exist
+    t =    91.73s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =    91.74s         Checking existence of `"Use this theme" Button`
+    t =    94.54s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.86] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.98] with velocity of 1800.00 pixels per second, and then hold for 0.0 seconds 
+    t =    94.55s     Wait for com.camren.wisp to idle
+    t =    94.75s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    95.18s     Check for interrupting elements affecting Window
+    t =    96.39s     Synthesize event
+    t =    96.40s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    96.91s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    97.58s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    98.07s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    99.21s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =    99.95s     Wait for com.camren.wisp to idle
+    t =   102.07s Checking existence of `"Use this theme" Button`
+    t =   102.64s Tap "theme-close" Button
+    t =   102.64s     Wait for com.camren.wisp to idle
+    t =   102.66s     Find the "theme-close" Button
+    t =   103.28s     Check for interrupting elements affecting "theme-close" Button
+    t =   105.38s     Found 1 interrupting element:
+    t =   105.38s         Find the "Marvin" Alert
+    t =   106.08s "Marvin" Alert from Target Application 'com.camren.wisp'
+    t =   106.08s     Invoking UI interruption monitors for "Marvin" Alert from Target Application 'com.camren.wisp'
+    t =   106.08s         Find the "Marvin" Alert
+    t =   106.57s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   107.26s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   107.70s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   108.98s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   109.64s         Find: Descendants matching type Alert
+    t =   109.64s         Find: Identity Binding
+    t =   111.36s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   111.89s         Find: Descendants matching type Alert
+    t =   111.89s         Find: Identity Binding
+    t =   111.90s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   112.58s         Find: Descendants matching type Alert
+    t =   112.59s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   113.78s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x106b948c0, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Element subtree:
+ →Alert, 0x106b948c0, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Path to element:
+ →Application, 0x106b548c0, pid: 23273, label: 'Wisp'
+  ↳Window (Main), 0x106b54b40, {{0.0, 0.0}, {402.0, 874.0}}
+   ↳Other, 0x106b57480, {{0.0, 0.0}, {402.0, 874.0}}
+    ↳Other, 0x106b57700, {{0.0, 62.0}, {402.0, 812.0}}
+     ↳Other, 0x106b57980, {{0.0, 62.0}, {402.0, 812.0}}
+      ↳Other, 0x106b57ac0, {{0.0, 62.0}, {402.0, 812.0}}
+       ↳Other, 0x106b57c00, {{0.0, 62.0}, {402.0, 812.0}}
+        ↳Alert, 0x106b948c0, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Query chain:
+ →Find: Target Application 'com.camren.wisp'
+  Output: {
+    Application, 0x10603b980, pid: 23273, label: 'Wisp'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x10603abc0, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+      Alert, 0x10603b480, {{291.0, 729.0}, {77.0, 21.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x106be1540, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+      }
+.
+    t =   113.80s         Find the "Marvin" Alert
+    t =   114.54s         Find the "Marvin" Alert
+    t =   115.17s No monitors handled UI interruption, checking to see if element still exists...
+    t =   115.48s             Checking existence of `"Marvin" Alert`
+    t =   115.86s Did not handle the interruption, but will attempt to continue…
+    t =   115.98s     Synthesize event
+    t =   116.58s     Wait for com.camren.wisp to idle
+    t =   119.61s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =   119.61s     Wait for com.camren.wisp to idle
+    t =   119.62s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =   125.94s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =   126.55s     Synthesize event
+    t =   127.09s     Wait for com.camren.wisp to idle
+    t =   127.10s Waiting 8.0s for "Use this theme" Button to exist
+    t =   128.13s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =   128.14s         Checking existence of `"Use this theme" Button`
+    t =   130.84s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.30, 0.70] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.30, 0.95] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   130.84s     Wait for com.camren.wisp to idle
+    t =   130.85s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   131.38s     Check for interrupting elements affecting Window
+    t =   132.64s     Synthesize event
+    t =   132.65s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   132.96s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   133.19s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   133.42s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   133.86s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   134.74s     Wait for com.camren.wisp to idle
+    t =   136.76s Checking existence of `"Use this theme" Button`
+    t =   137.24s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =   137.24s     Wait for com.camren.wisp to idle
+    t =   137.28s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =   139.93s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =   140.60s     Synthesize event
+    t =   141.09s     Wait for com.camren.wisp to idle
+    t =   141.11s Waiting 8.0s for "Use this theme" Button to exist
+    t =   142.14s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =   142.14s         Checking existence of `"Use this theme" Button`
+    t =   144.86s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.15] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.50, 0.60] with velocity of 2500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   144.86s     Wait for com.camren.wisp to idle
+    t =   145.01s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   145.26s     Check for interrupting elements affecting Window
+    t =   145.97s     Synthesize event
+    t =   145.97s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   146.42s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   146.76s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   147.25s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   147.89s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   148.59s     Wait for com.camren.wisp to idle
+    t =   150.63s Checking existence of `"Use this theme" Button`
+    t =   151.21s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =   151.21s     Wait for com.camren.wisp to idle
+    t =   151.22s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =   153.69s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =   154.43s     Synthesize event
+    t =   154.97s     Wait for com.camren.wisp to idle
+    t =   155.07s Waiting 8.0s for "Use this theme" Button to exist
+    t =   156.12s     Checking `Expect predicate `existsNoRetry == 1` for object "Use this theme" Button`
+    t =   156.12s         Checking existence of `"Use this theme" Button`
+    t =   158.78s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.80, 0.25] for 0.0 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.80, 0.70] with velocity of 350.00 pixels per second, and then hold for 0.0 seconds 
+    t =   158.78s     Wait for com.camren.wisp to idle
+    t =   158.85s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   159.22s     Check for interrupting elements affecting Window
+    t =   160.49s     Synthesize event
+    t =   160.49s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   160.94s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   161.33s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   161.81s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   162.13s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   163.78s     Wait for com.camren.wisp to idle
+    t =   165.87s Checking existence of `"Use this theme" Button`
+/Users/runner/work/Browser/Browser/UITests/FlowTests.swift:180: error: -[WispUITests.FlowTests testPull] : XCTAssertTrue failed - these pulls did nothing: ["0.5,0.86"]
+    t =   166.81s Checking existence of `"Using now" StaticText`
+    t =   167.48s Tap "Waterfall. Cool mist and mossy rock" Button
+    t =   167.48s     Wait for com.camren.wisp to idle
+    t =   167.63s     Find the "Waterfall. Cool mist and mossy rock" Button
+    t =   170.33s     Check for interrupting elements affecting "Waterfall. Cool mist and mossy rock" Button
+    t =   170.89s     Synthesize event
+    t =   171.40s     Wait for com.camren.wisp to idle
+    t =   174.79s Press Window at {{0.0, 0.0}, {402.0, 874.0}}[0.80, 0.45] for 0.1 seconds, then drag to Window at {{0.0, 0.0}, {402.0, 874.0}}[0.15, 0.45] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   174.79s     Wait for com.camren.wisp to idle
+    t =   174.80s     Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   175.33s     Check for interrupting elements affecting Window
+    t =   176.33s     Synthesize event
+    t =   176.34s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   176.78s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   177.21s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   177.65s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   177.96s         Find the Window at {{0.0, 0.0}, {402.0, 874.0}}
+    t =   179.02s     Wait for com.camren.wisp to idle
+    t =   181.44s Checking existence of `"Use this theme" Button`
+    t =   182.59s Tap "Use this theme" Button
+    t =   182.59s     Wait for com.camren.wisp to idle
+    t =   182.71s     Find the "Use this theme" Button
+    t =   183.24s     Check for interrupting elements affecting "Use this theme" Button
+    t =   184.00s     Found 1 interrupting element:
+    t =   184.00s         Find the "Marvin" Alert
+    t =   184.56s "Marvin" Alert from Target Application 'com.camren.wisp'
+    t =   184.56s     Invoking UI interruption monitors for "Marvin" Alert from Target Application 'com.camren.wisp'
+    t =   184.56s         Find the "Marvin" Alert
+    t =   184.89s         Checking existence of `Button (Elements matching predicate 'userTestingAttributes CONTAINS "cancel-button"')`
+    t =   185.38s         Get all elements bound by accessibility element for: Elements matching predicate 'userTestingAttributes CONTAINS "default-button"'
+    t =   185.81s         Checking existence of `Button (Elements matching predicate 'label CONTAINS[d] "Don’t" OR label CONTAINS "Cancel"')`
+    t =   186.52s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   186.89s         Find: Descendants matching type Alert
+    t =   186.90s         Find: Identity Binding
+    t =   187.87s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   188.51s         Find: Descendants matching type Alert
+    t =   188.51s         Find: Identity Binding
+    t =   188.52s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   189.12s         Find: Descendants matching type Alert
+    t =   189.13s         Requesting snapshot of accessibility hierarchy for app with pid 23273
+    t =   190.24s Default interruption handler not attempting to dismiss alert: unable to find any qualified button in Attributes: Alert, 0x106b94140, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Element subtree:
+ →Alert, 0x106b94140, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Path to element:
+ →Application, 0x106b56d00, pid: 23273, label: 'Wisp'
+  ↳Window (Main), 0x106b56f80, {{0.0, 0.0}, {402.0, 874.0}}
+   ↳Other, 0x10583ed00, {{0.0, 0.0}, {402.0, 874.0}}
+    ↳Other, 0x10583d680, {{0.0, 62.0}, {402.0, 812.0}}
+     ↳Other, 0x10583d400, {{0.0, 62.0}, {402.0, 812.0}}
+      ↳Other, 0x10583c8c0, {{0.0, 62.0}, {402.0, 812.0}}
+       ↳Other, 0x10583e940, {{0.0, 62.0}, {402.0, 812.0}}
+        ↳Alert, 0x106b94140, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+Query chain:
+ →Find: Target Application 'com.camren.wisp'
+  Output: {
+    Application, 0x10603b480, pid: 23273, label: 'Wisp'
+  }
+  ↪︎Find: Descendants matching type Alert
+    Output: {
+      Alert, 0x10603a6c0, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+      Alert, 0x10603af80, {{291.0, 729.0}, {77.0, 21.0}}
+    }
+    ↪︎Find: Identity Binding
+      Output: {
+        Alert, 0x106be0f00, {{51.0, 132.0}, {300.0, 300.0}}, label: 'Marvin'
+      }
+.
+    t =   190.24s         Find the "Marvin" Alert
+    t =   190.97s         Find the "Marvin" Alert
+    t =   191.26s No monitors handled UI interruption, checking to see if element still exists...
+    t =   191.50s             Checking existence of `"Marvin" Alert`
+    t =   191.77s Did not handle the interruption, but will attempt to continue…
+    t =   191.92s     Synthesize event
+    t =   192.47s     Wait for com.camren.wisp to idle
+    t =   196.95s Tear Down
+Test Case '-[WispUITests.FlowTests testPull]' failed (198.455 seconds).
+Test Suite 'FlowTests' failed at 2026-12-27 06:49:22.652.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.455 (198.462) seconds
+Test Suite 'WispUITests.xctest' failed at 2026-12-27 06:49:22.656.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.455 (198.467) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 06:49:22.657.
+	 Executed 1 test, with 1 failure (0 unexpected) in 198.455 (198.470) seconds
+2026-12-27 06:49:23.113 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:49:23.116 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:49:23.125 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:49:23.945 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:49:23.945 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:49:23.946 xcodebuild[22126:67869] [MT] IDESchemeActionSDKRecord: operatingSystemBuild = <DVTBuildVersion 24A94232>, error = invalidDigitCount(94232).
+2026-12-27 06:50:06.363 xcodebuild[22126:67869] [MT] IDETestOperationsObserverDebug: 255.807 elapsed -- Testing started completed.
+2026-12-27 06:50:06.363 xcodebuild[22126:67869] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-27 06:50:06.363 xcodebuild[22126:67869] [MT] IDETestOperationsObserverDebug: 255.807 sec, +255.807 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/Browser/Browser/build-sim/Logs/Test/Test-Wisp-2026.12.27_06-45-50-+0000.xcresult
+
+Failing tests:
+	FlowTests.testPull()
+
+** TEST EXECUTE FAILED **
+
+Testing started
