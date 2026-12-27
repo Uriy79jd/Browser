@@ -263,7 +263,11 @@ enum Scout {
         var r = URLRequest(url: url, timeoutInterval: time)
         // Wikipedia asks apps to say who they are.
         r.setValue(url.host()?.hasSuffix("wikipedia.org") == true ? "Wisp/3.5 (iOS browser; https://github.com/Uriy79jd/Browser)" : agent, forHTTPHeaderField: "User-Agent"); r.setValue("en-US,en;q=0.9", forHTTPHeaderField: "Accept-Language"); r.httpShouldHandleCookies = false
-        guard let (d, resp) = try? await URLSession.shared.data(for: r), let h = resp as? HTTPURLResponse, h.statusCode == 200, d.count < 6_000_000 else { return nil }
+        guard let (d, resp) = try? await URLSession.shared.data(for: r), let h = resp as? HTTPURLResponse else { return nil }
+        #if DEBUG
+        if url.host()?.contains("wikipedia") == true { print("ANSWER net", h.statusCode, d.count, url.absoluteString.prefix(110), h.statusCode == 200 && d.count > 900 ? "" : String(decoding: d.prefix(400), as: UTF8.self)) }
+        #endif
+        guard h.statusCode == 200, d.count < 6_000_000 else { return nil }
         return String(data: d, encoding: .utf8) ?? String(data: d, encoding: .isoLatin1)
     }
 

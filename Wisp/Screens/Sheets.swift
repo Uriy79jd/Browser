@@ -74,6 +74,7 @@ struct LibrarySheet: View {
                 }
             }
         }
+        .contentMargins(.top, 4, for: .scrollContent)
         .searchable(text: $find, placement: .navigationBarDrawer(displayMode: .always), prompt: Style.shared.here ? "Search pages and chats" : "Search history")
         .overlay { if list.isEmpty { ContentUnavailableView(find.isEmpty ? "No history yet" : "Nothing matches", systemImage: "clock", description: Text(find.isEmpty ? "Pages you visit\(Style.shared.here ? " and chats with \(Style.shared.marvin)" : "") will be listed here." : "Try fewer words.")) } }
     }
