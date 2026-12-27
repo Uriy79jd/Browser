@@ -28,8 +28,8 @@ extension Mind {
         var changed = false
         for w in ["he's", "she's", "they're", "it's"] where low.contains(" \(w) ") && !(w == "it's" && idiom) { s = s.replacing(try! Regex("(?i) \(w) "), with: " \(who) is "); low = s.lowercased(); changed = true }
         for w in ["his", "their", "its"] where low.contains(" \(w) ") { s = s.replacing(try! Regex("(?i) \(w) "), with: " \(who)'s "); low = s.lowercased(); changed = true }
-        if low.contains(" her ") { let end = low.range(of: " her ")!.upperBound == low.endIndex; s = s.replacing(/(?i) her /, with: end ? " \(who) " : " \(who)'s "); low = s.lowercased(); changed = true }
-        for w in ["he", "she", "him", "they", "them", "it", "that"] where low.contains(where: { _ in true }) {
+        if low.contains(" her ") { let end = low.range(of: " her ")!.upperBound == low.endIndex; s = s.replacing(try! Regex("(?i) her "), with: end ? " \(who) " : " \(who)'s "); low = s.lowercased(); changed = true }
+        for w in ["he", "she", "him", "they", "them", "it", "that"] {
             guard !(w == "it" && idiom) else { continue }
             for mark in ["?", ".", "!", ""] { let x = " \(w)\(mark) "; if low.contains(x) { s = s.replacing(try! Regex("(?i) \(w)\(mark.isEmpty ? "" : "\\" + mark) "), with: " \(who)\(mark) "); low = s.lowercased(); changed = true } }
         }

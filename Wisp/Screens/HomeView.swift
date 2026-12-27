@@ -57,7 +57,10 @@ struct HomeView: View {
             }
             if !style.here, !browser.isPrivate { Clock().position(x: own, y: full.height * (wide || broad ? 0.46 : RootView.perch)).arrive(1, on).allowsHitTesting(false) }
             if style.showFavorites, !browser.isPrivate, !wide, !broad {
-                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 80).arrive(3, on)
+                VStack { Spacer(); places.frame(maxWidth: 520) }.padding(.bottom, 88)
+                    .background(alignment: .bottom) {        // where the picture is bright down here, the ground darkens a little so white names can be read
+                        if style.world.foot != 0xFFFFFF { LinearGradient(colors: [.clear, .black.opacity(0.30), .black.opacity(0.36)], startPoint: .top, endPoint: .bottom).frame(height: full.height * 0.42).padding(.horizontal, -60).ignoresSafeArea().opacity(browser.asking ? 0 : 1).allowsHitTesting(false) }
+                    }.arrive(3, on)
             }
         }
         .onAppear { on = true; resume() }
@@ -89,15 +92,16 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline, spacing: 10) { Image(systemName: "eye").frame(width: 24); Text("Your network and the sites you visit can still see you") }
         }.label(15, .medium).foregroundStyle(style.soft).padding(.horizontal, 34)
     }
-    /// One sheet of glass under all of them, so the names can be read over any picture.
+    /// Just round icons and their names, straight on the picture.
     private var places: some View {
-        let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8))
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: max(1, min(4, favorites.count))), spacing: 15) {
+        let favorites = Array(Library.shared.favorites.filter(\.onHome).prefix(8)), broad = Room(full: full, safe: safe).broad
+        let names: Color = broad && !style.world.openDark ? Color(style.world.ink) : .white
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 2), count: max(1, min(4, favorites.count))), spacing: 18) {
             ForEach(Array(favorites.enumerated()), id: \.element.id) { i, f in
                 Button { Sounds.shared.pluck(0.4 + Double(i) * 0.07); browser.go(f.url) } label: {
                     VStack(spacing: 7) {
-                        SiteTile(url: f.url, size: 56)
-                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(style.ink)
+                        SiteDisc(url: f.url)
+                        Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(names).shadow(color: names == .white ? .black.opacity(0.6) : .white.opacity(0.7), radius: names == .white ? 3 : 4)
                     }
                     .frame(maxWidth: .infinity).contentShape(.rect)
                 }
@@ -110,9 +114,7 @@ struct HomeView: View {
                 }
             }
         }
-        .padding(.horizontal, 8).padding(.top, 17).padding(.bottom, 13)
-        .glassEffect(.regular.tint(style.pane.opacity(0.34)), in: .rect(cornerRadius: 32, style: .continuous))
-        .padding(.horizontal, 14).opacity(favorites.isEmpty || browser.asking ? 0 : 1).animation(.easeOut(duration: 0.22), value: browser.asking)        // out of the way, so its colors do not show through the panel
+        .padding(.horizontal, 16).opacity(favorites.isEmpty || browser.asking ? 0 : 1).animation(.easeOut(duration: 0.22), value: browser.asking)        // out of the way, so its colors do not show through the panel
     }
 }
 

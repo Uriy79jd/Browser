@@ -1,38 +1,24 @@
 import SwiftUI
 
-/// A site's icon, large and filled to the edge like an app's. Small icons sit in the middle of a tile instead of being blown up.
-struct SiteTile: View {
+/// A site's icon as a round button. Small icons sit in the middle of a white disc instead of being blown up.
+struct SiteDisc: View {
     var url: URL?
-    var size: CGFloat = 56
+    var size: CGFloat = 62
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: size * 0.27, style: .continuous), icon = Icons.shared.icon(url)
+        let icon = Icons.shared.icon(url)
         ZStack {
-            if let i = icon, i.size.width * i.scale >= 100 { Image(uiImage: i).resizable().interpolation(.high).scaledToFill().background(.white) }
-            else if let i = icon { Color.white; Image(uiImage: i).resizable().interpolation(.high).scaledToFit().frame(width: size * 0.52, height: size * 0.52) }
+            if let i = icon, i.size.width * i.scale >= 100 { Color.white; Image(uiImage: i).resizable().interpolation(.high).scaledToFill() }
+            else if let i = icon { Color.white; Image(uiImage: i).resizable().interpolation(.high).scaledToFit().frame(width: size * 0.5, height: size * 0.5) }
             else { SiteIcon(url: url, size: size) }
         }
-        .frame(width: size, height: size).clipShape(shape)
-        .overlay { shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.08), .black.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.8) }
-        .shadow(color: .black.opacity(0.20), radius: size * 0.10, y: size * 0.05)
+        .frame(width: size, height: size).clipShape(.circle)
+        .overlay { Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.6), .white.opacity(0.1), .black.opacity(0.08)], startPoint: .top, endPoint: .bottom), lineWidth: 0.8) }
+        .shadow(color: .black.opacity(0.26), radius: size * 0.13, y: size * 0.07)
         .animation(.easeOut(duration: 0.3), value: icon != nil).accessibilityHidden(true)
     }
 }
 
-/// A site's own color: its icon, enormous and out of focus, over a little of the theme's. White and grey icons still come out warm that way.
-struct SiteWash: View {
-    var url: URL?
-    var strength = 0.42
-    var body: some View {
-        let a = Style.shared.accent
-        ZStack {
-            Rectangle().fill(Color(uiColor: .secondarySystemBackground))
-            LinearGradient(colors: [a.opacity(0.26), a.opacity(0.07)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            GeometryReader { g in if let i = Icons.shared.icon(url) { let d = max(g.size.width, g.size.height) * 1.1; Image(uiImage: i).resizable().scaledToFill().frame(width: d, height: d).blur(radius: d * 0.18).saturation(1.5).opacity(strength).position(x: g.size.width * 0.62, y: g.size.height * 0.3) } }
-        }.clipped().allowsHitTesting(false).accessibilityHidden(true)
-    }
-}
-
-/// Your bookmarks as cards, each washed in its own site's colors.
+/// Your bookmarks: round icons and their names, nothing else.
 struct Bookmarks: View {
     var find: String
     var open: (URL) -> Void
@@ -46,16 +32,16 @@ struct Bookmarks: View {
     var body: some View {
         let words = find.lowercased().split(separator: " "), list = library.favorites.filter { f in words.allSatisfy { (f.title + " " + f.url.absoluteString).lowercased().contains($0) } }
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 152), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 80), spacing: 8)], spacing: 22) {
                 ForEach(list) { f in
                     card(f).transition(.scale(scale: 0.85).combined(with: .opacity))
-                        .draggable(f.id.uuidString) { SiteTile(url: f.url, size: 64) }
+                        .draggable(f.id.uuidString) { SiteDisc(url: f.url) }
                         .dropDestination(for: String.self) { ids, _ in
                             guard let id = ids.first.flatMap(UUID.init), id != f.id, let a = library.favorites.firstIndex(where: { $0.id == id }), let b = library.favorites.firstIndex(where: { $0.id == f.id }) else { return false }
                             withAnimation(.spring(duration: 0.4, bounce: 0.2)) { let x = library.favorites.remove(at: a); library.favorites.insert(x, at: b) }; Haptics.shared.soft(); return true
                         } isTargeted: { on in withAnimation(.easeOut(duration: 0.15)) { if on { over = f.id } else if over == f.id { over = nil } } }
                 }
-            }.padding(.horizontal, 18).padding(.top, 10).padding(.bottom, 30).animation(.spring(duration: 0.4, bounce: 0.2), value: list.map(\.id))
+            }.padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 30).animation(.spring(duration: 0.4, bounce: 0.2), value: list.map(\.id))
         }
         .overlay {
             if library.favorites.isEmpty { ContentUnavailableView("No bookmarks yet", systemImage: "bookmark", description: Text("Open a page you like, tap the panel button, then Bookmark. It'll be kept here.")) }
@@ -69,24 +55,15 @@ struct Bookmarks: View {
     }
 
     private func card(_ f: Favorite) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
-        return Button { if editing { rename(f) } else { Sounds.shared.tap(); open(f.url) } } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) { SiteTile(url: f.url, size: 50); Spacer(minLength: 0) }
-                Spacer(minLength: 12)
-                Text(f.title).label(17, .semibold).lineLimit(1).foregroundStyle(Color.primary)
-                Text(Address.display(f.url)).label(13).lineLimit(1).foregroundStyle(Color.primary.opacity(0.62)).padding(.top, 1)
-            }
-            .padding(15).frame(maxWidth: .infinity, alignment: .leading).frame(height: 142)
-            .background { SiteWash(url: f.url) }.clipShape(shape)
-            .overlay { shape.strokeBorder(over == f.id ? AnyShapeStyle(style.accent) : AnyShapeStyle(Color.primary.opacity(0.07)), lineWidth: over == f.id ? 3 : 1) }
-            .contentShape(shape)
+        Button { if editing { rename(f) } else { Sounds.shared.tap(); open(f.url) } } label: {
+            VStack(spacing: 9) {
+                SiteDisc(url: f.url, size: 66).overlay { Circle().strokeBorder(style.accent, lineWidth: over == f.id ? 3 : 0).padding(-5) }
+                Text(f.title).label(13, .medium).lineLimit(1).foregroundStyle(Color.primary)
+            }.frame(maxWidth: .infinity).contentShape(.rect)
         }
         .buttonStyle(Press())
-        .overlay(alignment: .topTrailing) {
-            if editing {
-                Button { remove(f) } label: { Image(systemName: "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white).frame(width: 30, height: 30).background(.black.opacity(0.55), in: .circle).padding(7).contentShape(.rect) }.buttonStyle(Press()).accessibilityLabel("Remove \(f.title)").transition(.scale.combined(with: .opacity))
-            } else if f.onHome { Image(systemName: "house.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(Color.primary.opacity(0.4)).padding(17).allowsHitTesting(false).accessibilityHidden(true) }
+        .overlay(alignment: .top) {
+            if editing { Button { remove(f) } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(.white).frame(width: 25, height: 25).background(Color(white: 0.35), in: .circle).overlay { Circle().strokeBorder(Color(uiColor: .systemBackground), lineWidth: 2) }.padding(9).contentShape(.rect) }.buttonStyle(Press()).offset(x: 27, y: -13).accessibilityLabel("Remove \(f.title)").transition(.scale.combined(with: .opacity)) }
         }
         .contextMenu {
             Button("Open in new tab", systemImage: "plus.square.on.square") { Browser.shared.insert(WebTab(url: f.url, title: f.title), after: nil, show: true); Browser.shared.sheet = nil }
